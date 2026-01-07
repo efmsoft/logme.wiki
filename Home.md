@@ -24,16 +24,16 @@ logme supports three configuration approaches:
 
 1. **Default configuration**  
    No explicit configuration. A default channel with sensible settings is created automatically.  
-   See: [[Getting-Started#Default-Setup-(No-Configuration)|Getting Started – Default Setup]]
+   See: [Getting Started – Default Setup](https://github.com/efmsoft/logme/wiki/Getting-Started#1-default-setup-no-configuration)
 
 2. **Hardcoded configuration**  
    Channels and backends are created explicitly in code.  
-   See: [[Getting-Started#Hardcoded-Setup-(Programmatic-Configuration)|Getting Started – Hardcoded Setup]]
+   See: [Getting Started – Hardcoded Setup](https://github.com/efmsoft/logme/wiki/Getting-Started#2-hardcoded-setup-programmatic-configuration)
 
 3. **JSON-based configuration** *(recommended)*  
    Channels, hierarchy, backends, routing, error handling, and control server
    are described in a JSON file and can be reloaded at runtime.  
-   See: [[Getting-Started#JSON-based-Setup|Getting Started – JSON-based Setup]]
+   See: [Getting Started – JSON-based Setup](https://github.com/efmsoft/logme/wiki/Getting-Started#3-json-based-setup)
 
 All three models can coexist.
 
