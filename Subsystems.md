@@ -33,7 +33,7 @@ Channels are well suited for:
 
 Subsystems solve a different problem:
 - selective inclusion or exclusion of message groups
-- filtering within a single log stream
+- early filtering within a single log stream
 
 This is especially useful when:
 - a single large log file is used
@@ -45,24 +45,32 @@ This is especially useful when:
 
 Subsystem identifiers are specified as part of logging macros.
 
-They are included in the output as the `#subsystem` field
-when `OutputFlags.Subsystem` is enabled.
+Subsystems are checked **early in the routing pipeline**.
+If a message specifies a subsystem that is currently **disabled**,
+the message is dropped immediately and does not reach any channel
+or backend.
 
-Subsystems can be enabled or disabled selectively,
-allowing dynamic control over log verbosity.
+Subsystem identifiers may be included in the output as the
+`#subsystem` field when `OutputFlags.Subsystem` is enabled.
+
+Subsystems can be enabled or disabled dynamically,
+allowing runtime control over log verbosity.
 
 ---
 
 ## Subsystems vs Channels
 
-| Aspect        | Channels                 | Subsystems               |
-|---------------|--------------------------|--------------------------|
-| Purpose       | Routing and output       | Logical grouping         |
-| Affects files | Yes                      | No                       |
-| Granularity   | Structural               | Semantic                 |
-| Typical use   | Separate logs            | Filter within one log    |
+| Aspect                  | Channels                     | Subsystems                          |
+|-------------------------|------------------------------|-------------------------------------|
+| Purpose                 | Routing and output           | Logical grouping and filtering      |
+| Controls routing        | Yes                          | No                                  |
+| Controls file selection | Yes                          | No                                  |
+| Filters messages        | Yes (level / enabled state)  | Yes (by subsystem state)            |
+| Typical use             | Separate logs                | Filter within one log               |
 
-Both mechanisms can be combined.
+While subsystems do not control routing or backend selection,
+disabling a subsystem prevents messages from reaching **any backend**,
+including file backends.
 
 ---
 
@@ -72,4 +80,6 @@ An application writes all logs to a single file,
 but uses a separate subsystem for storage defragmentation.
 
 When defragmentation details are not needed,
-the subsystem can be disabled without affecting other logs.
+the subsystem can be disabled, preventing those messages
+from being written to the log file without affecting other output.
+
