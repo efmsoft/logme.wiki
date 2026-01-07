@@ -63,6 +63,23 @@ JSON configuration can be reloaded dynamically.
 
 ### Example configuration (`config.json`)
 
+This configuration creates the following logging setup:
+
+- A **default channel** (channel with an empty name `""`) is created.
+  - The log level is set to **Info**, meaning all messages except **Debug** are allowed.
+  - Three backends are attached to this channel:
+    - **ConsoleBackend** — always enabled.
+    - **DebugBackend** — created **only on Windows** and **only in Debug builds**.
+    - **FileBackend** — opens `log.txt` in **append mode** (existing log is preserved).
+      The file path is relative and the file is created inside the logger **home directory**
+      specified via `Logger::SetHomeDirectory()`.
+
+- A channel named **`http`** is created.
+  - This channel has **no backends of its own**.
+  - It is **linked to the default channel**, so all messages written to `http`
+    are forwarded to the default channel and processed by its backends.
+
+
 ```json
 {
   "channels": [
