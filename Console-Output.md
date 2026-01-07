@@ -14,8 +14,31 @@ Console color output in logme works in two modes:
 1. **Classic console colors (16 colors)**
 2. **ANSI / VT mode (extended formatting)**
 
+By default, only classic console coloring is enabled.
+ANSI / VT mode must be enabled explicitly.
+
 Both modes are supported on Windows.
 Linux uses ANSI sequences natively.
+
+---
+
+## Enabling VT Mode on Windows
+
+To enable ANSI / VT processing on Windows, the application must explicitly
+request it:
+
+```cpp
+Logme::Instance->SetEnableVTMode(true);
+```
+
+If VT mode is successfully enabled:
+- ANSI escape sequences are supported
+- Extended colors become available
+- Text attributes such as underline and bold can be used
+
+If VT mode is not enabled or not supported:
+- Output falls back to classic console coloring
+- ANSI escape sequences are automatically stripped
 
 ---
 
@@ -41,25 +64,6 @@ Severity-based coloring:
 
 This ensures that important messages are highlighted even on older
 or restricted Windows consoles.
-
----
-
-### VT (ANSI) Mode
-
-On modern versions of Windows, logme may enable:
-
-```
-ENABLE_VIRTUAL_TERMINAL_PROCESSING
-```
-
-When VT mode is active:
-- ANSI escape sequences are supported
-- Extended colors become available
-- Text attributes such as underline and bold can be used
-
-If VT mode is unavailable or disabled:
-- ANSI escape sequences are automatically stripped
-- Output remains clean and readable
 
 ---
 
@@ -115,9 +119,52 @@ worrying about console compatibility.
 
 ---
 
+## stdout / stderr Routing
+
+The Console backend supports flexible routing of log messages between
+`stdout` and `stderr`.
+
+This behavior is configured using the `Console` field in `OutputFlags`.
+
+### ConsoleStream Enumeration
+
+```cpp
+enum ConsoleStream
+{
+  STREAM_ALL2COUT,
+  STREAM_WARNCERR,
+  STREAM_ERRCERR,
+  STREAM_CERRCERR,
+  STREAM_ALL2CERR,
+};
+```
+
+### Stream Routing Behavior
+
+- **STREAM_ALL2COUT**  
+  All messages are written to `stdout`.
+
+- **STREAM_WARNCERR**  
+  Messages with severity **Warning** and higher are written to `stderr`.
+
+- **STREAM_ERRCERR**  
+  Messages with severity **Error** and higher are written to `stderr`.
+
+- **STREAM_CERRCERR**  
+  Messages with severity **Critical Error** are written to `stderr`.
+
+- **STREAM_ALL2CERR**  
+  All messages are written to `stderr`.
+
+This allows precise control over how log output is handled by shells,
+process supervisors, and log collectors.
+
+---
+
 ## Design Goals
 
 - Always provide readable output
 - Never pollute logs with raw escape sequences
 - Preserve color highlighting for important messages
 - Support both legacy and modern consoles
+- Allow correct stdout / stderr separation
