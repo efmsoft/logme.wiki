@@ -33,7 +33,7 @@ Typical use cases:
 ### Example
 
 ```cpp
-#include <Logme/logme.h>
+#include <Logme/Logme.h>
 #include <Logme/Backend/ConsoleBackend.h>
 
 int main()
