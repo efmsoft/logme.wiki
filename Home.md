@@ -23,14 +23,17 @@ logme can be used as a simple logger — or as a fully dynamic logging subsystem
 logme supports three configuration approaches:
 
 1. **Default configuration**  
-   No explicit configuration. A default channel with sensible settings is created automatically.
+   No explicit configuration. A default channel with sensible settings is created automatically.  
+   See: [Getting Started – Default Setup](Getting-Started.md#1-default-setup-no-configuration)
 
 2. **Hardcoded configuration**  
-   Channels and backends are created explicitly in code.
+   Channels and backends are created explicitly in code.  
+   See: [Getting Started – Hardcoded Setup](Getting-Started.md#2-hardcoded-setup-programmatic-configuration)
 
 3. **JSON-based configuration** *(recommended)*  
    Channels, hierarchy, backends, routing, error handling, and control server
-   are described in a JSON file and can be reloaded at runtime.
+   are described in a JSON file and can be reloaded at runtime.  
+   See: [Getting Started – JSON-based Setup](Getting-Started.md#3-json-based-setup)
 
 All three models can coexist.
 
