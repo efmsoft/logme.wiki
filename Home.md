@@ -13,6 +13,8 @@ Unlike traditional logging frameworks, logme supports:
 - Log encryption (per-line, ChaCha-based)
 - Optional logging in Release builds
 - Fine-grained message filtering via callbacks
+- Unified logging API supporting printf-style, iostream-style, and std::format-style formatting
+- Buffered and optimized file output designed for high-throughput production workloads
 
 logme can be used as a simple logger — or as a fully dynamic logging subsystem.
 
