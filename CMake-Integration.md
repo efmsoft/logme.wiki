@@ -152,16 +152,29 @@ logme/logme
 ```cmake
 add_subdirectory(logme/logme)
 
-target_link_libraries(my_app
+add_executable(example src/main.cpp)
+
+target_link_libraries(example
   PRIVATE
     logme
 )
 
-target_compile_definitions(my_app
+# logme headers
+target_include_directories(example
+  PRIVATE
+    logme/logme/include
+)
+
+# Enable logging in Release builds
+target_compile_definitions(example
   PRIVATE
     LOGME_INRELEASE
-    USE_JSONCPP
 )
+
+# Windows sockets required by logme control server
+if (WIN32)
+  target_link_libraries(example PRIVATE Ws2_32)
+endif()
 ```
 
 This is the **recommended approach** for most projects.
@@ -182,7 +195,9 @@ Example:
 add_compile_definitions(USE_LOGME_SHARED)
 add_subdirectory(logme/dynamic)
 
-target_link_libraries(my_app
+add_executable(example src/main.cpp)
+
+target_link_libraries(example
   PRIVATE
     logme
 )
@@ -231,39 +246,25 @@ This allows integrating logme as an external dependency without
 
 ---
 
-## Recommended Minimal Setup
-
-Static library, no JSON, logging enabled in Release:
-
-```cmake
-add_subdirectory(logme/logme)
-
-target_link_libraries(my_app PRIVATE logme)
-
-target_compile_definitions(my_app PRIVATE
-  LOGME_INRELEASE
-)
-```
-
-Add `USE_JSONCPP`, `USE_ALLSTAT`, or `USE_LOGME_SHARED`
-only when those features are required.
-
----
-
-## Summary
-
-| Definition         | Purpose                                                   |
-|--------------------|-----------------------------------------------------------|
-| `LOGME_INRELEASE`  | Enable logging in Release builds                           |
-| `USE_ALLSTAT`      | Symbolic decoding of OS error and status codes             |
-| `USE_JSONCPP`      | Enable JSON-based configuration loading                   |
-| `USE_LOGME_SHARED` | Build and use logme as a shared library                   |
-
----
-
 ## Notes
 
+- logme requires **C++20** (uses `std::format`, `std::bind_front`, `std::string::ends_with`, `char8_t`)
 - Logging calls are fully eliminated when disabled at build time
 - When enabled, filtering happens early to minimize runtime overhead
 - JSON and allstat introduce additional dependencies and should be enabled
   only when actually needed
+
+---
+
+## Reference Example
+
+A complete, minimal CMake project demonstrating:
+
+- integration of logme as a git submodule
+- static linking
+- logging enabled in Release builds
+
+is available here:
+
+https://github.com/efmsoft/logme_cmake_submodule_example
+
