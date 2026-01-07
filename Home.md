@@ -24,16 +24,16 @@ logme supports three configuration approaches:
 
 1. **Default configuration**  
    No explicit configuration. A default channel with sensible settings is created automatically.  
-   See: [Getting Started – Default Setup](Getting-Started.md#1-default-setup-no-configuration)
+   See: [[Getting-Started#Default-Setup-(No-Configuration)|Getting Started – Default Setup]]
 
 2. **Hardcoded configuration**  
    Channels and backends are created explicitly in code.  
-   See: [Getting Started – Hardcoded Setup](Getting-Started.md#2-hardcoded-setup-programmatic-configuration)
+   See: [[Getting-Started#Hardcoded-Setup-(Programmatic-Configuration)|Getting Started – Hardcoded Setup]]
 
 3. **JSON-based configuration** *(recommended)*  
    Channels, hierarchy, backends, routing, error handling, and control server
    are described in a JSON file and can be reloaded at runtime.  
-   See: [Getting Started – JSON-based Setup](Getting-Started.md#3-json-based-setup)
+   See: [[Getting-Started#JSON-based-Setup|Getting Started – JSON-based Setup]]
 
 All three models can coexist.
 
@@ -44,3 +44,4 @@ All three models can coexist.
 
 Console output supports ANSI color sequences on both platforms, including
 modern Windows terminals with VT processing enabled.
+
