@@ -37,8 +37,3 @@ defined or overridden.
 ## JSON configuration
 
 See: [JSON Configuration Format](https://github.com/efmsoft/logme/wiki/Configuration-JSON)
-
-
-See **JSON Configuration Format**:
-
-https://raw.githubusercontent.com/wiki/efmsoft/logme/Configuration-JSON.md
