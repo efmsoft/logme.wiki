@@ -41,6 +41,7 @@ All three models can coexist.
 
 - Windows
 - Linux
+- macOS
 
 Console output supports ANSI color sequences on both platforms, including
 modern Windows terminals with VT processing enabled.
