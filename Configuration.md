@@ -32,3 +32,8 @@ with predefined settings.
 
 When a configuration file is used, the default channel may be explicitly
 defined or overridden.
+
+
+## JSON configuration
+
+See [JSON Configuration Format](Configuration-JSON.md).
