@@ -38,6 +38,8 @@ As a result, the message is printed **twice**.
 
 There are several common reasons why log messages may not appear.
 
+---
+
 ### 1. Logging is compiled out in Release builds
 
 By default, logging may be **disabled in Release builds** to eliminate runtime overhead.
@@ -45,35 +47,40 @@ By default, logging may be **disabled in Release builds** to eliminate runtime o
 If logging is required in Release builds, the application must be built with the
 `LOGME_INRELEASE` macro enabled.
 
-### 2. The channel does not exist
+---
 
-Declaring a channel ID alone is **not sufficient**.
+### 2. The channel is not routed anywhere (not created / no backends / no links)
+
+In Logme it is valid to log to a channel by ID without creating it first.  
+This is intentional: subsystems may log to their own named channels, and those channels
+can be created and configured later, when there is interest in their output.
 
 ```cpp
 Logme::ID ch{"some_name"};
-LogmeI(ch, "hello"); // message will be dropped
+LogmeI(ch, "hello"); // valid, but produces no output if the channel is not routed
 ```
 
-The channel must be explicitly created before it can be used.
+However, a channel that is not routed to any backend (directly or via links)
+will not produce any output, so messages will be dropped.
 
-### 3. The channel has no backends and no links
-
-Even after creating a channel, messages will still be dropped if the channel:
-- has no backends
-- and is not linked to another channel that has backends
+To make messages visible, create and configure the channel:
 
 ```cpp
 auto ch = Logme::Instance->CreateChannel(ch);
-LogmeI(ch, "hello2"); // still dropped
+ch->AddBackend(std::make_shared<Logme::ConsoleBackend>(ch));
+LogmeI(ch, "hello2"); // now visible
 ```
 
-Add at least one backend:
+Alternatively, link the channel to another channel that already has backends:
 
 ```cpp
-ch->AddBackend(std::make_shared<Logme::ConsoleBackend>(ch));
+auto ch = Logme::Instance->CreateChannel("some_name");
+ch->AddLink(::CH);
 ```
 
-### 4. Message level is filtered out
+---
+
+### 3. Message level is filtered out
 
 Each channel has a log level filter.  
 By default, `CreateChannel()` sets the level to `LEVEL_INFO`.
@@ -88,7 +95,9 @@ Lower the channel log level if needed:
 ch->SetLevel(Logme::Level::LEVEL_DEBUG);
 ```
 
-### 5. The channel is disabled
+---
+
+### 4. The channel is disabled
 
 A disabled channel drops all messages unconditionally:
 
@@ -105,6 +114,8 @@ Formatting issues are usually caused by **mixing incompatible formatting styles*
 
 Logme provides **two distinct macro families**, each using its own formatting mechanism.
 
+---
+
 ### `LogmeI`, `LogmeE`, ... — `{}`-style formatting
 
 These macros use C++20-style formatting (`std::format`-like syntax):
@@ -119,6 +130,8 @@ Using C-style format specifiers will not work:
 LogmeI("value=%i", 1); // prints: value=%i
 ```
 
+---
+
 ### `fLogmeI`, `fLogmeE`, ... — C-style `%` formatting
 
 These macros expect classic C-style formatting:
@@ -132,6 +145,8 @@ Using `{}` placeholders here will not work:
 ```cpp
 fLogmeI("value={}", 1); // prints: value={}
 ```
+
+---
 
 ### Formatting summary
 
@@ -154,19 +169,18 @@ Attach backends at a single routing level and use channel links only for propaga
 
 ---
 
-## Creating channels but never configuring them
+## Creating channels but never routing them
 
-Creating a channel without configuring it explicitly often leads to
-situations where messages are silently dropped.
+Logging to a channel ID without routing it anywhere is valid, but often misunderstood.
+Messages will remain invisible until the channel is routed to a backend.
 
 ```cpp
-auto ch = Logme::Instance->CreateChannel("net");
-// no backends, no links, default level
+LogmeI("net", "connection opened"); // valid, but invisible without routing
 ```
 
 **Recommendation**
-- Always add at least one backend
-- Or link the channel to another channel that already has backends
+- Route channels explicitly when their output is needed
+- Use dynamic channel creation to enable logging on demand
 
 ---
 
