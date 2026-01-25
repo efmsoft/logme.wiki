@@ -19,6 +19,17 @@ Where `X` defines the log level:
 
 ---
 
+## Macro Form
+
+![Macro Scheme](logging_macro_scheme.png)
+
+General form:
+
+```
+[f]LogmeX[g]([channel], [subsystem], [override], message...)  [ << ... ]
+```
+
+
 ## Basic Usage
 
 If the macro is called **with a format string**, it immediately emits a log message:
@@ -92,6 +103,38 @@ Using a smart pointer is slightly faster because it avoids channel lookup by ID.
 
 ---
 
+
+## g suffix
+
+Normally, when no explicit channel is provided, logme resolves the default channel by name `CH` (without `::`).
+This makes it possible to override the default channel per class by declaring a member named `CH`.
+
+However, this may break logging from **static methods**, because a non-static member `CH` requires `this`.
+
+Use macros ending with `g` to force **global-scope** default channel lookup and avoid the need for `this`:
+
+```cpp
+class Client
+{
+public:
+  void Connect()
+  {
+    LogmeI() << "Connecting...";
+  }
+
+  static void ConnectStatic()
+  {
+    // Use the global default channel (avoids class-member CH resolution).
+    LogmeIg() << "Connecting (static)...";
+  }
+
+private:
+  // Optional per-instance default channel override.
+  // If such a member exists, plain LogmeI() inside non-static methods may bind to it.
+  Logme::ID CH{"net"};
+};
+```
+
 ## Subsystems
 
 Subsystem IDs allow grouping messages.
@@ -150,3 +193,23 @@ All standard `{}` format specifiers are supported.
 - `g` suffix avoids class-member `CH` lookup
 - Subsystems control verbosity
 - Overrides customize per-message behavior
+
+## Channel ID vs ChannelPtr
+
+```cpp
+Logme::ID net{"net"};
+auto netCh = Logme::Instance->CreateChannel(net);
+
+LogmeI(net) << "Connected";
+LogmeI(netCh) << "Connected (ChannelPtr)";
+```
+
+Using a ChannelPtr avoids lookup by ID and is slightly faster.
+
+## Subsystem Example
+
+```cpp
+LOGME_SUBSYSTEM(subA, "subA");
+
+LogmeD(subA, "test");
+```
