@@ -35,3 +35,5 @@
 - [CMake Integration](CMake-Integration)
 - [FAQ](FAQ)
 - [Backward Compatibility](Backward-Compatibility)
+
+* [[Logging Macros|Logging-Macros]]
