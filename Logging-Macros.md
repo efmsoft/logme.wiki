@@ -9,16 +9,6 @@ There are **two main macro families**:
 
 Where `X` defines the log level:
 
-| Letter | Level |
-|--------|-------|
-| D | Debug |
-| I | Info |
-| W | Warning |
-| E | Error |
-| C | Critical |
-
----
-
 ## Macro Form
 
 ![Macro Scheme](logging_macro_scheme.png)
@@ -28,6 +18,16 @@ General form:
 ```
 [f]LogmeX[g]([channel], [subsystem], [override], message...)  [ << ... ]
 ```
+
+| Letter | Level |
+|--------|-------|
+| D | Debug |
+| I | Info |
+| W | Warning |
+| E | Error |
+| C | Critical |
+
+---
 
 
 ## Basic Usage
