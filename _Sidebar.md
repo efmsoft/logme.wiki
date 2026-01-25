@@ -1,4 +1,5 @@
 ## Getting Started
+* [[Logging Macros|Logging-Macros]]
 - [Home](Home)
 - [Getting Started](Getting-Started)
 
@@ -36,4 +37,3 @@
 - [FAQ](FAQ)
 - [Backward Compatibility](Backward-Compatibility)
 
-* [[Logging Macros|Logging-Macros]]

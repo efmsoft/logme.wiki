@@ -1,5 +1,7 @@
 # logme
 
+For details on the logging API and available macros, see: [[Logging Macros|Logging-Macros]].
+
 **logme** is a flexible, high-performance logging library designed for applications
 that require **runtime configurability**, **dynamic control**, and **zero-cost
 overhead when logging is disabled**.
@@ -45,4 +47,3 @@ All three models can coexist.
 
 Console output supports ANSI color sequences on both platforms, including
 modern Windows terminals with VT processing enabled.
-
