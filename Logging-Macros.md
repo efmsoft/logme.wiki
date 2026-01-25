@@ -2,22 +2,14 @@
 
 The `logme` library provides a flexible set of logging macros designed to support both classic *printf-style* formatting and modern `std::format` syntax.
 
+![Macro Scheme](logging_macro_scheme.png)
+
 There are **two main macro families**:
 
 - `LogmeX` — C-style formatting (`%` specifiers)
 - `fLogmeX` — `std::format` formatting (`{}` placeholders)
 
 Where `X` defines the log level:
-
-## Macro Form
-
-![Macro Scheme](logging_macro_scheme.png)
-
-General form:
-
-```
-[f]LogmeX[g]([channel], [subsystem], [override], message...)  [ << ... ]
-```
 
 | Letter | Level |
 |--------|-------|
