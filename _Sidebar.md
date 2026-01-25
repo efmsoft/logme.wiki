@@ -1,7 +1,7 @@
 ## Getting Started
-* [[Logging Macros|Logging-Macros]]
 - [Home](Home)
 - [Getting Started](Getting-Started)
+- [Logging Macros](Logging-Macros)
 
 ## Architecture
 - [Overview](Architecture)
