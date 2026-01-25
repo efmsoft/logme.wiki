@@ -31,7 +31,14 @@ fLogmeI("value is {}", 23);
 fLogmeD("hello world");
 ```
 
-If the macro is called **without arguments**, it returns a stream object:
+Example with optional parameters but without a format string:
+
+```cpp
+LogmeI(CH, Subsys, Ovr) << "value = " << v;
+```
+
+
+If the macro is called **without a message format string** (while optional Channel / Subsystem / Override parameters may still be provided), it returns a stream object:
 
 ```cpp
 LogmeI() << "value is " << 23;
