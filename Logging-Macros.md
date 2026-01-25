@@ -93,6 +93,14 @@ This allows redefining the default channel per-class by declaring a member named
 
 Using a smart pointer is slightly faster because it avoids channel lookup by ID.
 
+```cpp
+Logme::ID net{"net"};
+auto netCh = Logme::Instance->CreateChannel(net);
+
+LogmeI(net) << "Connected";
+LogmeI(netCh) << "Connected (ChannelPtr)";
+```
+
 ---
 
 
@@ -132,6 +140,12 @@ private:
 Subsystem IDs allow grouping messages.
 
 Subsystems can be dynamically enabled or disabled at runtime, making it possible to control log verbosity per logical component.
+
+```cpp
+LOGME_SUBSYSTEM(subA, "subA");
+
+LogmeD(subA, "test");
+```
 
 ---
 
@@ -185,23 +199,3 @@ All standard `{}` format specifiers are supported.
 - `g` suffix avoids class-member `CH` lookup
 - Subsystems control verbosity
 - Overrides customize per-message behavior
-
-## Channel ID vs ChannelPtr
-
-```cpp
-Logme::ID net{"net"};
-auto netCh = Logme::Instance->CreateChannel(net);
-
-LogmeI(net) << "Connected";
-LogmeI(netCh) << "Connected (ChannelPtr)";
-```
-
-Using a ChannelPtr avoids lookup by ID and is slightly faster.
-
-## Subsystem Example
-
-```cpp
-LOGME_SUBSYSTEM(subA, "subA");
-
-LogmeD(subA, "test");
-```
