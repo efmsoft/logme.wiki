@@ -1,7 +1,5 @@
 # logme
 
-For details on the logging API and available macros, see: [[Logging Macros|Logging-Macros]].
-
 **logme** is a flexible, high-performance logging library designed for applications
 that require **runtime configurability**, **dynamic control**, and **zero-cost
 overhead when logging is disabled**.
@@ -19,6 +17,8 @@ Unlike traditional logging frameworks, logme supports:
 - Buffered and optimized file output designed for high-throughput production workloads
 
 logme can be used as a simple logger — or as a fully dynamic logging subsystem.
+
+For details on the logging API and available macros, see: [[Logging Macros|Logging-Macros]].
 
 ## Configuration Models
 
