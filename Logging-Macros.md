@@ -2,6 +2,8 @@
 
 The `logme` library provides a flexible set of logging macros designed to support both classic *printf-style* formatting and modern `std::format` syntax.
 
+`fLogmeI("An example of {}", "usage");`
+
 ![Macro Scheme](logging_macro_scheme.png)
 
 There are **two main macro families**:
