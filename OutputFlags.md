@@ -55,6 +55,16 @@ Eol = true;
 ThreadTransition = true;
 ```
 
+## Method
+
+`OutputFlags.Method` enables printing the method name prefix in the form
+`MethodName():` before the message.
+
+If your method names are very long (namespaces, templates), consider configuring
+a *method shortener table* on the channel to replace long fragments with compact
+aliases. See **Output-Format → Code Method → Method name shortening** for an
+example.
+
 ---
 
 ## Duration

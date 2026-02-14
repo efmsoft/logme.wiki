@@ -146,6 +146,39 @@ MethodName():
 
 Controlled by `OutputFlags.Method`.
 
+
+#### Method name shortening
+
+When `OutputFlags.Method` is enabled, the method name inserted into the log line
+may become very long (for example, due to namespaces and template parameters).
+If the same long prefix is repeated on every line, it can significantly bloat
+log size and reduce readability.
+
+To address this, a channel can be configured with a *shortener table*.
+During formatting, the method name text is scanned and configured replacements
+are applied (long text → short alias). This operation is designed to be very fast
+and does not perform memory allocations in the replacement hot path.
+
+Example:
+
+```cpp
+static const Logme::ShortenerPair shorteners[] =
+{
+  {"nghttp2::DirectReader", "[dreader]"},
+  {"Syncme::Socket", "[skt]"},
+  {nullptr, nullptr}
+};
+
+pch->SetShortenerPair(shorteners);
+```
+
+Result:
+
+```
+2026-02-12 21:12:08:950   [:Autodetect] [skt]::SetOptions(): server: TCP_NODELAY was set to true
+2026-02-12 21:13:17:278   [:RSVal] [dreader]::Read(): 1: sent 1554 (remains 0)
+```
+
 ---
 
 ### Message
