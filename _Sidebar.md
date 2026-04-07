@@ -2,6 +2,7 @@
 - [Home](Home)
 - [Getting Started](Getting-Started)
 - [Logging Macros](Logging-Macros)
+- [Override Scopes](Override-Scopes)
 
 ## Architecture
 - [Overview](Architecture)

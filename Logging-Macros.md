@@ -171,6 +171,8 @@ LogmeI(ovr, "Establishing connection");
 
 This prevents duplication into linked channels for this message only.
 
+For one-time and rate-limited override scopes (global per call-site, per object instance, and per function invocation), see [[Override Scopes|Override-Scopes]].
+
 ---
 
 ## Format Style
