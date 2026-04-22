@@ -205,3 +205,8 @@ LogmeI() << "value: " << x;
 Wrapping the macro body in `{}` would break valid usage patterns.
 
 `fLogmeX` macros (format-style) do not have this limitation in the same way.
+
+
+---
+
+See also: Function tracing (Function-Tracing.md)
