@@ -215,7 +215,11 @@ int main()
 }
 ```
 
-This is useful when different subsystems or components need separate logging streams.
+Using a separate channel for function tracing is useful when this information is needed only occasionally.
+
+A typical setup is to route tracing into a dedicated channel that is disabled by default, or is not created at all in the normal configuration. When deeper diagnostics become necessary, this channel can be created, enabled or unblocked, and function tracing starts producing output without changing the traced code itself.
+
+This makes function tracing suitable for temporary investigation of control flow, unexpected latency, or difficult-to-reproduce bugs, while keeping normal logs smaller and quieter.
 
 ---
 
