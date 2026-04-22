@@ -1,49 +1,66 @@
 # logme
 
-**logme** is a flexible, high-performance logging library designed for applications
-that require **runtime configurability**, **dynamic control**, and **zero-cost
-overhead when logging is disabled**.
+**logme** is a configurable C++ logging library with named channels, multiple
+backend types, runtime control, JSON configuration, and an asynchronous file
+output path.
 
-Unlike traditional logging frameworks, logme supports:
+It can be used as a very small logger, but the implementation also supports a
+larger operational model:
 
-- Channel hierarchies
-- Runtime reconfiguration without recompilation
-- JSON-based configuration
-- Dynamic control via a built-in control server
-- Log encryption (per-line, ChaCha-based)
-- Optional logging in Release builds
-- Fine-grained message filtering via callbacks
-- Unified logging API supporting printf-style, iostream-style, and std::format-style formatting
-- Buffered and optimized file output designed for high-throughput production workloads
+- channels and linked routing graphs
+- per-channel formatting via `OutputFlags`
+- subsystem filtering
+- JSON-based topology setup
+- runtime inspection and limited live reconfiguration via a control server
+- optional file-output obfuscation
+- thread-local channel / override context
+- buffered, batched file writing
 
-logme can be used as a simple logger — or as a fully dynamic logging subsystem.
+A few design points are worth calling out explicitly:
 
-For details on the logging API and available macros, see: [[Logging Macros|Logging-Macros]].
+- “zero cost” primarily refers to builds where logging is compiled out
+- some disabled calls can also short-circuit early at runtime through the
+  precheck path
+- file output is not just `fprintf`; it uses an internal queue and worker-driven
+  batching
 
-## Configuration Models
+For the logging API itself, see [[Logging Macros|Logging-Macros]].
 
-logme supports three configuration approaches:
+## Configuration models
+
+logme supports three complementary setup styles:
 
 1. **Default configuration**  
-   No explicit configuration. A default channel with sensible settings is created automatically.  
-   See: [Getting Started – Default Setup](https://github.com/efmsoft/logme/wiki/Getting-Started#1-default-setup-no-configuration)
+   A default channel is created automatically with console output, and a debug
+   backend is added in debug builds.
 
-2. **Hardcoded configuration**  
-   Channels and backends are created explicitly in code.  
-   See: [Getting Started – Hardcoded Setup](https://github.com/efmsoft/logme/wiki/Getting-Started#2-hardcoded-setup-programmatic-configuration)
+2. **Programmatic configuration**  
+   Channels, links, backends, flags, and callbacks are created explicitly in
+   code.
 
-3. **JSON-based configuration** *(recommended)*  
-   Channels, hierarchy, backends, routing, error handling, and control server
-   are described in a JSON file and can be reloaded at runtime.  
-   See: [Getting Started – JSON-based Setup](https://github.com/efmsoft/logme/wiki/Getting-Started#3-json-based-setup)
+3. **JSON-based configuration**  
+   The channel graph, subsystem policy, watchdog, and control server are loaded
+   from JSON and replace the live configured channels.
 
-All three models can coexist.
+These approaches can coexist, but JSON loading should be thought of as an
+authoritative configuration step rather than a tiny incremental patch.
 
-## Platform Support
+## Where to start
+
+- [[Getting Started|Getting-Started]]
+- [[Architecture|Architecture]]
+- [[Routing|Routing]]
+- [[Configuration|Configuration]]
+- [[Control Server|Control-Server]]
+
+## Platform support
+
+The project contains platform-specific handling for Windows and POSIX-like
+systems, and the wiki/documentation targets:
 
 - Windows
 - Linux
 - macOS
 
-Console output supports ANSI color sequences on both platforms, including
-modern Windows terminals with VT processing enabled.
+Console highlighting depends on terminal capabilities. On Windows, VT behavior
+may need to be enabled for ANSI color sequences.

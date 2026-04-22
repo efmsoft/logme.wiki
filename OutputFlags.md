@@ -1,9 +1,8 @@
 # OutputFlags
 
-`OutputFlags` control which fields are included in log output and how they
-are formatted.
-
-They may be configured per channel or overridden per message.
+`OutputFlags` control how a channel renders a record.
+They do not change the logical existence of a record; they change its textual
+representation and, in the case of `DisableLink`, one routing decision.
 
 ---
 
@@ -16,21 +15,21 @@ union OutputFlags
 
   struct
   {
-    uint32_t Timestamp : 2;     // TimeFormat
-    uint32_t Signature : 1;     // Severity signature
-    uint32_t Location : 2;      // Detality
-    uint32_t Method : 1;        // MethodName(): 
-    uint32_t Eol : 1;           // Append \n
-    uint32_t ErrorPrefix : 1;   // Error / Critical prefix
-    uint32_t Duration : 1;      // Procedure duration
-    uint32_t ThreadID : 1;      // Thread ID
-    uint32_t ProcessID : 1;     // Process ID
-    uint32_t Channel : 1;       // Channel name
-    uint32_t Highlight : 1;     // Console highlighting
-    uint32_t Console : 3;       // ConsoleStream
-    uint32_t DisableLink : 1;   // Disable linked channel routing
-    uint32_t ThreadTransition : 1; // Thread ID ↔ name transitions
-    uint32_t Subsystem : 1;     // Subsystem name
+    uint32_t Timestamp : 2;
+    uint32_t Signature : 1;
+    uint32_t Location : 2;
+    uint32_t Method : 1;
+    uint32_t Eol : 1;
+    uint32_t ErrorPrefix : 1;
+    uint32_t Duration : 1;
+    uint32_t ThreadID : 1;
+    uint32_t ProcessID : 1;
+    uint32_t Channel : 1;
+    uint32_t Highlight : 1;
+    uint32_t Console : 3;
+    uint32_t DisableLink : 1;
+    uint32_t ThreadTransition : 1;
+    uint32_t Subsystem : 1;
     uint32_t : 10;
     uint32_t ProcPrint : 1;
     uint32_t ProcPrintIn : 1;
@@ -41,82 +40,91 @@ union OutputFlags
 
 ---
 
-## Default OutputFlags
+## Default flags
 
-By default, the following flags are enabled:
+The constructor enables these flags by default:
 
-```cpp
-Timestamp = true;
-Signature = true;
-Method = true;
-ErrorPrefix = true;
-Highlight = true;
-Eol = true;
-ThreadTransition = true;
-```
+- `Timestamp = local`
+- `Signature = true`
+- `Method = true`
+- `ErrorPrefix = true`
+- `Highlight = true`
+- `Eol = true`
+- `ThreadTransition = true`
 
-## Method
-
-`OutputFlags.Method` enables printing the method name prefix in the form
-`MethodName():` before the message.
-
-If your method names are very long (namespaces, templates), consider configuring
-a *method shortener table* on the channel to replace long fragments with compact
-aliases. See **Output-Format → Code Method → Method name shortening** for an
-example.
+Notably, `Channel`, `ProcessID`, `ThreadID`, `Location`, and `Subsystem` are
+**off** by default.
 
 ---
 
-## Duration
+## Meaning of the main flags
 
-`OutputFlags.Duration` enables printing procedure execution time.
+- `Timestamp` — timestamp mode: `none`, `local`, `tz`, `utc`
+- `Signature` — severity prefix such as `E`, `W`, `D`, `C`
+- `Location` — source file/line detail level
+- `Method` — `MethodName(): ` prefix
+- `Eol` — append trailing newline
+- `ErrorPrefix` — textual `Error:` / `Critical:` prefix
+- `Duration` — procedure duration output for `LogmeP`
+- `ThreadID` / `ProcessID` — numeric IDs in the prefix
+- `Channel` — include channel name
+- `Highlight` — automatic console coloring (console backend only)
+- `Console` — stdout/stderr routing policy (console backend only)
+- `DisableLink` — suppress propagation to the linked channel
+- `ThreadTransition` — emit thread-name transition records
+- `Subsystem` — include subsystem name
 
-Used only with `LogmeP` macros.
-
----
-
-## Highlight
-
-Console backend only.
-
-Controls automatic severity-based coloring.
-If disabled, no automatic highlighting is applied.
-
----
-
-## DisableLink
-
-Prevents message routing to linked channels.
-
-Typically set using an override to temporarily suppress duplication.
+The bits `ProcPrint` and `ProcPrintIn` are procedure-internal helpers and are
+not usually configured directly by users.
 
 ---
 
-## ThreadTransition
+## Per-channel vs per-message
 
-Controls whether thread name transitions (`ID -> Name`) are logged.
-
-If disabled, thread name is printed immediately.
-
----
-
-## Modifying Flags
-
-### Per Channel
-
-```cpp
-OutputFlags flags = channel->GetFlags();
-flags.Method = false;
-channel->SetFlags(flags);
-```
-
-### Per Message (Override)
+Channels store a base `OutputFlags` value.
+For one record, an override may then add or remove individual bits:
 
 ```cpp
 Logme::Override ovr;
 ovr.Add.DisableLink = true;
-
-LogI(ovr, "Establishing connection");
 ```
 
-Overrides apply only to the current log message.
+Inside `Channel::Display()`, the effective flags are calculated as:
+
+- `channel flags OR override.Add`
+- then `AND NOT override.Remove`
+
+That is why overrides are a good fit for temporary formatting/routing changes.
+
+---
+
+## Formatting independence across links
+
+A routed record is formatted separately for each owner channel.
+So if channel `A` links to channel `B`, the same logical record may include
+channel names, timestamps, or locations differently on `A` and `B`.
+
+This is an important design choice: links propagate records, not pre-rendered
+text.
+
+---
+
+## JSON and control-server surface
+
+Not every bit is exposed in every configuration surface.
+
+- JSON flag presets currently support the common user-facing flags plus
+  `transition`
+- the runtime `flags` control command also exposes `subsystem`
+- internal procedure bits are not part of the normal configuration surface
+
+---
+
+## Example
+
+```cpp
+OutputFlags flags = channel->GetFlags();
+flags.Method = false;
+flags.Location = Logme::DETALITY_SHORT;
+channel->SetFlags(flags);
+```

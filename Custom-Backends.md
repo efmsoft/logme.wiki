@@ -1,45 +1,89 @@
 # Custom Backends
 
-logme allows users to implement custom backends.
+logme allows applications and tests to attach custom output sinks by deriving
+from `Logme::Backend`.
 
-## Overview
+This page documents the actual contract exposed by `Backend.h` and used by the
+built-in backends.
 
-A custom backend can be used to:
-- Capture log output for testing
-- Forward logs to external systems
-- Implement application-specific storage
+## Minimal contract
 
-## Integration
+A custom backend derives from `Logme::Backend` and must implement:
 
-Custom backends:
-- Implement the backend interface
-- Can be attached to any channel
-- Participate in normal routing
+```cpp
+virtual void Display(Context& context) = 0;
+```
+
+That is the real virtual interface. The backend does **not** receive a prebuilt
+line as a separate argument.
+
+Inside `Display`, a backend typically asks the `Context` to format itself using
+its owner channel:
+
+```cpp
+int nc = 0;
+const char* buffer = context.Apply(Owner, Owner->GetFlags(), nc);
+```
+
+`buffer` is the formatted text for this backend/channel combination, and `nc` is
+its byte length.
+
+## Optional lifecycle hooks
+
+Custom backends may also override the following when needed:
+
+```cpp
+virtual BackendConfigPtr CreateConfig();
+virtual bool ApplyConfig(BackendConfigPtr c);
+virtual bool IsIdle() const;
+virtual void Freeze();
+virtual void Flush();
+virtual std::string FormatDetails();
+```
+
+These hooks matter if the backend participates in:
+
+- JSON configuration
+- controlled shutdown
+- asynchronous draining
+- runtime inspection through the control server
+
+## Integration model
+
+A backend can be attached to any channel and participates in the normal routing
+pipeline.
+That means it inherits these behaviors automatically:
+
+- channel enable/disable checks
+- channel level filtering
+- link propagation order
+- per-message overrides
+- re-entry protection at the channel level
+
+## Thread-safety expectations
+
+Backends may be called from multiple application threads.
+The base class does not provide synchronization for backend-specific state, so a
+custom backend must protect its own mutable data if concurrent delivery is
+possible.
+
+## JSON-configurable custom backends
+
+If you want your custom backend to be configurable from JSON, you need more than
+just a `Display()` override:
+
+- a concrete backend type
+- a matching `BackendConfig` subclass
+- `CreateConfig()` / `ApplyConfig()` implementations
+- a factory path from backend type string to your backend object
+
+The built-in `Backend::Create()` currently knows only the built-in backend type
+names. So out-of-tree backends need an integration point in your build or fork.
 
 ## Example
 
-A reference implementation of a custom backend is provided in the test suite
-([TestBackend](https://github.com/efmsoft/logme/raw/main/tests/Common/TestBackend.h)).
+The test suite contains a good minimal reference backend:
+[TestBackend](https://github.com/efmsoft/logme/raw/main/tests/Common/TestBackend.h)
 
-This backend is used to validate routing, filtering, and message delivery
-behavior in automated tests.
-
-## Implementing a Custom Backend
-
-To implement your own backend, create a class derived from `Logme::Backend` and implement at minimum the following method:
-
-```cpp
-virtual void Display(Context& context, const char* line) = 0;
-```
-
-Inside `Display`, to obtain a fully prepared log line (with formatting, timestamps, prefixes, etc.), call `Context::Apply`:
-
-```cpp
-int nc;
-const char* buffer = context.Apply(Owner, Owner->GetFlags(), line, nc);
-```
-
-The returned `buffer` is always null-terminated. The `nc` value contains the length of the buffer (equivalent to `strlen(buffer)`).
-
-The resulting string can then be written to a file, sent over the network, stored in memory, or otherwise processed according to the backend’s purpose.
-
+It is intentionally simple and demonstrates the core pattern for collecting
+formatted output in memory.

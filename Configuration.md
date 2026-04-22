@@ -1,39 +1,68 @@
-# Configuration (JSON)
+# Configuration
 
-logme supports full configuration using a JSON file. This allows defining the
-entire logging topology without recompiling the application.
+logme supports both programmatic setup and JSON-based setup.
+The JSON loader is not a thin wrapper around a few options: it can rebuild the
+channel graph, apply backend-specific settings, restore subsystem policy,
+configure the home-directory watchdog, and start the control server.
 
-## What Can Be Configured
+This page is an overview. The exact JSON fields are documented in
+[[Configuration-JSON|Configuration-JSON]].
 
-- Channel hierarchy
-- Backends and their parameters
-- Routing rules
-- Error Channel
-- Control server settings
-- Log encryption
-- Severity thresholds
+## What can be configured
 
-## Basic Structure
+The current implementation can configure:
 
-A configuration file describes a tree of channels. Each channel may define:
+- the home directory used to resolve relative file paths
+- the optional directory-size watchdog for log files
+- named `OutputFlags` presets
+- channels (name, level, enabled state, flags, link)
+- attached backends and backend-specific parameters
+- subsystem reporting policy
+- the built-in control server
 
-- Name
-- Parent channel
-- Backends
-- Routing rules
-- Severity filters
+A few important details:
 
-The configuration can be loaded at startup or reloaded at runtime.
+- channel configuration is **replacement-oriented**: loading configuration
+  rebuilds the configured channels and replaces the live channel map
+- JSON configuration and runtime control are related but not identical: the
+  control server exposes only a subset of the full JSON language
+- runtime backend creation through the control server uses backend defaults; it
+  does not allow specifying file names, buffer sizes, rotation policy, etc.
 
-## Default Channel
+## Default channel
 
-If no configuration file is provided, logme creates a default channel
-with predefined settings.
+If no explicit configuration is loaded, logme creates a default channel with:
 
-When a configuration file is used, the default channel may be explicitly
-defined or overridden.
+- default `OutputFlags`
+- filter level `DEFAULT_LEVEL` (`info`)
+- `ConsoleBackend`
+- `DebugBackend` in debug builds
 
+In JSON, the default channel is represented by an empty channel name (`""`).
+If it is omitted from the configuration, logme recreates it after channel
+replacement.
 
-## JSON configuration
+## Loading configuration
 
-See: [JSON Configuration Format](https://github.com/efmsoft/logme/wiki/Configuration-JSON)
+`Logger::LoadConfiguration()` parses JSON, optionally extracts a subsection,
+and then applies the sections in this order:
+
+1. control settings
+2. flag presets
+3. channel definitions
+4. subsystem policy
+5. home-directory settings
+6. channel creation / replacement
+7. control-server startup
+
+If any mandatory parse step fails, the call returns `false`.
+
+## Error handling
+
+Configuration loading is deliberately conservative:
+
+- wrong field types usually fail the load
+- unsupported optional flag names may only produce warnings in some cases
+- backend creation failure causes overall configuration failure
+
+For precise field names and types, see [[Configuration-JSON|Configuration-JSON]].

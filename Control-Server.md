@@ -1,33 +1,36 @@
 # Control Server
 
-logme can optionally run a built-in **control server** that allows runtime inspection and management
-of the logging system without restarting the application.
+logme can run a built-in TCP control server for inspecting and modifying the
+live logging graph without restarting the process.
 
-The control server speaks a simple **telnet-like**, line-based CLI protocol over TCP, and can be used
-from the bundled `logmectl` utility or from your own tooling.
-
-See also: [Getting Started – JSON-based Setup](https://github.com/efmsoft/logme/wiki/Getting-Started#3-json-based-setup),
-[Configuration JSON – `control`](https://github.com/efmsoft/logme/wiki/Configuration-JSON#control)
+The protocol is line-based and is used by the bundled `logmectl` utility.
+The implementation lives in `Control.cpp` plus the `Command/Cmd*.cpp` files.
 
 ---
 
-## When to use it
+## What the control server can and cannot do
 
-The control server is useful for long-running processes where a full restart is undesirable:
+The control server can:
 
-- quickly check which channels exist and what they output
-- enable/disable channels at runtime
-- change log level and output flags for a channel
-- add/remove backends (with default settings) for troubleshooting
-- adjust subsystem reporting rules
+- list existing channels
+- inspect one channel in detail
+- create, delete, enable, and disable channels
+- get/set a channel’s filter level
+- get/set a channel’s output flags
+- add or delete a backend by type
+- manage reported-subsystem policy
+- wrap command output as JSON
+
+It does **not** expose the full JSON configuration language.
+In particular, adding a backend at runtime creates it with default settings.
+For example, `backend --add file` does not let you specify the file path or
+rotation policy.
 
 ---
 
 ## Enabling the server
 
 ### From JSON configuration
-
-The control server can be configured in JSON via the `control` object:
 
 ```json
 {
@@ -40,13 +43,6 @@ The control server can be configured in JSON via the `control` object:
 }
 ```
 
-Notes:
-
-- `interface` is an IPv4 address string (`127.0.0.1`, `0.0.0.0`, etc.) or `localhost`.
-- `pass` enables per-connection authentication (see **Authentication** below).
-- TLS can be enabled via `cert`/`key` PEM strings, but for most applications it is recommended
-  to set the certificate programmatically (to avoid keeping a private key in a JSON file).
-
 ### From C++ code
 
 ```cpp
@@ -54,14 +50,12 @@ Logme::ControlConfig c{};
 c.Enable = true;
 c.Port = 9010;
 c.Interface = /* IPv4 address */;
-c.Cert = nullptr;
-c.Key = nullptr;
 c.Password = "secret";
 
 logger.StartControlServer(c);
 ```
 
-To stop the server:
+To stop it:
 
 ```cpp
 logger.StopControlServer();
@@ -69,92 +63,22 @@ logger.StopControlServer();
 
 ---
 
-## TLS (encrypted connections)
+## TLS and authentication
 
-If a TLS certificate is configured, the control server accepts **TLS only** connections.
-You can set the certificate and key programmatically:
+If certificate/key material is configured, the server accepts TLS connections
+only.
 
-```cpp
-logger.SetControlCertificate(cert, key);
-```
+If a password is configured, most commands require a per-connection `auth`
+command before normal use.
 
-Client side: use `logmectl --ssl` to connect.
+Client-side helpers:
 
----
-
-## Authentication
-
-If a password is configured (`control.pass` / `ControlConfig::Password`), the server requires the client
-to authenticate **per connection**.
-
-- Before authentication, most commands return: `error: unauthorized`
-- Authenticate using:
-
-```text
-auth <password>
-```
-
-Responses:
-
-- `ok` — authenticated
-- `error: invalid password` — wrong password
-- `error: missing password` — command was sent without a password
-
-If no password is configured, `auth` always returns `ok` and is effectively a no-op.
-
-Client side: `logmectl --pass <password>` performs authentication automatically for the session.
-
----
-
-## Output formats
-
-### Text (default)
-
-All commands return human-readable text. Errors start with `error:`.
-
-### JSON
-
-For machine parsing, wrap any command using:
-
-```text
-format json <command...>
-```
-
-Example:
-
-```text
-format json list
-```
-
-The JSON wrapper format:
-
-```json
-{
-  "ok": true,
-  "error": null,
-  "data": {
-    "text": "<original text response>",
-    "...": "optional parsed fields"
-  }
-}
-```
-
-`data.text` always contains the original text response.
-
-Additional parsed fields are currently provided for:
-
-- `list` → `data.channels` (array of channel names, default channel is `""`)
-- `level` → `data.level`
-- `flags` → `data.value` (integer), `data.names` (array of enabled flag names)
-- `subsystem` → `data.blockReportedSubsystems` (bool), `data.reportedSubsystems` (array)
-
-Client side: `logmectl --format json ...` automatically wraps the command using `format json`.
+- `logmectl --ssl`
+- `logmectl --pass <password>`
 
 ---
 
 ## Using `logmectl`
-
-`logmectl` is a small CLI client that connects to the control server and executes a command.
 
 ```text
 logmectl -p <port> [-i <ip>] [--ssl] [--pass <password>] [--format text|json] <command...>
@@ -166,30 +90,26 @@ Examples:
 logmectl -p 9010 help
 logmectl -p 9010 list
 logmectl -p 9010 channel logme
-logmectl -p 9010 --pass secret level --channel logme debug
-logmectl -p 9010 --format json flags --channel logme
+logmectl -p 9010 level --channel logme debug
+logmectl -p 9010 flags --channel logme timestamp=utc signature=off
 ```
 
 ---
 
 ## Command reference
 
-Command names are **case-insensitive**.
+Command names are case-insensitive.
 
 ### `help`
 
-Prints a compact list of supported commands.
+Prints the built-in command summary.
 
 ### `list`
 
-List all channels.
-
-- The default channel is shown as `<default>` in text mode.
-- In JSON mode it is represented as an empty name `""` in `data.channels`.
+Lists channels.
+The default channel is shown as `<default>` in text mode.
 
 ### `channel`
-
-Show channel information or manage channels.
 
 ```text
 channel [name]
@@ -199,87 +119,69 @@ channel --enable <name>
 channel --disable <name>
 ```
 
-Notes:
+Observed behavior from the implementation:
 
-- The default channel is represented by an empty name `""` and cannot be deleted.
-- `channel [name]` prints details such as status, flags, level, link target and backends.
-  (Some clients may render small HTML fragments like enable/disable links; treat the response as plain text.)
+- `channel [name]` on no argument inspects the default channel
+- deleting the default channel is rejected
+- inspection output includes status, access count, flags, level, optional link,
+  and attached backends
 
 ### `level`
-
-Get or set the channel filter level.
 
 ```text
 level [--channel <name>] [debug|info|warn|error|critical]
 ```
 
-- If `--channel` is omitted, the default channel is used.
-- Common aliases are accepted: `information`, `warning`, `err`, `crit`.
+Notes:
+
+- if no channel is given, the default channel is used
+- accepted aliases include `information`, `warning`, `err`, and `crit`
+- without a level argument, the command reports the current level
 
 ### `flags`
-
-Get or set output flags for the channel.
 
 ```text
 flags [--channel <name>] [flag[=value] ...]
 ```
 
-- If no flags are provided, prints current flags (hex value + names).
-- For boolean flags, accepted values include: `true/false`, `1/0`, `on/off`, `yes/no`.
+Without extra arguments, this reports the current bitmask and flag names.
+With arguments, it updates the channel’s `OutputFlags`.
 
-Supported flags:
+Supported runtime flag names include:
 
-- `timestamp` = `none|local|tz|utc` or integer
-- `location` = `none|short|full` or integer
-- `console` = `cout|cerr|warncerr|errcerr|cerrcerr` or integer
-- `signature` (bool)
-- `method` (bool)
-- `eol` (bool)
-- `errorprefix` (bool)
-- `duration` (bool)
-- `threadid` (bool)
-- `processid` (bool)
-- `channel` (bool) — print channel name
-- `highlight` (bool) — console backend only
-- `disablelink` (bool) — do not send to linked channel
-- `transition` (bool) — thread name transitions
+- `timestamp`
+- `signature`
+- `location`
+- `method`
+- `eol`
+- `errorprefix`
+- `duration`
+- `threadid`
+- `processid`
+- `channel`
+- `highlight`
+- `console`
+- `disablelink`
+- `transition`
+- `subsystem`
 
-Examples:
-
-```text
-flags --channel logme
-flags --channel logme timestamp=utc signature=on method=on
-flags --channel logme console=warncerr highlight=true
-```
+This runtime surface is slightly wider than the JSON flag parser because the
+control command also exposes the `subsystem` bit.
 
 ### `backend`
-
-Add or remove a backend for a channel (created with default settings).
 
 ```text
 backend [--channel <name>] --add <type>
 backend [--channel <name>] --delete <type>
 ```
 
-Backend type names are case-insensitive and accept common aliases:
+Type names are case-insensitive and accept common aliases such as `console`,
+`debug`, `file`, `sharedfile`, and `buffer`.
 
-- `console`, `con`, `ConsoleBackend`
-- `debug`, `dbg`, `DebugBackend`
-- `file`, `FileBackend`
-- `sharedfile`, `shared`, `sfile`, `SharedFileBackend`
-- `buffer`, `buf`, `BufferBackend`
-
-Examples:
-
-```text
-backend --add console
-backend --channel logme --add file
-backend --channel logme --delete file
-```
+Important limitation: runtime-created backends use their default constructor
+configuration only.
 
 ### `subsystem`
-
-Configure subsystem reporting rules.
 
 ```text
 subsystem --block-reported
@@ -289,49 +191,64 @@ subsystem --unreport <name>
 subsystem [name]
 ```
 
-- When block mode is enabled, subsystems from the list are blocked.
-- When block mode is disabled, only subsystems from the list are allowed.
-- `subsystem [name]` returns whether the given subsystem is currently reported.
+Semantics match the logger’s subsystem mode:
+
+- block mode on: listed subsystems are blocked
+- block mode off: only listed subsystems are reported
 
 ### `auth`
-
-Authenticate the current connection (only meaningful if a password is configured).
 
 ```text
 auth <password>
 ```
 
-### `format`
+Authenticates the current connection when a password is configured.
 
-Switch output format for a single command.
+### `format`
 
 ```text
 format json <command...>
 format text <command...>
 ```
 
-Accepted text format aliases: `text`, `plain`, `plain/text`.
+Wraps a single command in the requested response format.
+`logmectl --format json ...` uses this automatically.
 
 ---
 
-## Extending with application-specific commands
+## JSON wrapper output
 
-Applications can register an extension handler for custom commands:
+When `format json` is used, the server returns a wrapper object with:
 
-```cpp
-logger.SetControlExtension(handler);
-```
+- `ok`
+- `error`
+- `data.text`
 
-The extension handler can implement additional commands specific to your application.
+Some commands also add parsed fields, for example:
+
+- `list` -> `data.channels`
+- `level` -> `data.level`
+- `flags` -> `data.value`, `data.names`
+- `subsystem` -> `data.blockReportedSubsystems`, `data.reportedSubsystems`
+
+---
+
+## Operational notes
+
+- the control server is excellent for live diagnostics and temporary changes
+- it is not a replacement for full configuration management
+- `backend --add file` is often useful only if the channel already has an
+  acceptable default file-backend configuration in your build/environment
 
 ---
 
 ## Security notes
 
-The control server is intended for trusted environments and debugging/operations workflows.
+The implementation is intentionally lightweight. Treat it as an operations/debug
+interface for trusted environments.
 
 Recommendations:
 
-- Prefer binding to `127.0.0.1` and access via SSH port forwarding if remote control is needed.
-- If remote access is required, enable **TLS** and **authentication**.
-- Do not expose the control port directly to untrusted networks (no rate limiting, no hardening).
+- bind to loopback unless remote access is truly required
+- enable TLS and authentication for any non-local use
+- do not expose the port directly to untrusted networks
