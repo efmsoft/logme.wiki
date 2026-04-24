@@ -54,16 +54,42 @@ Terminal 2 (replace the port if you changed it):
 - `subsystem mode blacklist` blocks subsystems present in the list.
 - `subsystem mode whitelist` allows only subsystems present in the list.
 
-## Source code
+## Console output
 
-Repository: [examples/DynamicControl](https://github.com/efmsoft/logme/tree/master/examples/DynamicControl)
+```text
+Dynamic control demo
+
+This example starts Logme control server and prints from two worker threads.
+Use 'logmectl' (built with -DLOGME_BUILD_TOOLS=ON) from another console to change settings.
+
+Control server: 127.0.0.1:7791
+
+Useful commands:
+  logmectl -p 7791 backend --channel ch1 --add console
+  logmectl -p 7791 subsystem --unblock-reported
+  logmectl -p 7791 subsystem --report s1
+  logmectl -p 7791 channel --disable ch1
+  logmectl -p 7791 backend --channel ch2 --add console
+  logmectl -p 7791 channel --enable ch1
+
+Press ENTER to stop.
+
+2026-04-24 21:26:21:621   Worker::Run(): t1 started
+
+Timed out after 5 seconds.
+```
+
+## Source code
+### Sources
+
+Repository folder: [examples/DynamicControl](https://github.com/efmsoft/logme/tree/master/examples/DynamicControl)
 
 Files:
 - [main.cpp](https://github.com/efmsoft/logme/blob/master/examples/DynamicControl/main.cpp)
 - [Worker.cpp](https://github.com/efmsoft/logme/blob/master/examples/DynamicControl/Worker.cpp)
 - [Worker.h](https://github.com/efmsoft/logme/blob/master/examples/DynamicControl/Worker.h)
 
-### main.cpp
+#### main.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/DynamicControl/main.cpp)
 
@@ -289,7 +315,7 @@ int main(int argc, char* argv[])
 }
 ```
 
-### Worker.cpp
+#### Worker.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/DynamicControl/Worker.cpp)
 
@@ -380,7 +406,7 @@ void Worker::Run()
 }
 ```
 
-### Worker.h
+#### Worker.h
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/DynamicControl/Worker.h)
 
@@ -430,3 +456,4 @@ private:
 ---
 
 Previous: [DumpBuffer](Examples-DumpBuffer) | Next: [FormatApi](Examples-FormatApi)
+

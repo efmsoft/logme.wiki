@@ -14,11 +14,19 @@ This example shows the supported formatting styles.
 
 - The `fLogme...` macros are available only when `LOGME_DISABLE_STD_FORMAT` is not defined.
 
+## Console output
+
+```text
+2026-04-24 21:26:26:728   main(): Hello format, value=123
+2026-04-24 21:26:26:728 W main(): Hex: 0xAB
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/FormatApi](https://github.com/efmsoft/logme/tree/master/examples/FormatApi)
+Repository folder: [examples/FormatApi](https://github.com/efmsoft/logme/tree/master/examples/FormatApi)
 
-### FormatApi.cpp
+#### FormatApi.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/FormatApi/FormatApi.cpp)
 
@@ -47,3 +55,4 @@ int main()
 ---
 
 Previous: [DynamicControl](Examples-DynamicControl) | Next: [Multithread](Examples-Multithread)
+

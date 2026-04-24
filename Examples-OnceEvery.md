@@ -15,11 +15,27 @@ This example shows once-only and periodic logging helpers.
 - `..._Once` prints only the first matching call.
 - `..._Every` limits output by time interval.
 
+## Console output
+
+```text
+2026-04-24 21:26:26:962   OnceGlobal(): LogmeI_Once() [first call]: i=0
+2026-04-24 21:26:26:962   OnceScope(): LogmeI(LOGME_ONCE4CALL) [first call]: i=0
+2026-04-24 21:26:26:962   OnceScope(): LogmeI(LOGME_ONCE4CALL) [second call]: i=0
+2026-04-24 21:26:26:962   EveryGlobal(): LogmeI_Every(300ms) [first]: i=0
+2026-04-24 21:26:27:291   EveryGlobal(): LogmeI_Every(300ms) [first]: i=3
+2026-04-24 21:26:27:620   EveryGlobal(): LogmeI_Every(300ms) [first]: i=6
+2026-04-24 21:26:27:945   EveryGlobal(): LogmeI_Every(300ms) [first]: i=9
+2026-04-24 21:26:28:271   EveryGlobal(): LogmeI_Every(300ms) [second]: i=12
+2026-04-24 21:26:28:598   EveryGlobal(): LogmeI_Every(300ms) [second]: i=15
+2026-04-24 21:26:28:923   EveryGlobal(): LogmeI_Every(300ms) [second]: i=18
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/OnceEvery](https://github.com/efmsoft/logme/tree/master/examples/OnceEvery)
+Repository folder: [examples/OnceEvery](https://github.com/efmsoft/logme/tree/master/examples/OnceEvery)
 
-### OnceEvery.cpp
+#### OnceEvery.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/OnceEvery/OnceEvery.cpp)
 
@@ -69,3 +85,4 @@ int main()
 ---
 
 Previous: [Multithread](Examples-Multithread) | Next: [OneTime](Examples-OneTime)
+

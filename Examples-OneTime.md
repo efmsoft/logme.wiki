@@ -14,11 +14,18 @@ This example shows object-scoped one-time logging.
 
 - This is useful for repetitive warnings that should appear once per object instead of once per call site.
 
+## Console output
+
+```text
+2026-04-24 21:26:29:245 W Test::Method(): something went wrong!!!
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/OneTime](https://github.com/efmsoft/logme/tree/master/examples/OneTime)
+Repository folder: [examples/OneTime](https://github.com/efmsoft/logme/tree/master/examples/OneTime)
 
-### OneTime.cpp
+#### OneTime.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/OneTime/OneTime.cpp)
 
@@ -50,3 +57,4 @@ int main()
 ---
 
 Previous: [OnceEvery](Examples-OnceEvery) | Next: [Override](Examples-Override)
+

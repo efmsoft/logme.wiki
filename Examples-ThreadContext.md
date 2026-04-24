@@ -15,11 +15,37 @@ This example shows thread-local logging context helpers.
 
 - Thread context is convenient for libraries and worker threads where passing channel parameters through every function is undesirable.
 
+## Console output
+
+```text
+2026-04-24 21:26:29:736   Worker 1: explicit channel
+2026-04-24 21:26:29:736   Worker 0: explicit channel
+2026-04-24 21:26:29:736   Worker 1: printf style
+2026-04-24 21:26:29:736   Worker 0: printf style
+2026-04-24 21:26:29:736   Worker 0: std::format style
+2026-04-24 21:26:29:736   Worker 1: std::format style
+2026-04-24 21:26:29:736   LibraryWork: start
+2026-04-24 21:26:29:736 W LibraryWork warn: start
+2026-04-24 21:26:29:736   LibraryWork: start
+2026-04-24 21:26:29:736 W LibraryWork warn: start
+2026-04-24 21:26:29:736   Worker 2: explicit channel
+2026-04-24 21:26:29:736   Worker 2: printf style
+2026-04-24 21:26:29:736   Worker 2: std::format style
+2026-04-24 21:26:29:736   LibraryWork: start
+2026-04-24 21:26:29:736 W LibraryWork warn: start
+2026-04-24 21:26:29:736   Worker 3: explicit channel
+2026-04-24 21:26:29:736   Worker 3: printf style
+2026-04-24 21:26:29:736   Worker 3: std::format style
+2026-04-24 21:26:29:736   LibraryWork: start
+2026-04-24 21:26:29:736 W LibraryWork warn: start
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/ThreadContext](https://github.com/efmsoft/logme/tree/master/examples/ThreadContext)
+Repository folder: [examples/ThreadContext](https://github.com/efmsoft/logme/tree/master/examples/ThreadContext)
 
-### ThreadContext.cpp
+#### ThreadContext.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/ThreadContext/ThreadContext.cpp)
 
@@ -93,3 +119,4 @@ int main()
 ---
 
 Previous: [Procedure](Examples-Procedure)
+

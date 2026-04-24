@@ -16,11 +16,24 @@ This example shows how to work with multiple channels.
 - A custom channel does not produce visible output until it has backends or links.
 - Passing `ChannelPtr` avoids channel name lookup.
 
+## Console output
+
+```text
+2026-04-24 21:26:21:236   main(): Connected
+2026-04-24 21:26:21:236 W main(): RTT=12 ms
+2026-04-24 21:26:21:236   main(): Connected (ChannelPtr)
+2026-04-24 21:26:21:236 W main(): RTT=12 ms (ChannelPtr)
+2026-04-24 21:26:21:236   main(): Open file
+2026-04-24 21:26:21:236 E Error: main(): Open failed: access denied
+2026-04-24 21:26:21:236   main(): Button clicked
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/Channels](https://github.com/efmsoft/logme/tree/master/examples/Channels)
+Repository folder: [examples/Channels](https://github.com/efmsoft/logme/tree/master/examples/Channels)
 
-### Channels.cpp
+#### Channels.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/Channels/Channels.cpp)
 
@@ -81,3 +94,4 @@ int main()
 ---
 
 Previous: [Basic](Examples-Basic) | Next: [ChannelSetup](Examples-ChannelSetup)
+

@@ -15,11 +15,27 @@ This example shows procedure logging helpers and custom value formatting.
 
 - Procedure helpers are useful when you want entry/exit style tracing with minimal boilerplate.
 
+## Console output
+
+```text
+2026-04-24 21:26:29:609   main(): Procedure macros and custom printers example
+2026-04-24 21:26:29:609   >> Sum(): a=10, b=32
+2026-04-24 21:26:29:609   << Sum(): 42
+2026-04-24 21:26:29:609   main(): Sum returned 42
+2026-04-24 21:26:29:609   >> MakePoint(): x=7, y=9
+2026-04-24 21:26:29:609   << MakePoint(): Point(7, 9)
+2026-04-24 21:26:29:609   main(): MakePoint returned Point(7,9)
+2026-04-24 21:26:29:609   >> DoWork(): name=job, count=3
+2026-04-24 21:26:29:609   << DoWork()
+2026-04-24 21:26:29:609 W LibraryFunctionThatDoesNotKnowTheChannel(): This message goes to the thread channel if it is set.
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/Procedure](https://github.com/efmsoft/logme/tree/master/examples/Procedure)
+Repository folder: [examples/Procedure](https://github.com/efmsoft/logme/tree/master/examples/Procedure)
 
-### Procedure.cpp
+#### Procedure.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/Procedure/Procedure.cpp)
 
@@ -119,3 +135,4 @@ int main()
 ---
 
 Previous: [Precheck](Examples-Precheck) | Next: [ThreadContext](Examples-ThreadContext)
+

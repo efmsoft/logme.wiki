@@ -16,11 +16,18 @@ This example shows how channel visibility is configured.
 - Creating a channel alone is not enough to see output.
 - Linking to `::CH` is the easiest way to reuse the default backend configuration.
 
+## Console output
+
+```text
+2026-04-24 21:26:21:345   main(): Now visible via AddLink(::CH)
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/ChannelSetup](https://github.com/efmsoft/logme/tree/master/examples/ChannelSetup)
+Repository folder: [examples/ChannelSetup](https://github.com/efmsoft/logme/tree/master/examples/ChannelSetup)
 
-### ChannelSetup.cpp
+#### ChannelSetup.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/ChannelSetup/ChannelSetup.cpp)
 
@@ -61,3 +68,4 @@ int main()
 ---
 
 Previous: [Channels](Examples-Channels) | Next: [DumpBuffer](Examples-DumpBuffer)
+

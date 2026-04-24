@@ -1,29 +1,54 @@
 #!/usr/bin/env python3
 
 import argparse
+import os
 import re
+import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
-
 LOGME_REPO_URL = "https://github.com/efmsoft/logme.git"
 LOGME_REPO_WEB_URL = "https://github.com/efmsoft/logme"
+LOGME_REPO_BRANCH = "master"
 WIKI_PREFIX = "Examples-"
 SOURCE_EXTENSIONS = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"}
-LANGUAGES = {
-  ".c": "c",
-  ".cc": "cpp",
-  ".cpp": "cpp",
-  ".cxx": "cpp",
-  ".h": "cpp",
-  ".hh": "cpp",
-  ".hpp": "cpp",
-  ".hxx": "cpp",
-}
+IMPLEMENTATION_EXTENSIONS = {".c", ".cc", ".cpp", ".cxx"}
+DEFAULT_RUN_TIMEOUT = 5
+MAX_OUTPUT_CHARS = 12000
+MAX_OUTPUT_LINES = 30
+ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
-def extract_title(readme_path: Path) -> str:
+def PrintStatus(message: str) -> None:
+  print(message, flush=True)
+
+
+def MakeRepoUrl(*parts: str) -> str:
+  path = "/".join(part.strip("/") for part in parts if part)
+  return f"{LOGME_REPO_WEB_URL}/blob/{LOGME_REPO_BRANCH}/{path}"
+
+
+def MakeRepoTreeUrl(*parts: str) -> str:
+  path = "/".join(part.strip("/") for part in parts if part)
+  return f"{LOGME_REPO_WEB_URL}/tree/{LOGME_REPO_BRANCH}/{path}"
+
+
+def RunCommand(args: list[str], cwd: Path | None = None, timeout: int | None = None, input_text: str | None = None) -> subprocess.CompletedProcess:
+  return subprocess.run(
+    args,
+    cwd=str(cwd) if cwd else None,
+    input=input_text,
+    text=True,
+    stdout=subprocess.PIPE,
+    stderr=subprocess.PIPE,
+    timeout=timeout,
+    check=False
+  )
+
+
+def ExtractTitle(readme_path: Path) -> str:
   text = readme_path.read_text(encoding="utf-8")
   matches = re.findall(r"^##\s+(.+?)\s*$", text, flags=re.MULTILINE)
 
@@ -33,17 +58,43 @@ def extract_title(readme_path: Path) -> str:
   return matches[0].strip()
 
 
-def collect_source_files(example_dir: Path) -> list[Path]:
+def CollectSourceFiles(example_dir: Path) -> list[Path]:
   files = [
-    path
-    for path in example_dir.iterdir()
+    path for path in example_dir.iterdir()
     if path.is_file() and path.suffix.lower() in SOURCE_EXTENSIONS
   ]
+  files.sort(
+    key=lambda path: (
+      path.suffix.lower() not in IMPLEMENTATION_EXTENSIONS,
+      path.name.lower()
+    )
+  )
+  return files
 
-  return sorted(files, key=lambda path: path.name.lower())
+
+def ParseExampleExecutableName(example_dir: Path) -> str:
+  cmake_path = example_dir / "CMakeLists.txt"
+
+  if not cmake_path.is_file():
+    return example_dir.name
+
+  text = cmake_path.read_text(encoding="utf-8-sig")
+  project_match = re.search(r"\bproject\s*\(\s*([A-Za-z0-9_+-]+)", text, flags=re.IGNORECASE)
+  project_name = project_match.group(1) if project_match else example_dir.name
+  exe_match = re.search(r"\badd_executable\s*\(\s*([^\s\)]+)", text, flags=re.IGNORECASE)
+
+  if not exe_match:
+    return project_name
+
+  executable_name = exe_match.group(1)
+
+  if executable_name == "${PROJECT_NAME}":
+    return project_name
+
+  return executable_name
 
 
-def collect_examples(logme_repo: Path) -> list[dict]:
+def CollectExamples(logme_repo: Path) -> list[dict]:
   examples_dir = logme_repo / "examples"
 
   if not examples_dir.is_dir():
@@ -63,9 +114,11 @@ def collect_examples(logme_repo: Path) -> list[dict]:
     items.append(
       {
         "dir_name": example_dir.name,
-        "title": extract_title(readme_path),
+        "title": ExtractTitle(readme_path),
         "readme_path": readme_path,
-        "source_files": collect_source_files(example_dir),
+        "source_files": CollectSourceFiles(example_dir),
+        "executable_name": ParseExampleExecutableName(example_dir),
+        "output": None,
       }
     )
 
@@ -73,62 +126,271 @@ def collect_examples(logme_repo: Path) -> list[dict]:
   return items
 
 
-def make_repo_url(*parts: str) -> str:
-  path = "/".join(str(part).strip("/") for part in parts if str(part).strip("/"))
-  return f"{LOGME_REPO_WEB_URL}/{path}"
+def ValidateLogmeRepo(logme_repo: Path) -> None:
+  if not logme_repo.is_dir():
+    raise RuntimeError(f"logme repository not found: {logme_repo}")
+
+  if not (logme_repo / "CMakeLists.txt").is_file():
+    raise RuntimeError(f"CMakeLists.txt not found in logme repository: {logme_repo}")
+
+  examples_dir = logme_repo / "examples"
+
+  if not examples_dir.is_dir():
+    raise RuntimeError(f"examples directory not found: {examples_dir}")
+
+  if not list(examples_dir.glob("*/README.md")):
+    raise RuntimeError(f"No example README.md files found under: {examples_dir}")
 
 
-def make_source_section(item: dict) -> str:
+def ValidateWikiRepo(wiki_repo: Path) -> None:
+  if not wiki_repo.is_dir():
+    raise RuntimeError(f"Wiki repository not found: {wiki_repo}")
+
+  sidebar_path = wiki_repo / "_Sidebar.md"
+
+  if not sidebar_path.is_file():
+    raise RuntimeError(f"Wiki sidebar not found: {sidebar_path}")
+
+
+def CleanOutput(text: str) -> str:
+  text = ANSI_ESCAPE_RE.sub("", text)
+  text = text.replace("\r\n", "\n").replace("\r", "\n")
+  return text.rstrip()
+
+
+def TrimOutput(text: str) -> str:
+  lines = text.splitlines()
+
+  if len(lines) > MAX_OUTPUT_LINES:
+    omitted_lines = len(lines) - MAX_OUTPUT_LINES
+    text = "\n".join(lines[:MAX_OUTPUT_LINES]).rstrip() + f"\n... output truncated, {omitted_lines} lines omitted ..."
+
+  if len(text) > MAX_OUTPUT_CHARS:
+    omitted_chars = len(text) - MAX_OUTPUT_CHARS
+    text = text[:MAX_OUTPUT_CHARS].rstrip() + f"\n... output truncated, {omitted_chars} characters omitted ..."
+
+  return text
+
+
+def FormatCommand(args: list[str]) -> str:
+  return " ".join(args)
+
+
+def PrintCapturedFailure(output: str) -> None:
+  PrintStatus("----- captured command failure -----")
+  print(output, flush=True)
+  PrintStatus("----- end captured command failure -----")
+
+
+def MakeFailureOutput(title: str, command: list[str], returncode: int, stdout: str, stderr: str) -> str:
+  lines = [title, "", f"Command: {FormatCommand(command)}", f"Exit code: {returncode}"]
+  output = CleanOutput(stdout + stderr)
+
+  if output:
+    lines.extend(["", output])
+
+  return TrimOutput("\n".join(lines))
+
+
+def FindExecutable(build_dir: Path, executable_name: str) -> Path | None:
+  names = [executable_name, f"{executable_name}.exe"]
+  search_roots = [build_dir / "Examples", build_dir]
+
+  for root in search_roots:
+    for name in names:
+      path = root / name
+
+      if path.is_file():
+        return path
+
+  for root in search_roots:
+    if not root.is_dir():
+      continue
+
+    for path in root.rglob("*"):
+      if path.is_file() and path.stem == executable_name:
+        return path
+
+  return None
+
+
+def CaptureExampleOutputs(logme_repo: Path, items: list[dict], timeout: int) -> None:
+  PrintStatus("Capturing console output: configure, build, run examples")
+  cmake = shutil.which("cmake")
+
+  if cmake is None:
+    PrintStatus("CMake was not found; console output capture will be skipped.")
+    for item in items:
+      item["output"] = "Console output was not captured: cmake was not found."
+    return
+
+  with tempfile.TemporaryDirectory(prefix="logme_examples_build_") as temp_name:
+    build_dir = Path(temp_name) / "build"
+    configure_command = [
+      cmake,
+      "-S", str(logme_repo),
+      "-B", str(build_dir),
+      "-DLOGME_BUILD_EXAMPLES=ON",
+      "-DLOGME_BUILD_TESTS=OFF",
+      "-DLOGME_BUILD_TOOLS=OFF",
+      "-DLOGME_BUILD_DYNAMIC=OFF",
+      "-DLOGME_BUILD_STATIC=ON",
+      "-DLOGME_ENABLE_INSTALL=OFF",
+    ]
+
+
+    PrintStatus(f"Configuring examples with CMake: {build_dir}")
+    configure_result = RunCommand(configure_command, timeout=120)
+
+    if configure_result.returncode != 0:
+      PrintStatus("CMake configure failed; writing failure text into Console output sections.")
+      output = MakeFailureOutput(
+        "Console output was not captured: CMake configure failed.",
+        configure_command,
+        configure_result.returncode,
+        configure_result.stdout,
+        configure_result.stderr
+      )
+
+      PrintCapturedFailure(output)
+
+      for item in items:
+        item["output"] = output
+      return
+
+    build_command = [cmake, "--build", str(build_dir), "--config", "Release"]
+    PrintStatus("Building examples")
+    build_result = RunCommand(build_command, timeout=300)
+
+    if build_result.returncode != 0:
+      PrintStatus("Examples build failed; writing failure text into Console output sections.")
+      output = MakeFailureOutput(
+        "Console output was not captured: examples build failed.",
+        build_command,
+        build_result.returncode,
+        build_result.stdout,
+        build_result.stderr
+      )
+
+      PrintCapturedFailure(output)
+
+      for item in items:
+        item["output"] = output
+      return
+
+    for item in items:
+      PrintStatus(f"Running example: {item['dir_name']} ({item['executable_name']})")
+      exe_path = FindExecutable(build_dir, item["executable_name"])
+
+      if exe_path is None:
+        PrintStatus(f"Executable not found for example: {item['dir_name']}")
+        item["output"] = f"Console output was not captured: executable was not found for target {item['executable_name']}."
+        continue
+
+      command = [str(exe_path)]
+
+      try:
+        result = RunCommand(command, cwd=exe_path.parent, timeout=timeout, input_text="\n")
+        output = CleanOutput(result.stdout + result.stderr)
+
+        if not output:
+          output = "No console output was captured."
+
+        if result.returncode != 0:
+          output = MakeFailureOutput(
+            "Example exited with a non-zero code.",
+            command,
+            result.returncode,
+            result.stdout,
+            result.stderr
+          )
+
+        item["output"] = TrimOutput(output)
+      except subprocess.TimeoutExpired as error:
+        stdout = error.stdout or ""
+        stderr = error.stderr or ""
+
+        if isinstance(stdout, bytes):
+          stdout = stdout.decode(errors="replace")
+
+        if isinstance(stderr, bytes):
+          stderr = stderr.decode(errors="replace")
+
+        output = CleanOutput(stdout + stderr)
+
+        if output:
+          output += f"\n\nTimed out after {timeout} seconds."
+        else:
+          output = f"Timed out after {timeout} seconds."
+
+        item["output"] = TrimOutput(output)
+
+
+def MakeSourceSection(item: dict) -> str:
+  source_files = item["source_files"]
+  example_path = f"examples/{item['dir_name']}"
   lines = [
     "",
-    "## Source code",
+    "### Sources",
     "",
-    f"Repository: [examples/{item['dir_name']}]({make_repo_url('tree/master/examples', item['dir_name'])})",
+    f"Repository folder: [{example_path}]({MakeRepoTreeUrl(example_path)})",
   ]
 
-  source_files = item["source_files"]
-
   if not source_files:
-    lines.extend(["", "No source files were found for this example."])
-    return "\n".join(lines) + "\n"
+    lines.extend(["", "No C/C++ source files were found for this example."])
+    return "\n".join(lines)
 
   if len(source_files) > 1:
     lines.append("")
     lines.append("Files:")
 
     for source_file in source_files:
-      rel_name = source_file.name
-      file_url = make_repo_url("blob/master/examples", item["dir_name"], rel_name)
-      lines.append(f"- [{rel_name}]({file_url})")
+      source_path = f"{example_path}/{source_file.name}"
+      lines.append(f"- [{source_file.name}]({MakeRepoUrl(source_path)})")
 
   for source_file in source_files:
-    rel_name = source_file.name
-    file_url = make_repo_url("blob/master/examples", item["dir_name"], rel_name)
-    language = LANGUAGES.get(source_file.suffix.lower(), "")
-    source_text = source_file.read_text(encoding="utf-8").rstrip()
-
+    source_path = f"{example_path}/{source_file.name}"
     lines.extend(
       [
         "",
-        f"### {rel_name}",
+        f"#### {source_file.name}",
         "",
-        f"[Open in repository]({file_url})",
+        f"[Open in repository]({MakeRepoUrl(source_path)})",
         "",
-        f"```{language}",
-        source_text,
+        "```cpp",
+        source_file.read_text(encoding="utf-8-sig").rstrip(),
         "```",
       ]
     )
 
-  return "\n".join(lines) + "\n"
+  return "\n".join(lines)
 
 
-def make_navigation(items: list[dict], index: int) -> str:
+def MakeOutputSection(item: dict) -> str:
+  output = item.get("output")
+
+  if output is None:
+    return ""
+
+  return "\n".join(
+    [
+      "",
+      "",
+      "## Console output",
+      "",
+      "```text",
+      output.rstrip(),
+      "```",
+    ]
+  )
+
+
+def MakeNavigation(items: list[dict], index: int) -> str:
   links = []
 
   if index > 0:
-    prev_item = items[index - 1]
-    links.append(f"Previous: [{prev_item['title']}]({WIKI_PREFIX}{prev_item['dir_name']})")
+    previous_item = items[index - 1]
+    links.append(f"Previous: [{previous_item['title']}]({WIKI_PREFIX}{previous_item['dir_name']})")
 
   if index + 1 < len(items):
     next_item = items[index + 1]
@@ -137,12 +399,21 @@ def make_navigation(items: list[dict], index: int) -> str:
   if not links:
     return ""
 
-  return "\n---\n\n" + " | ".join(links) + "\n"
+  return "\n\n---\n\n" + " | ".join(links) + "\n"
 
 
-def update_sidebar(sidebar_path: Path, items: list[dict]) -> None:
+def BuildExamplePage(item: dict, items: list[dict], index: int) -> str:
+  content = item["readme_path"].read_text(encoding="utf-8").rstrip()
+  content += MakeOutputSection(item)
+  content = content.rstrip()
+  content += "\n\n## Source code"
+  content += MakeSourceSection(item)
+  content += MakeNavigation(items, index)
+  return content + "\n"
+
+
+def UpdateSidebar(sidebar_path: Path, items: list[dict]) -> None:
   text = sidebar_path.read_text(encoding="utf-8")
-
   new_lines = ["## Examples", "- [Overview](Examples)"]
 
   for item in items:
@@ -166,49 +437,32 @@ def update_sidebar(sidebar_path: Path, items: list[dict]) -> None:
   sidebar_path.write_text(text, encoding="utf-8")
 
 
-def validate_environment(logme_repo: Path, wiki_repo: Path) -> None:
-  if not logme_repo.is_dir():
-    raise RuntimeError(f"Logme repository not found: {logme_repo}")
+def SyncExamples(logme_repo: Path, wiki_repo: Path, capture_output: bool, timeout: int) -> None:
+  PrintStatus(f"Using logme repository: {logme_repo}")
+  PrintStatus(f"Using wiki repository: {wiki_repo}")
+  ValidateLogmeRepo(logme_repo)
+  ValidateWikiRepo(wiki_repo)
+  items = CollectExamples(logme_repo)
 
-  examples_dir = logme_repo / "examples"
-
-  if not examples_dir.is_dir():
-    raise RuntimeError(
-      f"Examples directory not found: {examples_dir}. "
-      "Pass --logme-repo pointing to the logme repository root."
-    )
-
-  if not any((path / "README.md").is_file() for path in examples_dir.iterdir() if path.is_dir()):
-    raise RuntimeError(f"No example README.md files found in: {examples_dir}")
-
-  if not wiki_repo.is_dir():
-    raise RuntimeError(f"Wiki repository not found: {wiki_repo}")
-
-  sidebar_path = wiki_repo / "_Sidebar.md"
-
-  if not sidebar_path.is_file():
-    raise RuntimeError(f"Wiki sidebar not found: {sidebar_path}")
-
-
-def sync_examples(logme_repo: Path, wiki_repo: Path) -> None:
-  validate_environment(logme_repo, wiki_repo)
-  items = collect_examples(logme_repo)
+  if capture_output:
+    CaptureExampleOutputs(logme_repo, items, timeout)
 
   for index, item in enumerate(items):
-    content = item["readme_path"].read_text(encoding="utf-8").rstrip() + "\n"
-    content += make_source_section(item)
-    content += make_navigation(items, index)
-
+    PrintStatus(f"Writing wiki page: {WIKI_PREFIX}{item['dir_name']}.md")
+    content = BuildExamplePage(item, items, index)
     wiki_path = wiki_repo / f"{WIKI_PREFIX}{item['dir_name']}.md"
     wiki_path.write_text(content, encoding="utf-8")
 
-  update_sidebar(wiki_repo / "_Sidebar.md", items)
+  PrintStatus("Updating sidebar")
+  UpdateSidebar(wiki_repo / "_Sidebar.md", items)
+  PrintStatus("Done")
 
 
-def clone_logme_repo() -> tuple[tempfile.TemporaryDirectory, Path]:
+def CloneLogmeRepo() -> tuple[tempfile.TemporaryDirectory, Path]:
   temp_dir = tempfile.TemporaryDirectory(prefix="logme_examples_")
   repo_dir = Path(temp_dir.name) / "logme"
 
+  PrintStatus(f"Cloning logme repository into: {repo_dir}")
   subprocess.run(
     ["git", "clone", "--depth", "1", LOGME_REPO_URL, str(repo_dir)],
     check=True
@@ -225,18 +479,31 @@ def main() -> int:
     "--logme-repo",
     help="Path to a local logme repository. If omitted, the repo is cloned automatically."
   )
+  parser.add_argument(
+    "--skip-output",
+    action="store_true",
+    help="Do not build and run examples to capture console output."
+  )
+  parser.add_argument(
+    "--run-timeout",
+    type=int,
+    default=DEFAULT_RUN_TIMEOUT,
+    help=f"Timeout in seconds for each example run. Default: {DEFAULT_RUN_TIMEOUT}."
+  )
   args = parser.parse_args()
 
   wiki_repo = Path(__file__).resolve().parents[1]
+  ValidateWikiRepo(wiki_repo)
   temp_dir = None
 
   try:
     if args.logme_repo:
       logme_repo = Path(args.logme_repo).resolve()
+      PrintStatus(f"Using local logme repository from --logme-repo: {logme_repo}")
     else:
-      temp_dir, logme_repo = clone_logme_repo()
+      temp_dir, logme_repo = CloneLogmeRepo()
 
-    sync_examples(logme_repo, wiki_repo)
+    SyncExamples(logme_repo, wiki_repo, not args.skip_output, args.run_timeout)
   finally:
     if temp_dir is not None:
       temp_dir.cleanup()
@@ -245,4 +512,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-  raise SystemExit(main())
+  try:
+    raise SystemExit(main())
+  except RuntimeError as error:
+    print(f"ERROR: {error}", file=sys.stderr)
+    raise SystemExit(1)

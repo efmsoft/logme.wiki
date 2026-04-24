@@ -15,11 +15,22 @@ This example shows how local overrides modify a log record.
 
 - Overrides can be applied per call without changing global logger configuration.
 
+## Console output
+
+```text
+2026-04-24 21:26:29:360   DefaultBehavior(): Default output
+2026-04-24 21:26:29:360   Method removed (stream)
+2026-04-24 21:26:29:360   Method removed (printf): 7
+2026-04-24 21:26:29:360 W Warning with override
+2026-04-24 21:26:29:360 E Error: Error with override: fail
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/Override](https://github.com/efmsoft/logme/tree/master/examples/Override)
+Repository folder: [examples/Override](https://github.com/efmsoft/logme/tree/master/examples/Override)
 
-### Override.cpp
+#### Override.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/Override/Override.cpp)
 
@@ -66,3 +77,4 @@ int main()
 ---
 
 Previous: [OneTime](Examples-OneTime) | Next: [Precheck](Examples-Precheck)
+

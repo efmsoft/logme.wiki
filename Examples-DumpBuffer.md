@@ -17,11 +17,46 @@ This example shows how to dump a binary buffer as text.
 - The example logs to the default channel and does not configure any custom channels.
 - Each dump is preceded by a short description of the format and the selected offset/limit.
 
+## Console output
+
+```text
+2026-04-24 21:26:21:489   main(): C-style, offset=0, lineLimit=8
+ 4c 6f 72 65 6d 20 69 70 73 75 6d 20 64 6f 6c 6f | Lorem ipsum dolo
+ 72 20 73 69 74 20 61 6d 65 74 2c 20 63 6f 6e 73 | r sit amet, cons
+ 65 63 74 65 74 75 72 20 61 64 69 70 69 73 63 69 | ectetur adipisci
+ 6e 67 20 65 6c 69 74 2e 20 00 02 03 04 05 00 07 | ng elit. .......
+ ff 09 0a 00 0c 0d 0e ff 00 11 12 13 14 00 ff 17 | ................
+ 18 19 00 1b 1c ff 1e 00 20 53 65 64 20 64 6f 20 | ........ Sed do 
+ 65 69 75 73                                     | eius
+2026-04-24 21:26:21:489   main(): C-style, offset=4, lineLimit=8
+     4c 6f 72 65 6d 20 69 70 73 75 6d 20 64 6f 6c 6f | Lorem ipsum dolo
+     72 20 73 69 74 20 61 6d 65 74 2c 20 63 6f 6e 73 | r sit amet, cons
+     65 63 74 65 74 75 72 20 61 64 69 70 69 73 63 69 | ectetur adipisci
+     6e 67 20 65 6c 69 74 2e 20 00 02 03 04 05 00 07 | ng elit. .......
+     ff 09 0a 00 0c 0d 0e ff 00 11 12 13 14 00 ff 17 | ................
+     18 19 00 1b 1c ff 1e 00 20 53 65 64 20 64 6f 20 | ........ Sed do 
+     65 69 75 73                                     | eius
+2026-04-24 21:26:21:489   main(): fmt-style, offset=0, lineLimit=8
+ 4c 6f 72 65 6d 20 69 70 73 75 6d 20 64 6f 6c 6f | Lorem ipsum dolo
+ 72 20 73 69 74 20 61 6d 65 74 2c 20 63 6f 6e 73 | r sit amet, cons
+ 65 63 74 65 74 75 72 20 61 64 69 70 69 73 63 69 | ectetur adipisci
+ 6e 67 20 65 6c 69 74 2e 20 00 02 03 04 05 00 07 | ng elit. .......
+ ff 09 0a 00 0c 0d 0e ff 00 11 12 13 14 00 ff 17 | ................
+ 18 19 00 1b 1c ff 1e 00 20 53 65 64 20 64 6f 20 | ........ Sed do 
+ 65 69 75 73                                     | eius
+2026-04-24 21:26:21:489   main(): fmt-style, offset=8, lineLimit=4
+         4c 6f 72 65 6d 20 69 70 73 75 6d 20 64 6f 6c 6f | Lorem ipsum dolo
+         72 20 73 69 74 20 61 6d 65 74 2c 20 63 6f 6e 73 | r sit amet, cons
+         65 63 74 65 74 75 72 20 61 64 69 70 69 73 63 69 | ectetur adipisci
+         6e 67 20 65 6c 69 74 2e 20 00 02 03 04 05 00 07 | ng elit. .......
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/DumpBuffer](https://github.com/efmsoft/logme/tree/master/examples/DumpBuffer)
+Repository folder: [examples/DumpBuffer](https://github.com/efmsoft/logme/tree/master/examples/DumpBuffer)
 
-### DumpBuffer.cpp
+#### DumpBuffer.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/DumpBuffer/DumpBuffer.cpp)
 
@@ -128,3 +163,4 @@ int main()
 ---
 
 Previous: [ChannelSetup](Examples-ChannelSetup) | Next: [DynamicControl](Examples-DynamicControl)
+

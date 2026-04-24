@@ -29,11 +29,24 @@ When you need even more control, `LogmeI_Do(...)` lets you put the preparation c
 - `LogmeI_Do(...)` can work with either `ChannelPtr` or `Logme::ID`.
 - The example prints counters so the behavior is visible immediately when you run it.
 
+## Console output
+
+```text
+2026-04-24 21:26:29:500   main(): Precheck example
+2026-04-24 21:26:29:500   main(): ExpensiveText() was evaluated
+2026-04-24 21:26:29:500   main(): ExpensiveText() calls after both messages: 1
+2026-04-24 21:26:29:500   main(): PrepareValue() calls after inactive LogmeI_Do: 0
+2026-04-24 21:26:29:500   main(): active prepared=42
+2026-04-24 21:26:29:500   main(): PrepareValue() calls after active LogmeI_Do: 1
+2026-04-24 21:26:29:500   main(): std::format prepared=42
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/Precheck](https://github.com/efmsoft/logme/tree/master/examples/Precheck)
+Repository folder: [examples/Precheck](https://github.com/efmsoft/logme/tree/master/examples/Precheck)
 
-### Precheck.cpp
+#### Precheck.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/Precheck/Precheck.cpp)
 
@@ -99,3 +112,4 @@ int main()
 ---
 
 Previous: [Override](Examples-Override) | Next: [Procedure](Examples-Procedure)
+

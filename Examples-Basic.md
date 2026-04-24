@@ -17,11 +17,26 @@ This example shows the most basic logme usage.
 - The default channel `::CH` is available automatically.
 - Custom channels must be made visible by linking them to `::CH` or by attaching backends directly.
 
+## Console output
+
+```text
+2026-04-24 21:26:21:117   BasicStream(): Hello from stream API
+2026-04-24 21:26:21:117 W BasicStream(): 123
+2026-04-24 21:26:21:117   BasicPrintf(): Hello World
+2026-04-24 21:26:21:117 E Error: BasicPrintf(): Error code: -1
+2026-04-24 21:26:21:117   ChannelAndOverride(): Channel stream
+2026-04-24 21:26:21:117   ChannelAndOverride(): Channel printf: 42
+2026-04-24 21:26:21:117   Override stream
+2026-04-24 21:26:21:117   Override printf: ok
+2026-04-24 21:26:21:117   ObfuscatedPrint(): This line cannot be found when viewing the exe
+```
+
 ## Source code
+### Sources
 
-Repository: [examples/Basic](https://github.com/efmsoft/logme/tree/master/examples/Basic)
+Repository folder: [examples/Basic](https://github.com/efmsoft/logme/tree/master/examples/Basic)
 
-### Basic.cpp
+#### Basic.cpp
 
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/Basic/Basic.cpp)
 
@@ -75,3 +90,4 @@ int main()
 ---
 
 Next: [Channels](Examples-Channels)
+
