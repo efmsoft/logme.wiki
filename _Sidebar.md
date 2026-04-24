@@ -51,5 +51,6 @@
 - [OnceEvery](Examples-OnceEvery)
 - [OneTime](Examples-OneTime)
 - [Override](Examples-Override)
+- [Precheck](Examples-Precheck)
 - [Procedure](Examples-Procedure)
 - [ThreadContext](Examples-ThreadContext)

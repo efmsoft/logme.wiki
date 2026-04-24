@@ -13,3 +13,37 @@ This example shows the supported formatting styles.
 ## Notes
 
 - The `fLogme...` macros are available only when `LOGME_DISABLE_STD_FORMAT` is not defined.
+
+## Source code
+
+Repository: [examples/FormatApi](https://github.com/efmsoft/logme/tree/master/examples/FormatApi)
+
+### FormatApi.cpp
+
+[Open in repository](https://github.com/efmsoft/logme/blob/master/examples/FormatApi/FormatApi.cpp)
+
+```cpp
+#include <Logme/Logme.h>
+
+int main()
+{
+  Logme::ID ch{"fmt"};
+
+  auto channel = Logme::Instance->CreateChannel(ch);
+  channel->AddLink(::CH);
+
+#ifndef LOGME_DISABLE_STD_FORMAT
+  fLogmeI("Hello {}, value={}", "format", 123);
+  fLogmeW(ch, "Hex: 0x{:X}", 0xAB);
+#else
+  LogmeI() << "Hello " << "format" << ", value=" << 123;
+  LogmeW(ch, "Hex: 0x%X", 0xAB);
+#endif
+
+  return 0;
+}
+```
+
+---
+
+Previous: [DynamicControl](Examples-DynamicControl) | Next: [Multithread](Examples-Multithread)
