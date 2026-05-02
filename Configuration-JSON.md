@@ -98,18 +98,32 @@ See also: [[Control Server|Control-Server]].
 
 ## `subsystems`
 
-Subsystem policy is represented by two fields:
+Subsystem filtering is represented by explicit lists:
 
-- `block-listed` — boolean
-- `list` — array of subsystem names
+- `blocked` — array of subsystem names that should be suppressed
+- `allowed` — array of subsystem names that are allowed when the list is not empty
+
+Example:
+
+```json
+{
+  "subsystems": {
+    "blocked": ["noise"],
+    "allowed": ["http", "tls"]
+  }
+}
+```
 
 Semantics:
 
-- `block-listed: true` means listed subsystems are blocked
-- `block-listed: false` means only listed subsystems are allowed
+- blocked subsystems are always suppressed
+- if `allowed` is not empty, only listed subsystem messages are logged
+- if `allowed` is empty or absent, all non-blocked subsystem messages are logged
+- messages without a subsystem are not affected by subsystem filtering
 
-If the section is missing, the implementation defaults to `block-listed = true`
-with an empty list.
+The old `block-listed` + `list` shape is still accepted for compatibility.
+With `block-listed: true`, `list` is interpreted as blocked. With
+`block-listed: false`, `list` is interpreted as allowed.
 
 ---
 

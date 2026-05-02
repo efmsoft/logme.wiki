@@ -108,11 +108,11 @@ thread-local `DisplayReentryGuard`.
 ## Subsystems
 
 Subsystems are checked before normal channel delivery.
-The logger maintains a reported-subsystem list plus a mode flag
-(`BlockReportedSubsystems`):
+The logger maintains two explicit subsystem filter lists:
 
-- when block mode is enabled, listed subsystems are suppressed
-- when block mode is disabled, only listed subsystems are allowed through
+- blocked subsystems are suppressed
+- when the allowed list is not empty, only listed subsystems are logged
+- blocked subsystems have priority over allowed subsystems
 
 This makes subsystems a semantic filter, not a routing primitive.
 

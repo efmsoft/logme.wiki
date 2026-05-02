@@ -101,13 +101,14 @@ flood protection can drop the record before delivery.
 
 ## Stage 6: subsystem filtering
 
-If the record carries a subsystem ID, the logger checks the currently reported
-subsystem set.
+If the record carries a subsystem ID, the logger checks the blocked and allowed
+subsystem lists.
 
-The logic is controlled by `BlockReportedSubsystems`:
+The logic is:
 
-- `true`: the listed subsystems are blocked
-- `false`: only the listed subsystems are allowed
+- blocked subsystems are dropped
+- if the allowed list is not empty, only listed subsystems pass
+- if the allowed list is empty, all non-blocked subsystems pass
 
 This happens before normal channel delivery.
 

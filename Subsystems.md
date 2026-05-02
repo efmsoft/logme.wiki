@@ -1,85 +1,243 @@
 # Subsystems
 
-Subsystems provide a logical grouping mechanism for log messages,
-independent of channels and backends.
+Subsystems provide a lightweight way to tag log messages by functional area.
+They are independent of channels and backends.
 
-They allow fine-grained control over which messages are included
-in logs without restructuring channel topology.
+A channel answers the question **where should this message go?**
+A subsystem answers the question **what part of the program produced this message?**
+
+Typical subsystem names are short tags such as `net`, `http`, `tls`, `db`,
+`cache`, `auth`, `sync`, or `defrag`.
 
 ---
 
 ## Concept
 
-A subsystem is a logical tag associated with a log message.
+A subsystem is stored in a `Logme::SID` value and can be attached to a log
+message. If `OutputFlags::Subsystem` is enabled, the subsystem is printed in
+log output as a `#name` field.
 
-It represents a functional area or feature of the application,
-such as:
-- networking
-- storage
-- defragmentation
-- cache
-- database
+Subsystem filtering is performed before a message reaches the target channel or
+backend. This means a filtered subsystem does not write to files, console,
+debugger output, ring buffers, or any other backend.
 
-Subsystems are orthogonal to channels.
-
----
-
-## Why Subsystems Exist
-
-Channels are well suited for:
-- routing messages
-- selecting backends
-- splitting output into different files
-
-Subsystems solve a different problem:
-- selective inclusion or exclusion of message groups
-- early filtering within a single log stream
-
-This is especially useful when:
-- a single large log file is used
-- some functional areas are only occasionally relevant
+Subsystems are useful when one log stream contains many functional areas and you
+want to suppress or focus on one area without changing channel topology.
 
 ---
 
-## Usage
+## SID names are limited to eight characters
 
-Subsystem identifiers are specified as part of logging macros.
+`Logme::SID` is intentionally compact. A text subsystem name is packed into a
+64-bit integer, so only the first eight bytes are stored.
 
-Subsystems are checked **early in the routing pipeline**.
-If a message specifies a subsystem that is currently **disabled**,
-the message is dropped immediately and does not reach any channel
-or backend.
+```cpp
+LOGME_SUBSYSTEM(SUBSID, "http");     // good
+LOGME_SUBSYSTEM(SUBSID, "defrag");   // good
+LOGME_SUBSYSTEM(SUBSID, "database-cache"); // truncated to "database"
+```
 
-Subsystem identifiers may be included in the output as the
-`#subsystem` field when `OutputFlags.Subsystem` is enabled.
+Use short stable tags. Prefer `db`, `cache`, `auth`, `tls`, `http`, `sync`, or
+`defrag` over long descriptive names.
 
-Subsystems can be enabled or disabled dynamically,
-allowing runtime control over log verbosity.
-
----
-
-## Subsystems vs Channels
-
-| Aspect                  | Channels                     | Subsystems                          |
-|-------------------------|------------------------------|-------------------------------------|
-| Purpose                 | Routing and output           | Logical grouping and filtering      |
-| Controls routing        | Yes                          | No                                  |
-| Controls file selection | Yes                          | No                                  |
-| Filters messages        | Yes (level / enabled state)  | Yes (by subsystem state)            |
-| Typical use             | Separate logs                | Filter within one log               |
-
-While subsystems do not control routing or backend selection,
-disabling a subsystem prevents messages from reaching **any backend**,
-including file backends.
+When a runtime string longer than eight characters is passed to `SID::Build()`,
+logme emits a warning to the internal `CHINT` channel and still uses the
+truncated value. This makes accidental collisions easier to notice.
 
 ---
 
-## Typical Example
+## Declaring a subsystem
 
-An application writes all logs to a single file,
-but uses a separate subsystem for storage defragmentation.
+The usual way is to declare a subsystem identifier with `LOGME_SUBSYSTEM`.
 
-When defragmentation details are not needed,
-the subsystem can be disabled, preventing those messages
-from being written to the log file without affecting other output.
+```cpp
+LOGME_SUBSYSTEM(NetSid, "net");
+```
 
+You can then pass it explicitly to logging calls that accept a subsystem id:
+
+```cpp
+LogmeI(NetSid, "connected");
+```
+
+The more common style is to declare the identifier with the special name
+`SUBSID`. Logging macros automatically use `SUBSID` from the current scope.
+
+```cpp
+LOGME_SUBSYSTEM(SUBSID, "net");
+
+void Connect()
+{
+  LogmeI("connected");        // carries the "net" subsystem
+}
+```
+
+This works especially well for a source file, class, or module where all log
+messages belong to the same logical area.
+
+---
+
+## Class-level subsystem
+
+A class can define `SUBSID` once and all normal logging calls inside the class
+can use it automatically.
+
+```cpp
+class HttpClient
+{
+  LOGME_SUBSYSTEM(SUBSID, "http");
+
+public:
+  void Send()
+  {
+    LogmeI("sending request");
+  }
+};
+```
+
+For static methods, use the `g` macro variants that look for global/class
+`CH` and `SUBSID`:
+
+```cpp
+LogmeIg("static method message");
+```
+
+---
+
+## Filtering model
+
+logme uses two subsystem filter lists:
+
+- **blocked subsystems** — messages with these subsystem ids are dropped;
+- **allowed subsystems** — when this list is not empty, only these subsystem ids
+  are logged.
+
+The order is important:
+
+1. If a subsystem is in the blocked list, the message is dropped.
+2. If the allowed list is not empty, only subsystem ids from that list are logged.
+3. If the allowed list is empty, all non-blocked subsystem messages are logged.
+4. Messages without a subsystem are not affected by subsystem filtering.
+
+This gives a natural default configuration: with both lists empty, subsystem
+filtering does not remove anything.
+
+It also gives a useful focused-debugging mode: add one or more subsystems to the
+allowed list to keep only those areas, and optionally add a noisy subsystem to
+the blocked list to suppress it even if it is otherwise allowed.
+
+---
+
+## Programmatic API
+
+Use the explicit blocked/allowed API for new code:
+
+```cpp
+Logme::Instance->AddBlockedSubsystem(Logme::SID::Build("http"));
+Logme::Instance->RemoveBlockedSubsystem(Logme::SID::Build("http"));
+
+Logme::Instance->AddAllowedSubsystem(Logme::SID::Build("tls"));
+Logme::Instance->RemoveAllowedSubsystem(Logme::SID::Build("tls"));
+
+Logme::Instance->ClearBlockedSubsystems();
+Logme::Instance->ClearAllowedSubsystems();
+Logme::Instance->ClearSubsystemFilters();
+```
+
+Old functions such as `ReportSubsystem()`, `UnreportSubsystem()`, and
+`SetBlockReportedSubsystems()` are kept for source compatibility, but they are
+obsolete. New code should not use the old "reported subsystem" terminology.
+
+---
+
+## Dynamic control command
+
+The control server exposes subsystem filtering through the `subsystem` command.
+
+Show current filters:
+
+```text
+subsystem
+```
+
+Block or unblock a subsystem:
+
+```text
+subsystem --block http
+subsystem --unblock http
+```
+
+Allow or disallow a subsystem:
+
+```text
+subsystem --allow tls
+subsystem --disallow tls
+```
+
+Clear filters:
+
+```text
+subsystem --clear-blocked
+subsystem --clear-allowed
+subsystem --clear
+```
+
+Check one subsystem:
+
+```text
+subsystem --check http
+```
+
+---
+
+## Configuration
+
+New configuration should use explicit `blocked` and `allowed` arrays:
+
+```json
+{
+  "subsystems": {
+    "blocked": ["noise"],
+    "allowed": ["http", "tls"]
+  }
+}
+```
+
+If `allowed` is empty or absent, all non-blocked subsystem messages are logged.
+If `allowed` contains values, only listed subsystem messages are logged unless
+they are also blocked.
+
+The old configuration shape with `block-listed` and `list` is still accepted for
+compatibility:
+
+```json
+{
+  "subsystems": {
+    "block-listed": true,
+    "list": ["http"]
+  }
+}
+```
+
+When `block-listed` is `true`, `list` is interpreted as blocked subsystems. When
+it is `false`, `list` is interpreted as allowed subsystems.
+
+---
+
+## When to use channels and when to use subsystems
+
+Use channels when you need different destinations, formats, backends, levels, or
+files.
+
+Use subsystems when messages still belong to the same destination but you want to
+selectively include or exclude a logical area.
+
+A good rule of thumb:
+
+```text
+channel   = output route
+subsystem = functional tag
+```
+
+For example, `main` can be the channel writing to `app.log`, while `http`, `tls`,
+`db`, and `cache` are subsystems inside that same file.

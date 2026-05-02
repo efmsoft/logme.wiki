@@ -184,17 +184,24 @@ configuration only.
 ### `subsystem`
 
 ```text
-subsystem --block-reported
-subsystem --unblock-reported
-subsystem --report <name>
-subsystem --unreport <name>
-subsystem [name]
+subsystem
+subsystem --block <name>
+subsystem --unblock <name>
+subsystem --allow <name>
+subsystem --disallow <name>
+subsystem --clear-blocked
+subsystem --clear-allowed
+subsystem --clear
+subsystem --check <name>
 ```
 
-Semantics match the logger’s subsystem mode:
+The command manages two explicit subsystem filter lists:
 
-- block mode on: listed subsystems are blocked
-- block mode off: only listed subsystems are reported
+- blocked subsystems are suppressed
+- allowed subsystems form a whitelist when the list is not empty
+- blocked subsystems have priority over allowed subsystems
+
+### `auth`
 
 ### `auth`
 
@@ -229,7 +236,7 @@ Some commands also add parsed fields, for example:
 - `list` -> `data.channels`
 - `level` -> `data.level`
 - `flags` -> `data.value`, `data.names`
-- `subsystem` -> `data.blockReportedSubsystems`, `data.reportedSubsystems`
+- `subsystem` -> `data.blockedSubsystems`, `data.allowedSubsystems`
 
 ---
 
