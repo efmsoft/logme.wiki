@@ -1,67 +1,38 @@
 # logmefmt
 
-`logmefmt` converts logme log streams between supported representations and can
-finalize append-friendly structured logs into standalone documents.
-
-It is intended for post-processing logs, not for changing the runtime logging
-pipeline of an application.
+`logmefmt` converts logme records between text, JSON and XML formats. It is intended for offline log processing: converting existing text logs to structured output, renaming fields, and finalizing append-friendly structured streams into complete JSON or XML documents.
 
 ---
 
-## Help and default behavior
+## Command line help
 
-All logme command-line utilities use the same help layout:
+```text
+logmefmt - convert logme records between text, JSON and XML formats
+Copyright (c) EFM Software
 
-1. one line describing the utility
-2. copyright line
-3. `Usage:` section
-4. options / parameters description
+Usage:
+  logmefmt --input text|json|xml --output text|json|xml [options]
 
-Running `logmefmt` without arguments prints the same information as `--help` and
-exits. It does not wait for stdin implicitly.
-
----
-
-## Basic usage
-
-```bash
-logmefmt --input text --output json --in app.log --out app.jsonl
-logmefmt --input text --output xml --in app.log --out app.xml.log
-logmefmt --input json --output json --finalize --in app.jsonl --out app.json
-logmefmt --input xml --output xml --finalize --in app.xml.log --out app.xml
+Options:
+  --input FORMAT          Input format: text, json, xml
+  --output FORMAT         Output format: text, json, xml
+  --in FILE               Read from FILE instead of stdin
+  --out FILE              Write to FILE instead of stdout
+  --finalize              Complete JSON/XML output document
+  --root NAME             XML root element for --finalize (default: log)
+  --field OLD=NEW         Rename field on both input and output sides
+  --input-field OLD=NEW   Rename field before conversion
+  --output-field OLD=NEW  Rename field after conversion
+  --help                  Show this help
 ```
 
-Input or output may be taken from standard streams when the corresponding file
-argument is not supplied by the command line. Use explicit arguments in scripts
-so the behavior is obvious.
-
----
-
-## Input and output formats
-
-Supported input formats:
-
-- `text`
-- `json`
-- `xml`
-
-Supported output formats:
-
-- `text`
-- `json`
-- `xml`
-
-Text output is the traditional log-line representation. JSON output is written
-as one JSON object per event unless `--finalize` requests a complete document.
-XML output is written as one `<event>` element per event unless `--finalize`
-requests a complete document.
+Running `logmefmt` without arguments prints the same help and exits. It does not wait for input from stdin by default.
 
 ---
 
 ## Text log parsing
 
-When converting text logs to JSON or XML, `logmefmt` parses known logme text
-prefixes with regular expressions and extracts structured fields where possible:
+When the input format is `text`, `logmefmt` parses known logme text prefixes and extracts structured fields where possible:
 
 - `timestamp`
 - `level`
@@ -74,35 +45,113 @@ prefixes with regular expressions and extracts structured fields where possible:
 - `method`
 - `message`
 
-If a line does not match the known text-log pattern, the converter preserves the
-whole line as `message`. This is safer than dropping data or inventing fields.
-
-Trailing line endings are removed before the message is emitted to structured
-output. This prevents a Windows `\r\n` input line from becoming a literal
-carriage return inside `<message>` or a JSON string value.
+The parser is conservative. If a part is not present, the field is simply omitted. The remaining text becomes `message`, so the original log text is not dropped.
 
 ---
 
-## Finalization
+## Examples
 
-Runtime structured logging is append-friendly: a backend writes one JSON object
-or one XML `<event>` element per record. That format is good for logging because
-new events can be appended without rewriting the beginning or the end of the
-file.
+### Convert a text log line to JSON
 
-`--finalize` converts such streams into complete standalone documents:
+```bash
+printf '2026-05-03 10:00:00:123 D [04D2:162E] {NET} #HTTP main.cpp(42): Connect(): connected\n' \
+  | logmefmt --input text --output json
+```
 
-- JSON events become an array
-- XML events become a document with a root element
+Output:
 
-Use this step when the result will be passed to tools that require a single
-valid JSON or XML document.
+```json
+{"timestamp":"2026-05-03 10:00:00:123","level":"DEBUG","process_id":"04D2","thread_id":"162E","channel":"NET","subsystem":"HTTP","file":"main.cpp","line":"42","method":"Connect","message":"connected"}
+```
 
----
+What happens:
 
-## Relation to runtime structured output
+- the timestamp is written as `timestamp`
+- `D` is converted to `DEBUG`
+- `[04D2:162E]` becomes `process_id` and `thread_id`
+- `{NET}` becomes `channel`
+- `#HTTP` becomes `subsystem`
+- `main.cpp(42)` becomes `file` and `line`
+- `Connect():` becomes `method`
+- the rest of the line becomes `message`
 
-Applications can write JSON or XML directly by setting `OutputFlags::Format` or
-by using the `format` field in JSON configuration. `logmefmt` is the companion
-utility for converting existing text logs and for finalizing append-friendly
-structured streams.
+### Convert a text log line to XML
+
+```bash
+printf '2026-05-03 10:00:00:123 E [04D2:162E] {NET} #HTTP main.cpp(42): Connect(): failed\n' \
+  | logmefmt --input text --output xml
+```
+
+Output:
+
+```xml
+<event><timestamp>2026-05-03 10:00:00:123</timestamp><level>ERROR</level><process_id>04D2</process_id><thread_id>162E</thread_id><channel>NET</channel><subsystem>HTTP</subsystem><file>main.cpp</file><line>42</line><method>Connect</method><message>failed</message></event>
+```
+
+This produces one `<event>` element for the input line. Without `--finalize`, XML output is a stream of events, not a complete XML document.
+
+### Preserve an unknown line as message
+
+```bash
+printf 'plain application output\n' \
+  | logmefmt --input text --output xml
+```
+
+Output:
+
+```xml
+<event><message>plain application output</message></event>
+```
+
+The line does not match the known logme prefix pattern, so no artificial fields are created.
+
+### Finalize JSON stream
+
+```bash
+printf 'first\nsecond\n' \
+  | logmefmt --input text --output json --finalize
+```
+
+Output:
+
+```json
+[
+  {"message":"first"},
+  {"message":"second"}
+]
+```
+
+Use this when the result must be a valid standalone JSON document. Without `--finalize`, the output is a JSON-lines style stream of separate objects.
+
+### Finalize XML stream with custom root
+
+```bash
+printf 'first\nsecond\n' \
+  | logmefmt --input text --output xml --finalize --root events
+```
+
+Output:
+
+```xml
+<events>
+  <event><message>first</message></event>
+  <event><message>second</message></event>
+</events>
+```
+
+`--root` changes the document root name used only when XML finalization is enabled.
+
+### Rename fields during conversion
+
+```bash
+printf '2026-05-03 10:00:00:123 W [04D2:162E] {NET} #HTTP retry\n' \
+  | logmefmt --input text --output json --field message=msg --field level=severity
+```
+
+Output:
+
+```json
+{"timestamp":"2026-05-03 10:00:00:123","severity":"WARN","process_id":"04D2","thread_id":"162E","channel":"NET","subsystem":"HTTP","msg":"retry"}
+```
+
+`--field OLD=NEW` renames a field on both the input and output sides. Use `--input-field` or `--output-field` when renaming is needed only before or only after conversion.
