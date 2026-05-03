@@ -115,8 +115,8 @@ No initialization is required.
 
 ## Next steps
 
-- Core Concepts
-- Structured Logging
-- File Rotation & Retention
-- Runtime Control
-- Advanced Features
+- [Core Concepts](Core-Concepts)
+- [Structured Logging](Structured-Logging)
+- [File Rotation & Retention](File-Rotation)
+- [Runtime Control](Runtime-Control)
+- [Advanced Features](Advanced-Features)
