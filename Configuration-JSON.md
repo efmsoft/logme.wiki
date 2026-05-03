@@ -16,6 +16,7 @@ A configuration may contain the following top-level sections:
 - `control`
 - `home-directory`
 - `flags`
+- `structured_fields`
 - `channels`
 - `subsystems`
 
@@ -169,14 +170,52 @@ Supported preset fields in the current parser:
 - `console` — `cout | warncerr | errcerr | cerrcerr | cerr`
 - `disablelink` — boolean
 - `transition` — boolean (`ThreadTransition`)
+- `format` — `text | json | xml`
 
 Notes:
 
 - names are matched case-insensitively
 - unknown flag names are warned about, not necessarily fatal
-- not every `OutputFlags` bit is exposed through JSON; for example,
-  `Subsystem`, `ProcPrint`, and `ProcPrintIn` are internal/runtime-oriented and
-  are not part of the JSON parser’s public surface
+- `format` changes the physical representation of each record, but the other
+  flags still control which fields are emitted
+- `Subsystem`, `ProcPrint`, and `ProcPrintIn` are not part of the JSON parser’s
+  public flag-preset surface
+
+---
+
+## `structured_fields`
+
+`structured_fields` customizes field names used by JSON and XML output. It does
+not affect the traditional text format.
+
+Example:
+
+```json
+{
+  "structured_fields": {
+    "timestamp": "ts",
+    "level": "lvl",
+    "message": "msg"
+  }
+}
+```
+
+Supported logical field keys are:
+
+- `timestamp`
+- `level`
+- `process_id`
+- `thread_id`
+- `channel`
+- `subsystem`
+- `file`
+- `line`
+- `method`
+- `message`
+- `duration`
+
+Only fields present in the object are renamed. Fields not listed keep their
+default names.
 
 ---
 
@@ -222,7 +261,9 @@ The type name is passed to `Backend::Create()`. Built-in supported types are:
 
 ### `ConsoleBackend`
 
-No backend-specific JSON fields are currently parsed.
+No per-backend JSON fields are currently parsed. Console queue limits and
+overflow behavior are process-wide settings configured through static
+`ConsoleBackend` functions, not through individual backend entries.
 
 ### `DebugBackend`
 

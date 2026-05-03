@@ -18,7 +18,7 @@ The control server can:
 - get/set a channel’s filter level
 - get/set a channel’s output flags
 - add or delete a backend by type
-- manage reported-subsystem policy
+- manage subsystem blocked/allowed policy
 - wrap command output as JSON
 
 It does **not** expose the full JSON configuration language.
@@ -198,7 +198,7 @@ subsystem --check <name>
 The command manages two explicit subsystem filter lists:
 
 - blocked subsystems are suppressed
-- allowed subsystems form a whitelist when the list is not empty
+- allowed subsystems form an allow-list when the list is not empty
 - blocked subsystems have priority over allowed subsystems
 
 ### `auth`

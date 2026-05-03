@@ -27,9 +27,15 @@
 - [Custom Backends](Custom-Backends)
 
 ## Runtime Control
-- [Configuration (JSON)](Configuration)
+- [Configuration](Configuration)
+- [Configuration JSON](Configuration-JSON)
 - [Control Server](Control-Server)
 - [Message Filtering](Message-Filtering)
+
+## Tools
+- [logmefmt](Logmefmt)
+- [logmectl](Logmectl)
+- [logmeobf](Logmeobf)
 
 ## Reference
 - [Threading Model](Threading-Model)
@@ -53,4 +59,5 @@
 - [Override](Examples-Override)
 - [Precheck](Examples-Precheck)
 - [Procedure](Examples-Procedure)
+- [StructuredOutput](Examples-StructuredOutput)
 - [ThreadContext](Examples-ThreadContext)

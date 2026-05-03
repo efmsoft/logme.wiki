@@ -30,7 +30,8 @@ union OutputFlags
     uint32_t DisableLink : 1;
     uint32_t ThreadTransition : 1;
     uint32_t Subsystem : 1;
-    uint32_t : 10;
+    uint32_t Format : 2;
+    uint32_t : 8;
     uint32_t ProcPrint : 1;
     uint32_t ProcPrintIn : 1;
     uint32_t None : 1;
@@ -51,6 +52,7 @@ The constructor enables these flags by default:
 - `Highlight = true`
 - `Eol = true`
 - `ThreadTransition = true`
+- `Format = OUTPUT_TEXT`
 
 Notably, `Channel`, `ProcessID`, `ThreadID`, `Location`, and `Subsystem` are
 **off** by default.
@@ -62,20 +64,48 @@ Notably, `Channel`, `ProcessID`, `ThreadID`, `Location`, and `Subsystem` are
 - `Timestamp` — timestamp mode: `none`, `local`, `tz`, `utc`
 - `Signature` — severity prefix such as `E`, `W`, `D`, `C`
 - `Location` — source file/line detail level
-- `Method` — `MethodName(): ` prefix
+- `Method` — `MethodName(): ` prefix in text output, or the `method` field in structured output
 - `Eol` — append trailing newline
-- `ErrorPrefix` — textual `Error:` / `Critical:` prefix
+- `ErrorPrefix` — textual `Error:` / `Critical:` prefix in text output
 - `Duration` — procedure duration output for `LogmeP`
-- `ThreadID` / `ProcessID` — numeric IDs in the prefix
+- `ThreadID` / `ProcessID` — numeric IDs in the prefix or structured fields
 - `Channel` — include channel name
 - `Highlight` — automatic console coloring (console backend only)
 - `Console` — stdout/stderr routing policy (console backend only)
 - `DisableLink` — suppress propagation to the linked channel
 - `ThreadTransition` — emit thread-name transition records
 - `Subsystem` — include subsystem name
+- `Format` — output representation: `OUTPUT_TEXT`, `OUTPUT_JSON`, or `OUTPUT_XML`
 
 The bits `ProcPrint` and `ProcPrintIn` are procedure-internal helpers and are
 not usually configured directly by users.
+
+---
+
+## Output format
+
+`Format` selects the physical representation of each record:
+
+```cpp
+enum OutputFormat
+{
+  OUTPUT_TEXT,
+  OUTPUT_JSON,
+  OUTPUT_XML
+};
+```
+
+`OUTPUT_TEXT` is the traditional log line format.
+`OUTPUT_JSON` and `OUTPUT_XML` emit the same logical record as structured fields.
+The field set is still controlled by the other `OutputFlags`: disabled fields
+are not printed just because the representation is JSON or XML.
+
+Structured output is record-oriented. A running backend writes one JSON object or
+one XML `<event>` element per log record. This is intentional because normal log
+files are append-only streams. If a complete JSON array or XML document is
+needed later, use `logmefmt --finalize`.
+
+See also: [[Log Output Format|Output-Format]] and [[logmefmt|Logmefmt]].
 
 ---
 
@@ -113,8 +143,7 @@ text.
 
 Not every bit is exposed in every configuration surface.
 
-- JSON flag presets currently support the common user-facing flags plus
-  `transition`
+- JSON flag presets expose the common user-facing flags, including `format`
 - the runtime `flags` control command also exposes `subsystem`
 - internal procedure bits are not part of the normal configuration surface
 
@@ -126,5 +155,6 @@ Not every bit is exposed in every configuration surface.
 OutputFlags flags = channel->GetFlags();
 flags.Method = false;
 flags.Location = Logme::DETALITY_SHORT;
+flags.Format = Logme::OUTPUT_JSON;
 channel->SetFlags(flags);
 ```

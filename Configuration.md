@@ -15,6 +15,7 @@ The current implementation can configure:
 - the home directory used to resolve relative file paths
 - the optional directory-size watchdog for log files
 - named `OutputFlags` presets
+- structured output field names
 - channels (name, level, enabled state, flags, link)
 - attached backends and backend-specific parameters
 - subsystem reporting policy
@@ -64,5 +65,26 @@ Configuration loading is deliberately conservative:
 - wrong field types usually fail the load
 - unsupported optional flag names may only produce warnings in some cases
 - backend creation failure causes overall configuration failure
+
+The loader functions can optionally return a human-readable error string:
+
+```cpp
+std::string error;
+if (!Logme::Instance->LoadConfiguration(jsonText, nullptr, &error))
+{
+  std::cerr << "logme configuration failed: " << error << std::endl;
+}
+
+if (!Logme::Instance->LoadConfigurationFile("logme.json", nullptr, &error))
+{
+  std::cerr << "logme configuration file failed: " << error << std::endl;
+}
+```
+
+The `error` pointer is optional. When it is supplied, the string is cleared at the
+beginning of the call and filled when the function can report a concrete reason
+for returning `false`. This is useful for applications that want to print or log
+the exact startup configuration problem instead of only knowing that loading
+failed.
 
 For precise field names and types, see [[Configuration-JSON|Configuration-JSON]].

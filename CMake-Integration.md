@@ -128,6 +128,40 @@ that link against it.
 add_compile_definitions(USE_LOGME_SHARED)
 ```
 
+
+---
+
+## Format backend selection
+
+logme has two optional C++ formatting backends for the `fLogme...` macro family:
+
+- `{fmt}` via `fmt::vformat`
+- the standard library via `std::vformat`
+
+The CMake options are:
+
+```cmake
+-DLOGME_FMT_FORMAT=AUTO|ON|OFF
+-DLOGME_STD_FORMAT=AUTO|ON|OFF
+```
+
+`AUTO` is the normal setting. In automatic mode, logme prefers `{fmt}` when it is
+available and falls back to `std::vformat` when the standard library provides a
+usable implementation. If neither backend is available, the format-style macro
+family is not enabled and the library still supports the traditional printf and
+stream logging paths.
+
+`ON` requests a backend explicitly. Setting both `LOGME_FMT_FORMAT=ON` and
+`LOGME_STD_FORMAT=ON` at the same time is an error because only one `vformat`
+backend can be selected for a build.
+
+`OFF` disables the corresponding backend from consideration. For example, this
+can be useful when testing the no-format build or when a project wants to avoid
+bringing `{fmt}` into a minimal static package.
+
+During configuration, CMake prints which formatting backend was selected. Check
+that log line when validating CI artifacts or package variants.
+
 ---
 
 ## Static Library Integration
@@ -248,7 +282,8 @@ This allows integrating logme as an external dependency without
 
 ## Notes
 
-- logme requires **C++20** (uses `std::format`, `std::bind_front`, `std::string::ends_with`, `char8_t`)
+- logme requires **C++20** for the current build system and library implementation
+- `fLogme...` formatting uses the selected `{fmt}` or `std::vformat` backend when enabled
 - Logging calls are fully eliminated when disabled at build time
 - When enabled, filtering happens early to minimize runtime overhead
 - JSON and allstat introduce additional dependencies and should be enabled

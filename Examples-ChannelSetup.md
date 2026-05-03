@@ -19,7 +19,7 @@ This example shows how channel visibility is configured.
 ## Console output
 
 ```text
-2026-04-24 21:26:21:345   main(): Now visible via AddLink(::CH)
+2026-05-03 10:33:55:865   main(): Now visible via AddLink(::CH)
 ```
 
 ## Source code

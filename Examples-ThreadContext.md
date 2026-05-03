@@ -18,26 +18,26 @@ This example shows thread-local logging context helpers.
 ## Console output
 
 ```text
-2026-04-24 21:26:29:736   Worker 1: explicit channel
-2026-04-24 21:26:29:736   Worker 0: explicit channel
-2026-04-24 21:26:29:736   Worker 1: printf style
-2026-04-24 21:26:29:736   Worker 0: printf style
-2026-04-24 21:26:29:736   Worker 0: std::format style
-2026-04-24 21:26:29:736   Worker 1: std::format style
-2026-04-24 21:26:29:736   LibraryWork: start
-2026-04-24 21:26:29:736 W LibraryWork warn: start
-2026-04-24 21:26:29:736   LibraryWork: start
-2026-04-24 21:26:29:736 W LibraryWork warn: start
-2026-04-24 21:26:29:736   Worker 2: explicit channel
-2026-04-24 21:26:29:736   Worker 2: printf style
-2026-04-24 21:26:29:736   Worker 2: std::format style
-2026-04-24 21:26:29:736   LibraryWork: start
-2026-04-24 21:26:29:736 W LibraryWork warn: start
-2026-04-24 21:26:29:736   Worker 3: explicit channel
-2026-04-24 21:26:29:736   Worker 3: printf style
-2026-04-24 21:26:29:736   Worker 3: std::format style
-2026-04-24 21:26:29:736   LibraryWork: start
-2026-04-24 21:26:29:736 W LibraryWork warn: start
+2026-05-03 10:34:01:953   Worker 0: explicit channel
+2026-05-03 10:34:01:953   Worker 1: explicit channel
+2026-05-03 10:34:01:953   Worker 0: printf style
+2026-05-03 10:34:01:953   Worker 1: printf style
+2026-05-03 10:34:01:953   Worker 0: std::format style
+2026-05-03 10:34:01:953   Worker 3: explicit channel
+2026-05-03 10:34:01:953   Worker 3: printf style
+2026-05-03 10:34:01:953   Worker 3: std::format style
+2026-05-03 10:34:01:953   LibraryWork: start
+2026-05-03 10:34:01:953   Worker 1: std::format style
+2026-05-03 10:34:01:953 W LibraryWork warn: start
+2026-05-03 10:34:01:953   LibraryWork: start
+2026-05-03 10:34:01:953 W LibraryWork warn: start
+2026-05-03 10:34:01:953   Worker 2: explicit channel
+2026-05-03 10:34:01:953   Worker 2: printf style
+2026-05-03 10:34:01:953   Worker 2: std::format style
+2026-05-03 10:34:01:953   LibraryWork: start
+2026-05-03 10:34:01:953 W LibraryWork warn: start
+2026-05-03 10:34:01:953   LibraryWork: start
+2026-05-03 10:34:01:953 W LibraryWork warn: start
 ```
 
 ## Source code
@@ -118,5 +118,5 @@ int main()
 
 ---
 
-Previous: [Procedure](Examples-Procedure)
+Previous: [StructuredOutput](Examples-StructuredOutput)
 

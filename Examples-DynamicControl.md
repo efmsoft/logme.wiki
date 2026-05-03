@@ -45,14 +45,16 @@ Terminal 2 (replace the port if you changed it):
 ./logmectl -p 7791 channel level t2 error
 
 ./logmectl -p 7791 subsystem list
-./logmectl -p 7791 subsystem mode blacklist
-./logmectl -p 7791 subsystem add wrk1
+./logmectl -p 7791 subsystem --block wrk1
+./logmectl -p 7791 subsystem --unblock wrk1
+./logmectl -p 7791 subsystem --allow wrk2
 ```
 
 ## Notes
 
-- `subsystem mode blacklist` blocks subsystems present in the list.
-- `subsystem mode whitelist` allows only subsystems present in the list.
+- `subsystem --block <name>` suppresses a subsystem.
+- `subsystem --allow <name>` enables allow-list mode when the allowed list is not empty.
+- blocked subsystems have priority over allowed subsystems.
 
 ## Console output
 
@@ -66,17 +68,18 @@ Control server: 127.0.0.1:7791
 
 Useful commands:
   logmectl -p 7791 backend --channel ch1 --add console
-  logmectl -p 7791 subsystem --unblock-reported
-  logmectl -p 7791 subsystem --report s1
+  logmectl -p 7791 subsystem --clear-blocked
+  logmectl -p 7791 subsystem --allow s1
   logmectl -p 7791 channel --disable ch1
   logmectl -p 7791 backend --channel ch2 --add console
   logmectl -p 7791 channel --enable ch1
 
 Press ENTER to stop.
 
-2026-04-24 21:26:21:621   Worker::Run(): t1 started
-
-Timed out after 5 seconds.
+2026-05-03 10:33:56:788   Worker::Run(): t1 started
+2026-05-03 10:33:56:788   Worker::Run(): t1 stopped
+2026-05-03 10:33:56:788   Worker::Run(): t2 started
+2026-05-03 10:33:56:788   Worker::Run(): t2 stopped
 ```
 
 ## Source code
@@ -132,8 +135,8 @@ static void PrintInstructions(
     << "\n"
     << "Useful commands:\n"
     << "  logmectl" << sslArg << passArg << " -p " << port << " backend --channel ch1 --add console\n"
-    << "  logmectl" << sslArg << passArg << " -p " << port << " subsystem --unblock-reported\n"
-    << "  logmectl" << sslArg << passArg << " -p " << port << " subsystem --report s1\n"
+    << "  logmectl" << sslArg << passArg << " -p " << port << " subsystem --clear-blocked\n"
+    << "  logmectl" << sslArg << passArg << " -p " << port << " subsystem --allow s1\n"
     << "  logmectl" << sslArg << passArg << " -p " << port << " channel --disable ch1\n"
     << "  logmectl" << sslArg << passArg << " -p " << port << " backend --channel ch2 --add console\n"
     << "  logmectl" << sslArg << passArg << " -p " << port << " channel --enable ch1\n"

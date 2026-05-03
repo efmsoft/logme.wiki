@@ -1,15 +1,67 @@
 # Log Output Format
 
-logme produces log messages using a well-defined field order.
-Individual fields can be enabled, disabled, or formatted using `OutputFlags`.
+logme records have a stable logical set of fields. The physical representation is
+selected by `OutputFlags::Format`:
 
-The logical order of fields in a log message is:
+- `OUTPUT_TEXT` — traditional one-line text output
+- `OUTPUT_JSON` — one JSON object per event
+- `OUTPUT_XML` — one XML `<event>` element per event
 
-```
+Individual fields are still enabled, disabled, or formatted through the other
+`OutputFlags` bits. Changing `Format` does not force every possible field to be
+printed.
+
+---
+
+## Text output
+
+The logical order of fields in a text log message is:
+
+```text
 <time><signature><[proc:thread]><{channel_name}><#subsystem><location><error prefix><code_method><message><eol>
 ```
 
 Not all fields are always present. Their presence depends on `OutputFlags`.
+
+---
+
+## Structured output
+
+In JSON and XML modes, each enabled part of the record is written as a named
+field instead of being concatenated into a text prefix. The default field names
+are:
+
+- `timestamp`
+- `level`
+- `process_id`
+- `thread_id`
+- `channel`
+- `subsystem`
+- `file`
+- `line`
+- `method`
+- `message`
+- `duration`
+
+Field names can be changed with `SetOutputFieldName()` or with the
+`structured_fields` JSON configuration section.
+
+Structured output is append-friendly. A log file written directly by a backend is
+a stream of independent JSON objects or XML `<event>` elements, not necessarily a
+complete JSON array or a single XML document. Use `logmefmt --finalize` when a
+standalone JSON or XML document is required.
+
+Example JSON record:
+
+```json
+{"timestamp":"2026-05-03 10:34:01:644","level":"info","channel":"","method":"PrintMessage","message":"json format"}
+```
+
+Example XML record:
+
+```xml
+<event><timestamp>2026-05-03 10:34:01:644</timestamp><level>info</level><channel></channel><method>PrintMessage</method><message>xml format</message></event>
+```
 
 ---
 
@@ -31,11 +83,13 @@ enum TimeFormat
 };
 ```
 
+In structured output this becomes the `timestamp` field.
+
 ---
 
-### Signature
+### Signature / level
 
-Single-character severity signature:
+In text output, severity is printed as a compact signature:
 
 - `D` — Debug
 - *(empty)* — Info
@@ -43,7 +97,9 @@ Single-character severity signature:
 - `E` — Error
 - `C` — Critical Error
 
-Info messages intentionally have no signature to reduce visual noise.
+Info messages intentionally have no signature in text output to reduce visual
+noise. In structured output the same logical value is written as the `level`
+field.
 
 Controlled by `OutputFlags.Signature`.
 
@@ -54,21 +110,22 @@ Controlled by `OutputFlags.Signature`.
 Process and thread identifier.
 
 - Printed only if `ThreadID` or `ProcessID` is enabled
-- Format: `[proc:thread]`
+- Text format: `[proc:thread]`
 - Either part may be omitted
+- Structured fields: `process_id` and `thread_id`
 
 #### Thread Naming and Transitions
 
 Threads may be assigned names.
 If a thread name is set using `SetThreadName`, the first log entry shows a transition:
 
-```
+```text
 :380 -> StartIO
 ```
 
 When a name is removed:
 
-```
+```text
 :StartIO -> 380
 ```
 
@@ -117,21 +174,27 @@ enum Detality
 - `SHORT` — module name and line
 - `FULL` — full path and line
 
-Printed as:
-```
+Text output prints it as:
+
+```text
 file:line
 ```
+
+Structured output writes it as `file` and `line` when both parts are available.
 
 ---
 
 ### Error Prefix
 
-Automatically prepended for error-level messages:
+Automatically prepended for error-level messages in text output:
 
 - `Error: `
 - `Critical: `
 
 Controlled by `OutputFlags.ErrorPrefix`.
+
+Structured output already has a separate `level` field, so consumers should not
+need to parse this text prefix.
 
 ---
 
@@ -139,13 +202,15 @@ Controlled by `OutputFlags.ErrorPrefix`.
 
 Name of the method that emitted the log message.
 
-Printed as:
-```
+Text output prints it as:
+
+```text
 MethodName():
 ```
 
-Controlled by `OutputFlags.Method`.
+Structured output writes only the method name to the `method` field.
 
+Controlled by `OutputFlags.Method`.
 
 #### Method name shortening
 
@@ -174,7 +239,7 @@ pch->SetShortenerPair(shorteners);
 
 Result:
 
-```
+```text
 2026-02-12 21:12:08:950   [:Autodetect] [skt]::SetOptions(): server: TCP_NODELAY was set to true
 2026-02-12 21:13:17:278   [:RSVal] [dreader]::Read(): 1: sent 1554 (remains 0)
 ```
@@ -184,6 +249,10 @@ Result:
 ### Message
 
 The actual user-provided log message.
+
+For text-to-structured conversion, `logmefmt` tries to parse a text log line back
+into the same logical fields. If the text line does not match the known logme
+prefix pattern, the whole line is preserved as `message`.
 
 ---
 

@@ -19,13 +19,13 @@ This example shows how to work with multiple channels.
 ## Console output
 
 ```text
-2026-04-24 21:26:21:236   main(): Connected
-2026-04-24 21:26:21:236 W main(): RTT=12 ms
-2026-04-24 21:26:21:236   main(): Connected (ChannelPtr)
-2026-04-24 21:26:21:236 W main(): RTT=12 ms (ChannelPtr)
-2026-04-24 21:26:21:236   main(): Open file
-2026-04-24 21:26:21:236 E Error: main(): Open failed: access denied
-2026-04-24 21:26:21:236   main(): Button clicked
+2026-05-03 10:33:55:563   main(): Connected
+2026-05-03 10:33:55:563 W main(): RTT=12 ms
+2026-05-03 10:33:55:563   main(): Connected (ChannelPtr)
+2026-05-03 10:33:55:563 W main(): RTT=12 ms (ChannelPtr)
+2026-05-03 10:33:55:563   main(): Open file
+2026-05-03 10:33:55:563 E Error: main(): Open failed: access denied
+2026-05-03 10:33:55:563   main(): Button clicked
 ```
 
 ## Source code

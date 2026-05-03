@@ -18,16 +18,16 @@ This example shows procedure logging helpers and custom value formatting.
 ## Console output
 
 ```text
-2026-04-24 21:26:29:609   main(): Procedure macros and custom printers example
-2026-04-24 21:26:29:609   >> Sum(): a=10, b=32
-2026-04-24 21:26:29:609   << Sum(): 42
-2026-04-24 21:26:29:609   main(): Sum returned 42
-2026-04-24 21:26:29:609   >> MakePoint(): x=7, y=9
-2026-04-24 21:26:29:609   << MakePoint(): Point(7, 9)
-2026-04-24 21:26:29:609   main(): MakePoint returned Point(7,9)
-2026-04-24 21:26:29:609   >> DoWork(): name=job, count=3
-2026-04-24 21:26:29:609   << DoWork()
-2026-04-24 21:26:29:609 W LibraryFunctionThatDoesNotKnowTheChannel(): This message goes to the thread channel if it is set.
+2026-05-03 10:34:01:316   main(): Procedure macros and custom printers example
+2026-05-03 10:34:01:316   >> Sum(): a=10, b=32
+2026-05-03 10:34:01:316   << Sum(): 42
+2026-05-03 10:34:01:316   main(): Sum returned 42
+2026-05-03 10:34:01:316   >> MakePoint(): x=7, y=9
+2026-05-03 10:34:01:316   << MakePoint(): Point(7, 9)
+2026-05-03 10:34:01:316   main(): MakePoint returned Point(7,9)
+2026-05-03 10:34:01:316   >> DoWork(): name=job, count=3
+2026-05-03 10:34:01:316   << DoWork()
+2026-05-03 10:34:01:316 W LibraryFunctionThatDoesNotKnowTheChannel(): This message goes to the thread channel if it is set.
 ```
 
 ## Source code
@@ -134,5 +134,5 @@ int main()
 
 ---
 
-Previous: [Precheck](Examples-Precheck) | Next: [ThreadContext](Examples-ThreadContext)
+Previous: [Precheck](Examples-Precheck) | Next: [StructuredOutput](Examples-StructuredOutput)
 
