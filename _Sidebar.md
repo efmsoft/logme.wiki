@@ -1,63 +1,7 @@
-## Getting Started
-- [Home](Home)
-- [Getting Started](Getting-Started)
-- [Logging Macros](Logging-Macros)
-- [Function tracing](Function-Tracing)
-- [Override Scopes](Override-Scopes)
+# logme Wiki
 
-## Architecture
-- [Overview](Architecture)
-- [Channel Hierarchy](Channel-Hierarchy)
-- [Routing](Routing)
-- [Subsystems](Subsystems)
-- [Error Channel](Error-Channel)
-
-## Output & Formatting
-- [Log Output Format](Output-Format)
-- [OutputFlags](OutputFlags)
-- [Console Output](Console-Output)
-
-## Backends
-- [Overview](Backends)
-- [Console Backend](Backend-Console)
-- [Debugger Backend](Backend-Debugger)
-- [File Backend](Backend-File)
-- [Buffer Backend](Backend-Buffer)
-- [SharedFile Backend](Backend-SharedFile)
-- [Custom Backends](Custom-Backends)
-
-## Runtime Control
-- [Configuration](Configuration)
-- [Configuration JSON](Configuration-JSON)
-- [Control Server](Control-Server)
-- [Message Filtering](Message-Filtering)
-
-## Tools
-- [logmefmt](Logmefmt)
-- [logmectl](Logmectl)
-- [logmeobf](Logmeobf)
-
-## Reference
-- [Threading Model](Threading-Model)
-- [Performance](Performance)
-- [Security](Security)
-- [CMake Integration](CMake-Integration)
-- [FAQ](FAQ)
-- [Backward Compatibility](Backward-Compatibility)
-
-## Examples
-- [Overview](Examples)
-- [Basic](Examples-Basic)
-- [Channels](Examples-Channels)
-- [ChannelSetup](Examples-ChannelSetup)
-- [DumpBuffer](Examples-DumpBuffer)
-- [DynamicControl](Examples-DynamicControl)
-- [FormatApi](Examples-FormatApi)
-- [Multithread](Examples-Multithread)
-- [OnceEvery](Examples-OnceEvery)
-- [OneTime](Examples-OneTime)
-- [Override](Examples-Override)
-- [Precheck](Examples-Precheck)
-- [Procedure](Examples-Procedure)
-- [StructuredOutput](Examples-StructuredOutput)
-- [ThreadContext](Examples-ThreadContext)
+- Home
+- Core Concepts
+- Structured Logging
+- File Rotation & Retention
+- Runtime Control

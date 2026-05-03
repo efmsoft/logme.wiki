@@ -1,66 +1,122 @@
 # logme
 
-**logme** is a configurable C++ logging library with named channels, multiple
-backend types, runtime control, JSON configuration, and an asynchronous file
-output path.
+**logme** is a C/C++ logging library designed for real-world systems where logging is not just debugging output, but a tool for operating and diagnosing a running application.
 
-It can be used as a very small logger, but the implementation also supports a
-larger operational model:
+The library focuses on three things:
 
-- channels and linked routing graphs
-- per-channel formatting via `OutputFlags`
-- subsystem filtering
-- JSON-based topology setup
-- runtime inspection and limited live reconfiguration via a control server
-- optional file-output obfuscation
-- thread-local channel / override context
-- buffered, batched file writing
+- low overhead when logging is disabled or filtered out
+- efficient logging path when messages are actually written
+- full control over logging behavior at runtime
 
-A few design points are worth calling out explicitly:
+This allows using detailed logging in production without paying the cost permanently.
 
-- “zero cost” primarily refers to builds where logging is compiled out
-- some disabled calls can also short-circuit early at runtime through the
-  precheck path
-- file output is not just `fprintf`; it uses an internal queue and worker-driven
-  batching
+---
 
-For the logging API itself, see [[Logging Macros|Logging-Macros]].
+## What makes logme different
 
-## Configuration models
+Most logging libraries treat logging as something configured once at startup.
 
-logme supports three complementary setup styles:
+logme treats logging as a runtime system.
 
-1. **Default configuration**  
-   A default channel is created automatically with console output, and a debug
-   backend is added in debug builds.
+You can:
 
-2. **Programmatic configuration**  
-   Channels, links, backends, flags, and callbacks are created explicitly in
-   code.
+- enable or disable channels
+- change log levels
+- add or remove backends
+- switch output formats
 
-3. **JSON-based configuration**  
-   The channel graph, subsystem policy, watchdog, and control server are loaded
-   from JSON and replace the live configured channels.
+…all without restarting the application.
 
-These approaches can coexist, but JSON loading should be thought of as an
-authoritative configuration step rather than a tiny incremental patch.
+---
 
-## Where to start
+## How logging is organized
 
-- [[Getting Started|Getting-Started]]
-- [[Architecture|Architecture]]
-- [[Routing|Routing]]
-- [[Configuration|Configuration]]
-- [[Control Server|Control-Server]]
+Logging in logme is built around a few core concepts.
 
-## Platform support
+A channel is the main logging entity.  
+It represents a logical part of the system (for example HTTP, TLS, or database).
 
-The project contains platform-specific handling for Windows and POSIX-like
-systems, and the wiki/documentation targets:
+A subsystem (SID) is an additional classification tag used for filtering inside a channel.
 
-- Windows
-- Linux
-- macOS
+Messages are routed to backends, which define where logs are written (console, file, debug output, etc.).
 
-Console highlighting depends on terminal capabilities. On Windows, VT behavior
-may need to be enabled for ANSI color sequences.
+Each log message is processed through an internal context, which handles formatting and structured output.
+
+---
+
+## Structured logging
+
+In addition to the default text format, logme supports structured logging in two ways.
+
+First, it can produce JSON or XML directly at runtime.  
+Each message becomes a structured event suitable for real-time processing.
+
+Second, existing logs can be converted using the logmefmt tool, allowing generation of finalized JSON or XML documents.
+
+---
+
+## File logging in production
+
+File logging is designed to work reliably in long-running systems.
+
+logme supports:
+
+- size-based rotation
+- daily rotation
+- limiting the number of log files
+- limiting total directory size
+
+Old files are removed automatically, while the active file is never affected.
+
+---
+
+## Asynchronous logging
+
+File logging is performed asynchronously to avoid blocking the application.
+
+Console output is coordinated to preserve message ordering even in multithreaded scenarios.
+
+---
+
+## Minimal overhead
+
+When logging is disabled, logme avoids unnecessary work.
+
+The library uses a precheck mechanism that ensures formatting and argument evaluation are skipped whenever possible.
+
+This optimization applies not only to disabled logging, but also to active logging paths, especially when using asynchronous backends.
+
+---
+
+## Practical details
+
+logme works on major platforms (Windows, Linux, macOS) and supports modern C++ standards.
+
+It provides native formatting support, allowing both printf-style usage and C++-style streaming.
+
+Additional capabilities include:
+
+- controlling message frequency (log once / log every N times)
+- boot/early logging before configuration is loaded
+
+These features are built into the core and do not require external components.
+
+---
+
+## Quick example
+
+```cpp
+LogmeI("Server started on port %d", port);
+```
+
+No initialization is required.
+
+---
+
+## Next steps
+
+- Core Concepts
+- Structured Logging
+- File Rotation & Retention
+- Runtime Control
+- Advanced Features
