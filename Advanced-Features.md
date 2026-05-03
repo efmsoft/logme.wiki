@@ -1,61 +1,119 @@
 # Advanced Features
 
-logme includes a set of features designed for real-world production usage.
+This page collects logme features that are not required for the first logging call, but become important in real applications.
+
+The basic case is intentionally simple: include the header and write a message.  
+The features below are meant for situations where logging stays in production code, runs in hot paths, or has to help diagnose a running process without restart.
 
 ---
 
 ## Message frequency control
 
-logme allows limiting how often messages appear.
+Some warnings are useful once, but harmful when printed thousands of times.
+
+logme provides built-in helpers for limiting how often a particular message appears.  
+This is useful for repeated warnings, polling loops, retry loops, and other hot paths where the same condition can be reported continuously.
 
 Examples:
-- log once
-- log every N times
 
-This is useful in hot paths to reduce log noise.
+```cpp
+LogmeW_Once("configuration file is missing, using defaults");
+LogmeI_Every(1000, "worker is still waiting");
+```
+
+`..._Once` prints only the first matching call.  
+`..._Every(ms, ...)` prints at most once per specified interval.
+
+The same idea is also available through override scopes such as `LOGME_ONCE4THIS`, `LOGME_EVERY4THIS`, `LOGME_ONCE4CALL`, and `LOGME_EVERY4CALL`.
+
+See [Override Scopes](Override-Scopes) and [OnceEvery example](Examples-OnceEvery).
 
 ---
 
-## Boot / early logging
+## Early filtering and precheck
 
-log messages can be captured before full configuration is loaded.
+In many applications the expensive part of logging is not the final write.  
+It is the work done before the logger knows whether the message will be emitted: building strings, calling helper functions, collecting diagnostics, or formatting arguments.
 
-This helps diagnose startup issues that would otherwise be lost.
+logme tries to reject disabled messages as early as possible.
+
+When a `ChannelPtr` is passed as the first argument, the macro can check the channel state before evaluating the remaining arguments:
+
+```cpp
+LogmeI(channel, "state: %s", BuildExpensiveState().c_str());
+```
+
+For preparation code that should run only when the record will really be written, logme provides the `..._Do` macros:
+
+```cpp
+LogmeI_Do(channel->GetID(), value = PrepareValue(), "value=%d", value);
+```
+
+This is especially useful for diagnostics that are valuable when enabled, but too expensive to calculate unconditionally.
+
+See [Precheck example](Examples-Precheck) and [Message Filtering](Message-Filtering).
 
 ---
 
-## Precheck mechanism
+## Boot and early logging
 
-Before formatting and argument evaluation, logme performs a lightweight check.
+Startup failures are often the hardest to diagnose because normal configuration may not be loaded yet.
 
-If logging is disabled:
-- formatting is skipped
-- arguments are not evaluated
+logme supports early logging so that messages produced during startup are not lost before the full logging graph is configured.  
+This is useful for configuration loading, backend initialization, path resolution, certificate/key checks, and other early application stages.
 
-This minimizes overhead in performance-critical code.
+The important point is that logging can begin before the final runtime configuration is available.  
+After configuration is loaded, the application can switch to the normal channel/backend setup.
 
 ---
 
 ## Runtime control
 
-Logging behavior can be changed without restarting the application.
+logme can expose a control server that allows inspecting and changing logging behavior in a running process.
 
-This includes:
-- enabling/disabling channels
-- changing levels
-- adding backends
+This is different from simply loading configuration at startup.  
+Runtime control is intended for short diagnostic sessions: enable a channel, change a level, add a simple backend, inspect current state, or adjust subsystem filters without restarting the application.
 
----
+The bundled `logmectl` tool is the command-line client for this interface.
 
-## Obfuscation support
-
-logme supports obfuscation of sensitive data in logs.
-
-This allows using logs in environments where security matters.
+See [Runtime Control](Runtime-Control), [Control Server](Control-Server), and [logmectl](Logmectl).
 
 ---
 
-## Summary
+## Native formatting styles
 
-These features are designed to make logging usable in production systems,
-not just during development.
+logme supports the traditional printf-style logging macros and C++ formatting/streaming styles where enabled by the build configuration.
+
+This makes it possible to use logme in older C/C++ codebases without forcing a full formatting-style migration, while still allowing modern C++ projects to use native formatting support.
+
+See [Logging Macros](Logging-Macros), [FormatApi example](Examples-FormatApi), and [CMake Integration](CMake-Integration).
+
+---
+
+## Structured output without changing call sites
+
+A normal log call can be rendered as text, JSON, or XML depending on channel output flags and configuration.
+
+This means application code does not have to be rewritten just because the output format changes.  
+The same logical record can be written as a readable text line or as a structured event.
+
+See [OutputFlags](OutputFlags), [Log Output Format](Output-Format), and [StructuredOutput example](Examples-StructuredOutput).
+
+---
+
+## Obfuscation and protected diagnostics
+
+Production logs may contain sensitive data.
+
+logme includes obfuscation support and tools for working with protected logs.  
+This allows keeping diagnostics useful while reducing the risk of exposing raw sensitive values.
+
+See [Security](Security), [Log Encryption](Log-Encryption), and [logmeobf](Logmeobf).
+
+---
+
+## Why these features belong together
+
+All these features have the same goal: make detailed logging practical outside a debugger.
+
+They reduce noise, avoid unnecessary hot-path work, preserve startup diagnostics, and allow changing logging behavior only when a problem actually needs investigation.
