@@ -86,15 +86,32 @@ What happens:
 ### Work with subsystem filters
 
 ```bash
-logmectl -p 7791 subsystem --unblock-reported
-logmectl -p 7791 subsystem --report s1
+logmectl -p 7791 subsystem
+logmectl -p 7791 subsystem --block s1
+logmectl -p 7791 subsystem --unblock s1
+logmectl -p 7791 subsystem --allow s2
+logmectl -p 7791 subsystem --disallow s2
+logmectl -p 7791 subsystem --check s1
 ```
 
 What happens:
 
-- `--unblock-reported` allows subsystems that were reported by the running process
-- `--report s1` reports subsystem `s1`
-- the exact effect depends on the current subsystem filtering mode and the server-side configuration
+- `subsystem` prints the current blocked and allowed subsystem lists
+- `--block s1` suppresses messages tagged with subsystem `s1`
+- `--unblock s1` removes `s1` from the blocked list
+- `--allow s2` adds `s2` to the allowed list
+- `--disallow s2` removes `s2` from the allowed list
+- `--check s1` shows whether `s1` is currently blocked or allowed
+
+The blocked list has priority. When the allowed list is not empty, only listed subsystems are logged, unless they are also blocked. Messages without a subsystem are not affected by subsystem filtering.
+
+You can also clear the subsystem lists explicitly:
+
+```bash
+logmectl -p 7791 subsystem --clear-blocked
+logmectl -p 7791 subsystem --clear-allowed
+logmectl -p 7791 subsystem --clear
+```
 
 ### Connect to another host or use TLS
 
@@ -112,5 +129,5 @@ What happens:
 
 ## See also
 
-- [[Control Server|Control-Server]]
-- [[DynamicControl example|Examples-DynamicControl]]
+- [Control Server](Control-Server)
+- [DynamicControl example](Examples-DynamicControl)

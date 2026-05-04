@@ -41,7 +41,7 @@ A typical diagnostic session might look like this:
 
 ```bash
 logmectl -p 7791 channel --enable http
-logmectl -p 7791 channel level http debug
+logmectl -p 7791 level --channel http debug
 logmectl -p 7791 backend --channel http --add console
 ```
 
@@ -63,10 +63,17 @@ They are not the same thing as channels and should not be described as channels.
 For subsystem-related diagnostics, use subsystem commands:
 
 ```bash
-logmectl -p 7791 subsystem --allow s1
 logmectl -p 7791 subsystem --block s2
+logmectl -p 7791 subsystem --unblock s2
+logmectl -p 7791 subsystem --allow s1
+logmectl -p 7791 subsystem --disallow s1
 logmectl -p 7791 subsystem --clear-blocked
+logmectl -p 7791 subsystem --clear-allowed
+logmectl -p 7791 subsystem --clear
+logmectl -p 7791 subsystem --check s1
 ```
+
+The blocked list has priority. When the allowed list is not empty, only listed subsystems are logged, unless they are also blocked. Messages without a subsystem are not affected by subsystem filtering.
 
 See [Subsystems](Subsystems) and [Message Filtering](Message-Filtering).
 
