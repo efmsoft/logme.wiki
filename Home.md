@@ -10,6 +10,28 @@ The library focuses on three things:
 
 This allows using detailed logging in production without paying the cost permanently.
 
+## Quick example
+
+No initialization is required. A program can write log messages immediately:
+
+```cpp
+LogmeI("Server started on port %d", port);
+```
+
+The same message can be written using stream-style output:
+
+```cpp
+LogmeI() << "Server started on port " << port;
+```
+
+When `std::format` support is enabled, the `fLogme...` macros use `{}` placeholders:
+
+```cpp
+fLogmeI("Server started on port {}", port);
+```
+
+See [Logging Macros](Logging-Macros) for the full macro syntax, including channels, subsystems, overrides, `_Once`, `_Every`, and conditional logging.
+
 ---
 
 ## What makes logme different
@@ -102,14 +124,6 @@ Additional capabilities include:
 These features are built into the core and do not require external components.
 
 ---
-
-## Quick example
-
-```cpp
-LogmeI("Server started on port %d", port);
-```
-
-No initialization is required.
 
 ---
 
