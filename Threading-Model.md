@@ -52,7 +52,7 @@ A few things should not be assumed:
 
 - signal-handler safety is **not** provided
 - lock-free delivery is **not** a goal of the current implementation
-- custom backends are not automatically thread-safe; they must synchronize their
+- custom backends are invoked under the channel lock (Channel::Display) and do not need to provide their own synchronization for calls from that channel; they must synchronize their
   own mutable state
 
 The signal-safety point is especially important: the implementation uses mutexes,
