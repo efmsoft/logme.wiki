@@ -1,23 +1,38 @@
-# SharedFile Backend
+# SharedFileBackend
 
-The SharedFile backend writes log messages to a file that may be accessed by
-multiple processes simultaneously.
+`SharedFileBackend` is a file backend for cases where the log file is not owned continuously by one backend instance. It is deliberately different from `FileBackend`: it does not keep a queue and it does not register with the file manager for asynchronous batching.
 
-## Purpose
+## Write path
 
-Some environments require multiple applications to write to the same log file
-without exclusive file locking.
+When a record arrives, `Display()` takes the backend lock and calls `CreateLog()`. The current implementation then performs the whole write operation for that record:
 
-The SharedFile backend supports this scenario.
+- processes the configured file-name template with `ProcessTemplate()`
+- resolves relative paths against the logger home directory
+- creates missing parent directories
+- opens the file in append mode using the configured timeout
+- truncates the file to `max-size`
+- formats the record using the owner channel flags
+- writes the bytes
+- closes the file
 
-## Behavior
+That open/write/close pattern is the key difference from `FileBackend`.
 
-- The backend attempts to acquire file access only when flushing data
-- If the file is temporarily unavailable, the write is skipped or retried
-- Exclusive locking is avoided
+## When it is useful
 
-## Use Cases
+The backend is useful when several processes may need to append to the same physical log file, or when keeping the file open permanently is undesirable. It gives up some throughput in exchange for that access pattern.
 
-- Multi-process logging
-- Shared service logs
-- System-wide log files
+If one process owns the log stream and performance matters, `FileBackend` is normally the better choice because it batches data through its internal queue and file-manager thread.
+
+## Configuration
+
+The supported configuration keys are `file`, `max-size`, and `timeout`. The `file` key is required.
+
+`max-size` limits the resulting file size through truncation logic; it should not be confused with daily rotation in `FileBackend`. `timeout` controls how long the backend is willing to wait while opening the file.
+
+One parser detail should be reviewed before documenting timeout defaults too strongly: the current `timeout` parsing calls `GetInterval()` with `MaxSize` as the default argument rather than `Timeout`.
+
+## What it does not do
+
+`SharedFileBackend` does not provide the advanced file pipeline from `FileBackend`. In particular, it does not have daily rotation, async flush scheduling, queue pressure handling, shutdown draining through the file manager, or the same detailed write counters.
+
+Its value is simple shared-file append behavior, not high-throughput logging.

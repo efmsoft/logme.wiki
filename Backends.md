@@ -1,12 +1,64 @@
 # Backends
 
-Backends define where log messages are delivered.
+A backend is the final delivery mechanism for an accepted log record. Channels decide whether a message is accepted and where it is routed. Backends decide what happens next: print it to the console, write it to a file, send it to the Windows debugger output, keep it in memory, or append it through a shared-file path.
 
-A backend is attached to a channel and receives messages routed to that channel.
+This is why backends should not be described as interchangeable “output targets”. Some are simple sinks, while others own buffering, flushing, platform-specific behavior, shutdown draining, or queue overflow policy.
 
-Common backend types include:
-- Console
-- Debugger
-- File
+## Default channel
 
-Backends may be enabled or disabled at runtime.
+The default channel is created by `Logger::CreateDefaultChannelLayout()`. In the current code it always receives a `ConsoleBackend`. In `_DEBUG` builds it also receives a `DebugBackend`.
+
+This detail is important: the default channel is visible out of the box. Ordinary user-created channels do not become visible by magic. They need a backend of their own or a route/link to another channel that has one.
+
+## Built-in backend types
+
+`Backend::Create()` recognizes these built-in backend type names:
+
+- `ConsoleBackend`
+- `DebugBackend`
+- `FileBackend`
+- `SharedFileBackend`
+- `BufferBackend`
+- `RingBufferBackend`
+
+The short version is simple: console for interactive output, file for production logs, debugger for Windows IDE/debugger output, memory backends for temporary or diagnostic storage, and shared file for special multi-process append scenarios.
+
+## ConsoleBackend
+
+`ConsoleBackend` is the interactive output backend. It writes to `stdout` or `stderr`, supports severity coloring, and can work either synchronously or through the process-wide console manager.
+
+The current console code has quite a lot of operational behavior behind that simple description. It must handle real console output, redirected standard streams, ANSI coloring, `stdout`/`stderr` selection, ordering between synchronous and asynchronous console records, queue limits, and overflow policy in async mode. When standard streams are redirected, console logging may effectively become file-like output, so the backend has to treat that path carefully as well.
+
+Use it for command-line tools, local debugging, development runs, and cases where live human-readable output is more important than durable log storage.
+
+## FileBackend
+
+`FileBackend` is the main production disk backend. It is not just a wrapper around `fwrite()`.
+
+It owns a buffered write pipeline: records are appended into a `BufferQueue`, flushing may be delayed or triggered by pressure, and a file-manager thread performs batched writes. It also supports file-name templates, optional append behavior, max-size truncation, daily rotation, part cleanup, obfuscation, shutdown draining, and counters that make the write pipeline observable.
+
+Use it when logs must survive process exit and when throughput matters.
+
+## SharedFileBackend
+
+`SharedFileBackend` is a different file-oriented backend. Instead of owning a long-lived queue and a managed asynchronous write pipeline, it opens the target file around each write operation, appends one formatted record, and closes the file again.
+
+That design is useful when several processes may need to append to the same physical log file, or when keeping the file open permanently is undesirable. The trade-off is per-message overhead. If a single process owns the log stream and performance matters, `FileBackend` is normally the better choice.
+
+## DebugBackend
+
+`DebugBackend` sends formatted messages to the Windows debugger output through `OutputDebugStringA()`. In a Windows debug build it is attached to the default channel automatically together with `ConsoleBackend`.
+
+It is not a portable debugger abstraction. On non-Windows platforms the current implementation does not emit anything.
+
+## Memory backends
+
+`BufferBackend` and `RingBufferBackend` keep log data in memory, but they solve different problems.
+
+`BufferBackend` stores formatted text in a byte buffer. Depending on its mode, it can stop appending when full or delete oldest complete lines to make room. This is useful when logging has to start before the final destination is known. A typical example is HTTP request processing: the code may receive a connection and start logging before it knows the host name needed to build the final per-host log file name. The request log can be kept in memory first and flushed into the real file later.
+
+`RingBufferBackend` keeps the last N formatted records and can join them into one string. That makes it useful for diagnostics, tests, or “recent history” capture where storing the whole log stream would be unnecessary.
+
+## Choosing a backend
+
+For normal applications the usual starting point is the default console channel during development and `FileBackend` for durable production logs. Add `DebugBackend` when Windows debugger output is useful. Use memory backends when the final destination is not known yet or when only recent diagnostic context is needed. Use `SharedFileBackend` only for the shared-file access pattern it was designed for, not as a faster replacement for `FileBackend`.
