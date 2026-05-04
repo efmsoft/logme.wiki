@@ -1,35 +1,54 @@
 # Log Output Format
 
-logme records have a stable logical set of fields. The physical representation is
-selected by `OutputFlags::Format`:
+logme has one logical record model and several physical representations. The physical representation is selected by `OutputFlags::Format` in `Context::Apply()`:
 
-- `OUTPUT_TEXT` — traditional one-line text output
-- `OUTPUT_JSON` — one JSON object per event
-- `OUTPUT_XML` — one XML `<event>` element per event
+- `OUTPUT_TEXT`
+- `OUTPUT_JSON`
+- `OUTPUT_XML`
 
-Individual fields are still enabled, disabled, or formatted through the other
-`OutputFlags` bits. Changing `Format` does not force every possible field to be
-printed.
-
----
+The format flag does not automatically enable all fields. It only changes how the currently enabled fields are written. Timestamp, level, process id, thread id, channel name, subsystem, file, line, method, message, and duration are still controlled by the other `OutputFlags` bits.
 
 ## Text output
 
-The logical order of fields in a text log message is:
+Text output is the traditional log line. `Context::Apply()` builds it from enabled pieces in a fixed order: timestamp, signature, process/thread block, channel name, subsystem, source location, error prefix, method, message, optional duration, and optional end-of-line.
 
-```text
-<time><signature><[proc:thread]><{channel_name}><#subsystem><location><error prefix><code_method><message><eol>
+The exact line depends on flags. With default flags, the default channel prints timestamp, severity signature when applicable, method name, error prefix for error/critical records, highlighting for console output, newline, and thread-transition support. It does not print channel name, process id, thread id, file location, or subsystem unless those flags are enabled.
+
+Info messages have no visible signature in the compact text form. Debug, warning, error, and critical messages use `D`, `W`, `E`, and `C`.
+
+## JSON output
+
+`Context::ApplyJson()` writes one JSON object per record. It escapes strings with JSON rules, trims trailing whitespace from timestamp and subsystem values where needed, and writes numeric process/thread/line fields as numbers.
+
+A typical JSON record may look like this:
+
+```json
+{"timestamp":"2026-05-03 10:34:01:644","level":"info","channel":"","method":"PrintMessage","message":"json format"}
 ```
 
-Not all fields are always present. Their presence depends on `OutputFlags`.
+This is a record, not an array element managed by a global JSON writer. If a file backend writes many records in JSON mode, the file is a stream of JSON objects, usually one per line when `Eol` is enabled.
 
----
+## XML output
 
-## Structured output
+`Context::ApplyXml()` writes one `<event>` element per record. Field values are escaped with XML rules.
 
-In JSON and XML modes, each enabled part of the record is written as a named
-field instead of being concatenated into a text prefix. The default field names
-are:
+Example:
+
+```xml
+<event><timestamp>2026-05-03 10:34:01:644</timestamp><level>info</level><channel></channel><method>PrintMessage</method><message>xml format</message></event>
+```
+
+As with JSON, runtime XML output is record-oriented. A log file is a stream of `<event>` elements, not a single document with one root element unless a post-processing tool wraps it.
+
+## Structured output is append-friendly
+
+The code deliberately does not keep a full JSON array or XML document open while the application runs. Doing that would require global coordination, buffering, or rewriting closing bytes. logme backends are append-oriented, so structured runtime output is also append-oriented.
+
+Use `logmefmt --finalize` when a standalone JSON or XML document is needed. That is the correct layer for wrapping already written records into a final document.
+
+## Field names
+
+Default structured field names are stored in `OutputFlags.cpp`:
 
 - `timestamp`
 - `level`
@@ -43,221 +62,63 @@ are:
 - `message`
 - `duration`
 
-Field names can be changed with `SetOutputFieldName()` or with the
-`structured_fields` JSON configuration section.
+They can be changed with `SetOutputFieldName()`, `SetOutputFieldNames()`, or the `structured_fields` JSON section. These names affect JSON and XML only.
 
-Structured output is append-friendly. A log file written directly by a backend is
-a stream of independent JSON objects or XML `<event>` elements, not necessarily a
-complete JSON array or a single XML document. Use `logmefmt --finalize` when a
-standalone JSON or XML document is required.
+## Field behavior
 
-Example JSON record:
+### Timestamp
 
-```json
-{"timestamp":"2026-05-03 10:34:01:644","level":"info","channel":"","method":"PrintMessage","message":"json format"}
-```
+`Timestamp` is a two-bit field interpreted as `TimeFormat`: `none`, `local`, `tz`, or `utc`. `Context::InitTimestamp()` caches the formatted timestamp per millisecond using static storage and a mutex, so timestamp formatting is not fully repeated for every record at the same millisecond.
 
-Example XML record:
+In `tz` mode the timestamp is converted to a `T` form with a timezone offset suffix.
 
-```xml
-<event><timestamp>2026-05-03 10:34:01:644</timestamp><level>info</level><channel></channel><method>PrintMessage</method><message>xml format</message></event>
-```
+### Level
 
----
+Text mode uses compact signatures. Structured mode writes string values from `GetStructuredLevelName()`:
 
-## Field Description
+- `debug`
+- `info`
+- `warn`
+- `error`
+- `critical`
+- `unknown`
 
-### Time
+### Process and thread
 
-Timestamp of the log message.
+In text mode, process and thread identifiers are written into one bracketed block when `ProcessID` or `ThreadID` is enabled. In structured modes they are separate numeric fields.
 
-Controlled by `OutputFlags.Timestamp` using `TimeFormat`:
+Thread names are channel data. `Context::InitThreadProcessID()` asks the current channel for the thread name and, when `ThreadTransition` is enabled, may also show a stored transition from the previous thread name. If the channel is linked, it can also check the linked channel for transition data.
 
-```cpp
-enum TimeFormat
-{
-  TIME_FORMAT_NONE,
-  TIME_FORMAT_LOCAL,
-  TIME_FORMAT_TZ,
-  TIME_FORMAT_UTC,
-};
-```
+### Channel
 
-In structured output this becomes the `timestamp` field.
+When enabled, text output prints the channel name in braces. Structured output writes the channel field. The default channel name is the empty string, because `CreateDefaultChannelLayout()` constructs it with `nullptr` as the name.
 
----
+### Subsystem
 
-### Signature / level
+Subsystem ids are packed into an 8-byte value. Text output prints them as `#%.8s`. Structured output copies up to 8 bytes into a temporary string and trims trailing whitespace.
 
-In text output, severity is printed as a compact signature:
+### Source location and method
 
-- `D` — Debug
-- *(empty)* — Info
-- `W` — Warning
-- `E` — Error
-- `C` — Critical Error
+`Location` controls file/line output. `none` suppresses it, `short` uses the shortened file name, and `full` uses the full file name. In structured output, `file` and `line` are separate fields.
 
-Info messages intentionally have no signature in text output to reduce visual
-noise. In structured output the same logical value is written as the `level`
-field.
-
-Controlled by `OutputFlags.Signature`.
-
----
-
-### [proc:thread]
-
-Process and thread identifier.
-
-- Printed only if `ThreadID` or `ProcessID` is enabled
-- Text format: `[proc:thread]`
-- Either part may be omitted
-- Structured fields: `process_id` and `thread_id`
-
-#### Thread Naming and Transitions
-
-Threads may be assigned names.
-If a thread name is set using `SetThreadName`, the first log entry shows a transition:
-
-```text
-:380 -> StartIO
-```
-
-When a name is removed:
-
-```text
-:StartIO -> 380
-```
-
-This behavior is controlled by `OutputFlags.ThreadTransition`.
-
----
-
-### {channel_name}
-
-Name of the channel specified by the user when emitting the log message.
-
-This may differ from the channel that actually outputs the message,
-due to linked channels and routing.
-
-Controlled by `OutputFlags.Channel`.
-
----
-
-### #subsystem
-
-Name of the subsystem associated with the log message.
-
-Subsystems allow logical grouping of messages independently of channels.
-They can be enabled or disabled selectively.
-
-Controlled by `OutputFlags.Subsystem`.
-
----
-
-### Location
-
-Source code location where the message was emitted.
-
-Controlled by `OutputFlags.Location` using `Detality`:
-
-```cpp
-enum Detality
-{
-  DETALITY_NONE,
-  DETALITY_SHORT,
-  DETALITY_FULL
-};
-```
-
-- `NONE` — not printed
-- `SHORT` — module name and line
-- `FULL` — full path and line
-
-Text output prints it as:
-
-```text
-file:line
-```
-
-Structured output writes it as `file` and `line` when both parts are available.
-
----
-
-### Error Prefix
-
-Automatically prepended for error-level messages in text output:
-
-- `Error: `
-- `Critical: `
-
-Controlled by `OutputFlags.ErrorPrefix`.
-
-Structured output already has a separate `level` field, so consumers should not
-need to parse this text prefix.
-
----
-
-### Code Method
-
-Name of the method that emitted the log message.
-
-Text output prints it as:
-
-```text
-MethodName():
-```
-
-Structured output writes only the method name to the `method` field.
-
-Controlled by `OutputFlags.Method`.
-
-#### Method name shortening
-
-When `OutputFlags.Method` is enabled, the method name inserted into the log line
-may become very long (for example, due to namespaces and template parameters).
-If the same long prefix is repeated on every line, it can significantly bloat
-log size and reduce readability.
-
-To address this, a channel can be configured with a *shortener table*.
-During formatting, the method name text is scanned and configured replacements
-are applied (long text → short alias). This operation is designed to be very fast
-and does not perform memory allocations in the replacement hot path.
-
-Example:
-
-```cpp
-static const Logme::ShortenerPair shorteners[] =
-{
-  {"nghttp2::DirectReader", "[dreader]"},
-  {"Syncme::Socket", "[skt]"},
-  {nullptr, nullptr}
-};
-
-pch->SetShortenerPair(shorteners);
-```
-
-Result:
-
-```text
-2026-02-12 21:12:08:950   [:Autodetect] [skt]::SetOptions(): server: TCP_NODELAY was set to true
-2026-02-12 21:13:17:278   [:RSVal] [dreader]::Read(): 1: sent 1554 (remains 0)
-```
-
----
+`Method` controls the method/function prefix in text mode and the `method` field in structured modes. Before printing, method names can be passed through channel and override shortener rules.
 
 ### Message
 
-The actual user-provided log message.
+The message is always written. It is the formatted user text stored in the `Context` buffer. JSON and XML escaping are applied only in structured modes.
 
-For text-to-structured conversion, `logmefmt` tries to parse a text log line back
-into the same logical fields. If the text line does not match the known logme
-prefix pattern, the whole line is preserved as `message`.
+### Duration
 
----
+Duration appears when `Duration` is enabled and a procedure append callback is present. This is used by function tracing/procedure logging. In structured output it becomes the `duration` field.
 
-### EOL
+### End-of-line
 
-End-of-line character.
+`Eol` appends `\n` after text, JSON, or XML output. Disabling it is possible, but most backends and tools are easier to use when each record ends with a newline.
 
-Controlled by `OutputFlags.Eol`.
+## Console-only flags
+
+`Highlight` and `Console` live in `OutputFlags`, but their meaning belongs to `ConsoleBackend`. They do not change JSON/XML field selection. `Highlight` controls console coloring, and `Console` chooses stdout/stderr routing policy.
+
+## Interaction with overrides
+
+A channel has base flags. For one record, an `Override` can add and remove bits. `Context::Apply()` merges the override before formatting. `Channel::Display()` also merges the override before deciding whether `DisableLink` is set. This is why the same override mechanism can change both representation and one routing decision.

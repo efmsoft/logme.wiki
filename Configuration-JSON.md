@@ -1,329 +1,235 @@
 # JSON Configuration Format
 
-This page documents the JSON fields that are supported by the current parser in
-`Config.cpp`, `ParseChannel.cpp`, `ParseFlags.cpp`, `ParseSubsystem.cpp`, and
-backend-specific `*Config::Parse()` implementations.
+This page documents the JSON fields supported by the current parser in `Config.cpp`, `ParseChannel.cpp`, `ParseFlags.cpp`, `ParseSubsystem.cpp`, `ParseHomeDirectory.cpp`, `ParseControl.cpp`, and backend-specific `*Config::Parse()` implementations.
 
-The JSON loader is strict about most type mismatches. When a field is required
-and missing, or present with the wrong type, `LoadConfiguration()` fails.
+The loader is intentionally strict about type errors. If a known field is present with the wrong type, `LoadConfiguration()` fails and, in the current API, can also return a textual reason through the optional `std::string* error` parameter.
 
----
+## Loading model
+
+`Logger::LoadConfiguration()` parses JSON only when the library is built with `USE_JSONCPP`. Without that option the function fails with `JSON configuration support is not enabled`.
+
+The loader first selects the requested section, then parses these parts in order:
+
+1. `control`
+2. `structured_fields`
+3. `flags`
+4. `channels`
+5. `subsystems`
+6. `home-directory`
+
+After parsing, it creates channels and backends, replaces the active channel set, applies subsystem filters, updates the home directory and watchdog, and starts the control server if requested. If channel creation partially fails, the configuration may still have been parsed, but `LoadConfiguration()` returns `false` because the parsed configuration could not be applied.
 
 ## Top-level sections
 
-A configuration may contain the following top-level sections:
+The parser currently recognizes these top-level sections:
 
-- `control`
-- `home-directory`
-- `flags`
-- `structured_fields`
-- `channels`
-- `subsystems`
+```json
+{
+  "control": {},
+  "home-directory": {},
+  "structured_fields": {},
+  "flags": {},
+  "channels": [],
+  "subsystems": {}
+}
+```
 
-All of them are optional.
-
----
-
-## General notes
-
-### Section loading
-
-`Logger::LoadConfiguration(..., section)` may load the whole document or a named
-subsection, depending on the `section` argument.
-
-### Relative paths
-
-Backend file paths that are not absolute are resolved relative to the logger’s
-home directory.
-
-### Platform/build gating
-
-Both channels and individual backends may contain optional gating fields:
-
-- `platform`
-- `build`
-
-If the current platform/build does not match, that channel/backend entry is
-silently skipped.
-
----
-
-## `home-directory`
-
-The `home-directory` section controls the base path used for relative log-file
-names.
-
-The `path` value is also used by the directory-size watchdog.
-
-### `watch-dog`
-
-The watchdog runs in its own thread and monitors the total size of files in the
-home directory whose extensions match the configured list.
-If the limit is exceeded, it deletes the oldest matching files that are not
-currently in use by a registered `FileBackend`.
-
-Supported fields:
-
-- `enable` — boolean
-- `max-size` — integer byte count or string with size suffix
-- `check-periodicity` — integer milliseconds or string with time suffix
-- `file-extension` — array of strings such as `".log"`
-
-Important implementation detail: the watchdog only runs when all of the
-following are valid:
-
-- at least one extension is configured
-- `max-size` is neither `0` nor `-1`
-- `check-periodicity` is neither `0` nor `-1`
-
----
+All of them are optional. An empty configuration is valid, though it usually does not change anything useful.
 
 ## `control`
 
-The `control` object configures the built-in TCP control server.
-
-Typical fields:
+The JSON parser for `control` is small. It supports only:
 
 - `enable` — boolean
-- `interface` — IPv4 address or `localhost`
 - `port` — integer
-- `pass` — optional password
-- `cert` / `key` — optional PEM strings for TLS
+- `interface` — string
 
-If TLS is configured, the server accepts TLS connections only.
-If `pass` is configured, clients must authenticate on each connection.
-
-See also: [[Control Server|Control-Server]].
-
----
-
-## `subsystems`
-
-Subsystem filtering is represented by explicit lists:
-
-- `blocked` — array of subsystem names that should be suppressed
-- `allowed` — array of subsystem names that are allowed when the list is not empty
+The accepted interface names are `loopback`, `127.0.0.1`, `any`, `all`, the empty string, or a concrete IPv4 address accepted by `inet_addr()`.
 
 Example:
 
 ```json
 {
-  "subsystems": {
-    "blocked": ["noise"],
-    "allowed": ["http", "tls"]
+  "control": {
+    "enable": true,
+    "interface": "loopback",
+    "port": 49000
   }
 }
 ```
 
-Semantics:
+Do not document `pass`, `cert`, or `key` as JSON fields here: the current `ParseControl.cpp` does not parse them. Password and SSL support exist in the control server code, but they are configured through runtime control paths, not through this JSON parser.
 
-- blocked subsystems are always suppressed
-- if `allowed` is not empty, only listed subsystem messages are logged
-- if `allowed` is empty or absent, all non-blocked subsystem messages are logged
-- messages without a subsystem are not affected by subsystem filtering
+If `enable` is true but `port` remains zero, the parser logs a warning and disables the control interface.
 
-The old `block-listed` + `list` shape is still accepted for compatibility.
-With `block-listed: true`, `list` is interpreted as blocked. With
-`block-listed: false`, `list` is interpreted as allowed.
+## `home-directory`
 
----
+`home-directory.path` sets the logger home directory. Relative file names used by file backends are resolved against this directory. The value is passed through `ProcessTemplate()`, so template placeholders can be used.
+
+The optional `watch-dog` object configures directory cleanup:
+
+```json
+{
+  "home-directory": {
+    "path": "logs",
+    "watch-dog": {
+      "enable": true,
+      "max-size": "512Mb",
+      "check-periodicity": "30s",
+      "file-extension": [".log"]
+    }
+  }
+}
+```
+
+Supported watchdog fields are `enable`, `max-size`, `check-periodicity`, and `file-extension`. Sizes may be integers or strings with supported byte-size suffixes. Intervals may be integers or strings with supported time suffixes.
+
+The watchdog is not a per-file rotation mechanism. It monitors total size in the home directory for configured extensions and deletes old matching files that are not currently in use by registered `FileBackend` instances.
+
+## `structured_fields`
+
+Structured output field names are global. The parser accepts these keys, case-insensitively after normalization in `ParseFlags.cpp`:
+
+```json
+{
+  "structured_fields": {
+    "timestamp": "time",
+    "level": "severity",
+    "process_id": "pid",
+    "thread_id": "tid",
+    "channel": "channel",
+    "subsystem": "subsystem",
+    "file": "file",
+    "line": "line",
+    "method": "method",
+    "message": "message",
+    "duration": "duration"
+  }
+}
+```
+
+`processid` and `threadid` are also accepted aliases. Unsupported structured field names are logged as warnings and ignored. A supported field with a non-string value is an error.
+
+These names affect `Context::ApplyJson()` and `Context::ApplyXml()`. They do not rename fields in text output.
 
 ## `flags`
 
-`flags` is an object of named flag presets. Each preset must itself be an
-object. Channels then reference a preset by name via `channels[].flags`.
+`flags` is a map of named `OutputFlags` presets. Each preset starts from zero because `ParseFlags()` explicitly sets `f.Value = 0` before applying fields. This is different from the default `OutputFlags()` constructor used by channels when no preset is selected.
 
 Example:
 
 ```json
 {
   "flags": {
-    "default": {
+    "text-default": {
       "timestamp": "local",
       "signature": true,
       "method": true,
-      "eol": true
+      "eol": true,
+      "highlight": true
     },
-    "quiet": {
-      "inherit": "default",
-      "signature": false,
-      "method": false
+    "json-file": {
+      "timestamp": "utc",
+      "signature": true,
+      "threadid": true,
+      "channel": true,
+      "subsystem": true,
+      "format": "json",
+      "eol": true
     }
   }
 }
 ```
 
-Supported preset fields in the current parser:
+Boolean fields: `signature`, `method`, `eol`, `errorprefix`, `duration`, `threadid`, `processid`, `channel`, `highlight`, `disablelink`, `transition`, `subsystem`.
 
-- `inherit` — string, name of another preset
-- `timestamp` — `none | local | tz | utc`
-- `signature` — boolean
-- `location` — `none | short | full`
-- `method` — boolean
-- `eol` — boolean
-- `errorprefix` — boolean
-- `duration` — boolean
-- `threadid` — boolean
-- `processid` — boolean
-- `channel` — boolean
-- `highlight` — boolean
-- `console` — `cout | warncerr | errcerr | cerrcerr | cerr`
-- `disablelink` — boolean
-- `transition` — boolean (`ThreadTransition`)
-- `format` — `text | json | xml`
+String-valued fields:
 
-Notes:
+- `timestamp`: `none`, `local`, `tz`, `utc`
+- `location`: `none`, `short`, `full`
+- `console`: `cout`, `warncerr`, `errcerr`, `cerrcerr`, `cerr`
+- `format`: `text`, `json`, `xml`
 
-- names are matched case-insensitively
-- unknown flag names are warned about, not necessarily fatal
-- `format` changes the physical representation of each record, but the other
-  flags still control which fields are emitted
-- `Subsystem`, `ProcPrint`, and `ProcPrintIn` are not part of the JSON parser’s
-  public flag-preset surface
+A preset can inherit another preset by using `inherit` with the parent preset name. Inheritance copies the already parsed parent, so the parent must appear before the child in the parsed map.
 
----
+Unsupported flag values are warnings, not hard errors. Wrong JSON types for known fields are errors.
 
-## `structured_fields`
+## `channels`
 
-`structured_fields` customizes field names used by JSON and XML output. It does
-not affect the traditional text format.
+`channels` must be an array of objects. Each channel object requires `name`. The empty string represents the default channel.
+
+Supported channel fields are:
+
+- `name` — string, required
+- `flags` — string name of a preset from `flags`
+- `level` — string level filter
+- `enable` — boolean
+- `backends` — array of backend objects
+- `link` — string target channel name
+- `platform` — optional gating field
+- `build` — optional gating field
 
 Example:
 
 ```json
 {
-  "structured_fields": {
-    "timestamp": "ts",
-    "level": "lvl",
-    "message": "msg"
-  }
+  "channels": [
+    {
+      "name": "",
+      "flags": "text-default",
+      "backends": [
+        { "type": "ConsoleBackend" }
+      ]
+    },
+    {
+      "name": "file",
+      "flags": "json-file",
+      "level": "debug",
+      "backends": [
+        {
+          "type": "FileBackend",
+          "file": "app-%DATE%.log",
+          "append": true,
+          "rotation": "daily",
+          "max-parts": 7,
+          "max-size": "64Mb"
+        }
+      ]
+    }
+  ]
 }
 ```
 
-Supported logical field keys are:
+The parser uses backend type ids exactly as `Backend::Create()` expects: `ConsoleBackend`, `DebugBackend`, `FileBackend`, `SharedFileBackend`, `BufferBackend`, and `RingBufferBackend`.
 
-- `timestamp`
-- `level`
-- `process_id`
-- `thread_id`
-- `channel`
-- `subsystem`
-- `file`
-- `line`
-- `method`
-- `message`
-- `duration`
-
-Only fields present in the object are renamed. Fields not listed keep their
-default names.
-
----
-
-## `channels`
-
-`channels` is an array of objects.
-Each channel entry may contain:
-
-- `name` — required string; `""` means the default channel
-- `level` — optional string: `debug | info | warn | error | crit`
-- `enable` — optional boolean
-- `flags` — optional string; name of a preset from the `flags` section
-- `link` — optional string; target channel name
-- `platform` — optional string gate
-- `build` — optional string gate
-- `backends` — optional array of backend objects
-
-The parser creates all channels first and resolves links afterwards.
-
-### Backend objects
-
-Each backend object must contain:
-
-- `type` — backend type name
-
-Optional per-entry gating fields:
-
-- `platform`
-- `build`
-
-The type name is passed to `Backend::Create()`. Built-in supported types are:
-
-- `ConsoleBackend`
-- `DebugBackend`
-- `FileBackend`
-- `SharedFileBackend`
-- `BufferBackend`
-- `RingBufferBackend`
-
----
+Channel creation happens in two passes. The first pass creates channel objects and applies backend configs. The second pass resolves links between the newly created channels. After that `ReplaceChannels()` replaces the active set. If the configuration did not provide a default channel, `CreateDefaultChannelLayout(false)` restores the default console layout.
 
 ## Backend-specific fields
 
-### `ConsoleBackend`
-
-No per-backend JSON fields are currently parsed. Console queue limits and
-overflow behavior are process-wide settings configured through static
-`ConsoleBackend` functions, not through individual backend entries.
-
-### `DebugBackend`
-
-No backend-specific JSON fields are currently parsed.
-
-### `BufferBackend`
-
-Supported fields:
-
-- `max-size` — integer or size string
-- `policy` — `stop`, `stop-appending`, `delete`, `delete-oldest`
-
-Behavior summary:
-
-- `stop-appending` keeps existing buffered content and drops new data once the
-  limit is reached
-- `delete-oldest` removes complete oldest lines until the new message fits
-
-### `RingBufferBackend`
-
-Supported field:
-
-- `max-items` — positive integer
-
 ### `FileBackend`
 
-Supported fields:
+The current `FileBackendConfig::Parse()` supports:
 
-- `file` — required string
-- `append` — boolean
-- `max-size` — integer or size string
-- `rotation` — currently only `"daily"` has special meaning
-- `max-parts` — integer
+- `file` — string, required
+- `append` — boolean, default `true`
+- `max-size` — integer or size string, default `FileBackend::GetMaxSizeDefault()`
+- `rotation` — string; `daily` enables daily rotation, other values leave it disabled
+- `max-parts` — integer, default `2`
 
-Important implementation details:
+When daily rotation is enabled, `ApplyConfig()` forces append mode to `true`. `max-size` is not the same as daily rotation; the backend truncates the current file when its current size reaches the configured limit.
 
-- if `rotation` is `"daily"`, the backend forces append mode internally
-- file names go through `ProcessTemplate()` and may contain placeholders
-- `max-parts` cleanup is applied after part changes / rotation
+### Other built-in backends
 
-### `SharedFileBackend`
+`ConsoleBackend`, `DebugBackend`, `BufferBackend`, and `RingBufferBackend` have their own config classes. When a backend config page documents a field, it should be checked against the corresponding `*BackendConfig.cpp`, not inferred from the backend name.
 
-Supported fields:
+## Platform/build gating
 
-- `file` — required string
-- `max-size` — integer or size string
-- `timeout` — integer or interval string
+Both channel objects and backend objects may contain `platform` and `build`. If the gate does not match the current runtime/build, the entry is skipped. A wrong type is an error.
 
-### Unknown backend-specific fields
+This is useful for configurations that include Windows-only debugger output or different console/file choices for CI builds. It is not a comment mechanism; skipped entries are not created.
 
-Unsupported fields are not interpreted unless the corresponding backend parser
-uses them explicitly.
+## `subsystems`
 
----
+Subsystem parsing maintains blocked and allowed lists in the logger. The effective runtime rule in `Logger::DoLog()` is simple: a blocked subsystem is dropped; if the allowed list is not empty, a subsystem must be in that list to pass.
 
-## Replacement semantics
-
-Loading configuration is not an in-place patch of the old graph.
-The loader builds a new channel set, then replaces the live channel map.
-If the default channel is not present in the configuration, logme recreates it.
-
-This is why JSON configuration is appropriate for authoritative startup/reload
-configuration, while the control server is better suited to ad-hoc live changes.
+Use this for semantic filtering. Do not confuse subsystems with channels: subsystems decide whether a record should exist, while channels decide where accepted records are delivered.

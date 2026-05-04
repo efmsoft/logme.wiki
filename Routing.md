@@ -1,191 +1,93 @@
 # Routing
 
-This page describes the routing and filtering order that is actually visible in
-`Detail/Precheck.h`, `Detail/Dispatch.h`, `Logger.cpp`, and `Channel.cpp`.
+Routing in logme is implemented by cooperation between precheck helpers, `Logger::DoLog()`, and `Channel::Display()`. It is not only “send to channel, then write to backends”. Some decisions happen before expensive arguments are evaluated, some happen before the target channel is chosen, and some happen inside the channel while it is holding its data lock.
 
-Routing in logme is not just “send to channel, then to backends”. The pipeline
-contains both logger-level and channel-level checks, and a few of them happen
-*before* expensive argument preparation.
+This page follows the current code in `Detail/Precheck.h`, `Logger.cpp`, and `Channel.cpp`.
 
----
+## Early precheck
 
-## High-Level Pipeline
-
-For a typical macro call, processing can involve the following stages:
-
-1. compile-time activation check
-2. global condition callback
-3. optional precheck of the explicit target channel
-4. context construction
-5. override-based suppression / rate limiting
-6. subsystem filtering
-7. initial channel selection
-8. channel-level enabled / filter / link checks
-9. backend delivery
-10. optional error-channel delivery for `Error` / `Critical`
-
-Any stage may drop the record.
-
----
-
-## Stage 1: compile-time activation
-
-If `_LOGME_ACTIVE` is false, the logging macros expand to an inert branch.
-This is how logme avoids runtime overhead in builds where logging is compiled
-out entirely.
-
-This is separate from runtime muting. A compiled-out call does not even reach
-`Logger::Condition()`.
-
----
-
-## Stage 2: global condition callback
-
-The macros call `Logger::Condition()` before dispatch.
-By default this is `Logger::DefaultCondition()`, which always returns `true`.
-
-`Logger::SetCondition()` can replace it with a global callback used to mute or
-suppress logging before normal processing begins.
-
----
-
-## Stage 3: precheck
-
-The helper functions in `Detail/Precheck.h` perform a lightweight “would this
-log at all?” check for a narrow set of cases:
-
-- if the first optional argument is a `ChannelPtr`
-- if a `Do` macro resolves its channel before the preparation expression runs
-
-The precheck uses only:
+The earliest useful routing decision is made by `Detail::WouldLogFirst()`. It can only make a cheap decision when the first optional argument is something it understands, most importantly a `ChannelPtr`. In that case `WouldLog()` checks:
 
 - error-channel presence for `Error` / `Critical`
-- channel pointer existence
-- channel filter level
+- channel pointer validity
+- channel level filter
 - channel active state
 
-This matters because it can skip later argument evaluation. For example,
-`LogmeI(ch, "%s", Expensive())` does not evaluate `Expensive()` when `ch` is an
-inactive `ChannelPtr`.
+That last point is important. `Channel::GetActive()` is true when the channel is linked or when it is enabled and has at least one backend. If an explicit `ChannelPtr` is inactive, a call such as a printf-style log can be rejected before later arguments are evaluated.
 
-The `Precheck` test suite covers this behavior.
+The precheck is deliberately conservative. If the first optional argument is not a supported channel-like object, the helper returns true and normal dispatch continues. That avoids breaking valid call forms just to optimize a case that cannot be proven cheaply.
 
----
+## Logger-level routing
 
-## Stage 4: context construction
+After a `Context` is constructed, `Logger::DoLog()` applies policy that is global to the logger.
 
-`Detail::Dispatch` builds a `Context` object using:
+First it handles repetition limits stored in `Override`. If an override has `MaxRepetitions` set and the counter already reached the limit, the record is dropped before channel delivery.
 
-- the cached call-site record (`ContextCache`)
-- the severity level
-- the default `CH` / `SUBSID` pointers
-- method, file, and line
-- optional channel / subsystem / override parameters
+Then it applies subsystem filtering. A blocked subsystem is rejected immediately. If the allowed subsystem list is not empty, a subsystem must appear in that list. This happens before normal channel delivery and before the error-channel copy.
 
-The logger then resolves thread-local defaults and performs higher-level checks.
+The logger then resolves the initial channel. If the context already has a direct channel pointer, that pointer is used. Otherwise the logger looks up the channel by id. Thread-local channel selection may also have been applied earlier when the context was prepared for the call.
 
----
+If the initial channel does not exist, the record is dropped.
 
-## Stage 5: override checks
+## Channel active check and error-level exception
 
-Overrides are not only formatting modifiers. They can also suppress repeated
-messages.
+Before formatting, `Logger::DoLog()` calls `ch->IsOutputActive(context)`. That check combines the channel's level filter and active state.
 
-The exact policy is implemented by `Override` and the helper generators used by
-examples such as `OneTime` and `OnceEvery`.
+For non-error records, an inactive or filtered channel ends processing. For `Error` and `Critical`, the code checks whether an error channel is configured. This is why precheck also treats error levels specially: even if the original channel is not active, the configured error channel may still need to receive the record.
 
-In practice this stage is where per-call-site, per-object, or per-invocation
-flood protection can drop the record before delivery.
+This is not a promise that error records bypass all filters. Subsystem filtering has already happened. The special behavior is about channel activity and error-channel duplication, not about ignoring the logger's semantic filters.
 
----
+## Inside `Channel::Display()`
 
-## Stage 6: subsystem filtering
+Once a record reaches `Channel::Display()`, the channel does the rest of the routing work.
 
-If the record carries a subsystem ID, the logger checks the blocked and allowed
-subsystem lists.
+The sequence in current code is:
 
-The logic is:
+1. return immediately during shutdown
+2. increment `AccessCount`
+3. lock channel data
+4. drop the record if the channel is disabled
+5. enter `DisplayReentryGuard`
+6. run `DisplayFilter`, if installed
+7. check the channel level filter
+8. apply channel flags and per-record override bits
+9. route to the linked channel when a link exists and `DisableLink` is not set
+10. send the record to each non-frozen backend
 
-- blocked subsystems are dropped
-- if the allowed list is not empty, only listed subsystems pass
-- if the allowed list is empty, all non-blocked subsystems pass
+The display filter is called without holding the channel lock. The code copies the callback, unlocks, calls it, and then locks again if the record is accepted. This prevents user filter code from running under the channel's internal lock.
 
-This happens before normal channel delivery.
+## Link behavior
 
----
+A channel may link to another channel by id or by pointer. The id form stores a `SafeID` and resolves the destination through the logger when a record is displayed. The pointer form stores the target directly.
 
-## Stage 7: initial channel selection
+Linked delivery happens before delivery to the current channel's own backends. The code also unlocks the current channel before resolving or calling the linked channel; the source comment explicitly says that `Owner->GetChannel()` and `ch->Display()` must be called without the lock.
 
-If the caller supplied an explicit channel, that target is used.
-Otherwise the logger resolves:
+The linked channel is not just another backend. It can have different flags, a different level filter, its own display filter, and its own backends. A linked channel therefore receives the same logical context, not merely a byte string already finalized by the source channel.
 
-1. thread-local channel override, if set
-2. the lexical `CH` identifier
-3. the default channel object
+`DisableLink` suppresses link traversal for one record. The error-channel copy uses this deliberately: `Logger::DoLog()` creates a temporary override, adds `DisableLink`, and calls the error channel so the duplicated error record does not continue through the error channel's link.
 
-Logging to a plain `ID` is valid even if that channel does not currently exist,
-but such a record produces no output unless the channel is created and routed.
+## Backend fan-out
 
----
+After the optional link is processed, `Channel::Display()` iterates over `Backends`. A backend whose `Freezed` flag is true is skipped.
 
-## Stage 8: per-channel processing
+Backends decide how much work to do at this point. `FileBackend::Display()` checks whether the file is open and whether shutdown is requested, registers itself with the async file manager if needed, handles daily rotation, applies the context using the owner channel's flags, and appends the resulting bytes into its queue. `ConsoleBackend` has its own path for sync/async console output. `DebugBackend` writes to the debugger on Windows and does not behave like a normal console.
 
-`Channel::Display()` performs the following work for every channel in the route:
+This split is intentional: channel routing remains generic, while buffering, flushing, color, redirection, and platform behavior stay inside backend implementations.
 
-1. increment access counter
-2. check `Enabled`
-3. enter the thread-local `DisplayReentryGuard`
-4. run optional display filter callback
-5. compare message level with the channel filter level
-6. merge per-message override flags with channel flags
-7. propagate to the linked channel unless `DisableLink` is set
-8. deliver to attached, non-frozen backends
+## Error channel routing
 
-A few details matter here:
+The error channel is handled in `Logger::DoLog()` after the original channel display. If the record level is `LEVEL_ERROR` or higher and an error channel name is configured, the logger looks up that channel. If the original channel name is different, it displays the same context on the error channel with `DisableLink` added.
 
-- linked channels are visited before this channel’s own backends
-- each channel formats independently with its own flags
-- a display filter sees `context.GetText()` before final backend output
+That means the error channel is a second delivery path. It does not replace the original route and it is not the same as linking every channel to an errors channel. It is also not recursive: if the original channel is already the error channel, no duplicate is produced.
 
----
+## Practical consequences
 
-## Re-entry and cycle handling
+A few practical rules fall out of the implementation.
 
-Routing can be recursive: backends may log again, and channels may link to other
-channels that eventually point back.
+Use explicit `ChannelPtr` arguments when avoiding expensive argument evaluation matters. That is the case the precheck can prove cheaply.
 
-logme prevents same-thread re-entry on the same channel by using the
-thread-local `DisplayReentryGuard`.
+Use links when you want channel-level processing on the forwarded record. Use multiple backends on one channel when you only want the same channel policy to write to several destinations.
 
-What this means in practice:
+Use `DisableLink` when a record must stay local to the current channel. This is especially useful for diagnostic or error aggregation paths where accidental loops would be confusing.
 
-- a backend may forward a record to a *different* channel
-- logging back into the *same* channel is suppressed
-- link cycles are cut once a channel already exists in the current thread-local
-  routing stack
-
-The `ReentryGuard` tests cover both same-channel recursion and link cycles.
-
----
-
-## Error channel dispatch
-
-`WouldLog()` in the precheck immediately allows `Error` and `Critical` if an
-error channel is configured.
-
-At delivery time, such records may be forwarded to the error channel in
-addition to their normal route. This does **not** bypass filtering inside the
-error channel itself; that channel still applies its own enabled state, flags,
-links, and backends.
-
-See also: [[Error Channel|Error-Channel]].
-
----
-
-## Key Properties
-
-- filtering is staged; some checks happen before argument evaluation
-- channel links do not imply flag inheritance
-- one logical record may be rendered differently on each routed channel
-- recursive delivery is guarded per thread, per channel
-- error-channel forwarding is additive, not a filter bypass
+Use the error channel when the desired behavior is “copy all error and critical records to this dedicated channel after normal processing”. Do not model it as a normal fallback backend.

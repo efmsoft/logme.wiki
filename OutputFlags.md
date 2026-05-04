@@ -1,160 +1,141 @@
 # OutputFlags
 
-`OutputFlags` control how a channel renders a record.
-They do not change the logical existence of a record; they change its textual
-representation and, in the case of `DisableLink`, one routing decision.
+`OutputFlags` describe how a channel renders a record and, in one case, how it routes that record. The structure is a `union` with a raw `uint32_t Value` and named bit fields. The raw value is used for copying, comparison, caching, and override merging; the named fields make configuration and C++ code readable.
 
----
+The definition is in `include/Logme/OutputFlags.h`. The string conversion and structured field-name logic are in `OutputFlags.cpp`, and JSON parsing is in `ParseFlags.cpp`.
 
-## OutputFlags Structure
+## Default value
 
-```cpp
-union OutputFlags
-{
-  uint32_t Value;
-
-  struct
-  {
-    uint32_t Timestamp : 2;
-    uint32_t Signature : 1;
-    uint32_t Location : 2;
-    uint32_t Method : 1;
-    uint32_t Eol : 1;
-    uint32_t ErrorPrefix : 1;
-    uint32_t Duration : 1;
-    uint32_t ThreadID : 1;
-    uint32_t ProcessID : 1;
-    uint32_t Channel : 1;
-    uint32_t Highlight : 1;
-    uint32_t Console : 3;
-    uint32_t DisableLink : 1;
-    uint32_t ThreadTransition : 1;
-    uint32_t Subsystem : 1;
-    uint32_t Format : 2;
-    uint32_t : 8;
-    uint32_t ProcPrint : 1;
-    uint32_t ProcPrintIn : 1;
-    uint32_t None : 1;
-  };
-};
-```
-
----
-
-## Default flags
-
-The constructor enables these flags by default:
-
-- `Timestamp = local`
-- `Signature = true`
-- `Method = true`
-- `ErrorPrefix = true`
-- `Highlight = true`
-- `Eol = true`
-- `ThreadTransition = true`
-- `Format = OUTPUT_TEXT`
-
-Notably, `Channel`, `ProcessID`, `ThreadID`, `Location`, and `Subsystem` are
-**off** by default.
-
----
-
-## Meaning of the main flags
-
-- `Timestamp` — timestamp mode: `none`, `local`, `tz`, `utc`
-- `Signature` — severity prefix such as `E`, `W`, `D`, `C`
-- `Location` — source file/line detail level
-- `Method` — `MethodName(): ` prefix in text output, or the `method` field in structured output
-- `Eol` — append trailing newline
-- `ErrorPrefix` — textual `Error:` / `Critical:` prefix in text output
-- `Duration` — procedure duration output for `LogmeP`
-- `ThreadID` / `ProcessID` — numeric IDs in the prefix or structured fields
-- `Channel` — include channel name
-- `Highlight` — automatic console coloring (console backend only)
-- `Console` — stdout/stderr routing policy (console backend only)
-- `DisableLink` — suppress propagation to the linked channel
-- `ThreadTransition` — emit thread-name transition records
-- `Subsystem` — include subsystem name
-- `Format` — output representation: `OUTPUT_TEXT`, `OUTPUT_JSON`, or `OUTPUT_XML`
-
-The bits `ProcPrint` and `ProcPrintIn` are procedure-internal helpers and are
-not usually configured directly by users.
-
----
-
-## Output format
-
-`Format` selects the physical representation of each record:
+The constructor enables a practical text-console default:
 
 ```cpp
-enum OutputFormat
+OutputFlags::OutputFlags()
+  : Value(0)
 {
-  OUTPUT_TEXT,
-  OUTPUT_JSON,
-  OUTPUT_XML
-};
+  Timestamp = true;
+  Signature = true;
+  Method = true;
+  ErrorPrefix = true;
+  Highlight = true;
+  Eol = true;
+  ThreadTransition = true;
+}
 ```
 
-`OUTPUT_TEXT` is the traditional log line format.
-`OUTPUT_JSON` and `OUTPUT_XML` emit the same logical record as structured fields.
-The field set is still controlled by the other `OutputFlags`: disabled fields
-are not printed just because the representation is JSON or XML.
+Because `Timestamp` is a two-bit `TimeFormat`, assigning `true` selects `TIME_FORMAT_LOCAL`. `Format` remains zero, which is `OUTPUT_TEXT`.
 
-Structured output is record-oriented. A running backend writes one JSON object or
-one XML `<event>` element per log record. This is intentional because normal log
-files are append-only streams. If a complete JSON array or XML document is
-needed later, use `logmefmt --finalize`.
+The default does not enable `Channel`, `ProcessID`, `ThreadID`, `Location`, `Duration`, or `Subsystem`.
 
-See also: [[Log Output Format|Output-Format]] and [[logmefmt|Logmefmt]].
+## Main fields
 
----
+`Timestamp` selects timestamp mode: none, local, timezone-aware, or UTC.
 
-## Per-channel vs per-message
+`Signature` controls severity output. In text mode it produces compact level markers. In structured modes it enables the `level` field.
 
-Channels store a base `OutputFlags` value.
-For one record, an override may then add or remove individual bits:
+`Location` selects source location detail: none, short file name, or full file name.
+
+`Method` enables method/function output.
+
+`Eol` appends a newline to the produced record.
+
+`ErrorPrefix` adds text prefixes for error and critical records in text mode.
+
+`Duration` enables procedure duration output when the context contains the procedure append callback.
+
+`ThreadID` and `ProcessID` enable thread/process identifiers. Text mode combines them in one bracketed block; structured modes emit separate numeric fields.
+
+`Channel` enables channel name output.
+
+`Highlight` is consumed by `ConsoleBackend` and controls console coloring.
+
+`Console` is also console-specific. It selects stdout/stderr routing policy using `ConsoleStream` values: `cout`, `warncerr`, `errcerr`, `cerrcerr`, or `cerr` in JSON configuration.
+
+`DisableLink` suppresses traversal of a channel link for the current record.
+
+`ThreadTransition` enables thread-name transition output when thread names change.
+
+`Subsystem` enables subsystem output.
+
+`Format` selects `OUTPUT_TEXT`, `OUTPUT_JSON`, or `OUTPUT_XML`.
+
+`ProcPrint` and `ProcPrintIn` are internal procedure-printing helpers. They are carried in the same bitset because procedure logging uses the same formatting pipeline, but they are not normal user configuration flags.
+
+`None` marks an invalid/unapplied flag state inside context initialization. It is not a user option.
+
+## Text, JSON, and XML
+
+`Format` changes representation, not the logical record. If `Format` is `OUTPUT_JSON`, `Context::ApplyJson()` writes one JSON object containing only enabled fields. If it is `OUTPUT_XML`, `Context::ApplyXml()` writes one `<event>` element. `OUTPUT_TEXT` uses the prefix-style text formatter.
+
+Structured output is still controlled by the other flags. For example, JSON mode will not include `thread_id` unless `ThreadID` is enabled.
+
+## Per-channel flags and overrides
+
+Each channel stores its base `OutputFlags`. When `Channel::Display()` processes a record, it copies the channel flags and then merges any override:
+
+```cpp
+flags.Value |= context.Ovr->Add.Value;
+flags.Value &= ~context.Ovr->Remove.Value;
+```
+
+The same merge happens in `Context::Apply()`. This allows one record to add or remove formatting bits without changing the channel configuration.
+
+A common example is suppressing link propagation for one record:
 
 ```cpp
 Logme::Override ovr;
 ovr.Add.DisableLink = true;
 ```
 
-Inside `Channel::Display()`, the effective flags are calculated as:
+The error-channel copy uses the same idea internally.
 
-- `channel flags OR override.Add`
-- then `AND NOT override.Remove`
+## JSON configuration names
 
-That is why overrides are a good fit for temporary formatting/routing changes.
+`ParseFlags.cpp` accepts these names in the `flags` section:
 
----
-
-## Formatting independence across links
-
-A routed record is formatted separately for each owner channel.
-So if channel `A` links to channel `B`, the same logical record may include
-channel names, timestamps, or locations differently on `A` and `B`.
-
-This is an important design choice: links propagate records, not pre-rendered
-text.
-
----
-
-## JSON and control-server surface
-
-Not every bit is exposed in every configuration surface.
-
-- JSON flag presets expose the common user-facing flags, including `format`
-- the runtime `flags` control command also exposes `subsystem`
-- internal procedure bits are not part of the normal configuration surface
-
----
-
-## Example
-
-```cpp
-OutputFlags flags = channel->GetFlags();
-flags.Method = false;
-flags.Location = Logme::DETALITY_SHORT;
-flags.Format = Logme::OUTPUT_JSON;
-channel->SetFlags(flags);
+```json
+{
+  "flags": {
+    "verbose": {
+      "timestamp": "utc",
+      "signature": true,
+      "location": "short",
+      "method": true,
+      "threadid": true,
+      "processid": true,
+      "channel": true,
+      "subsystem": true,
+      "format": "text",
+      "eol": true
+    }
+  }
+}
 ```
+
+The parser lowercases flag names before matching. Boolean fields must be JSON booleans. Enum-like fields must be strings.
+
+Supported values:
+
+- `timestamp`: `none`, `local`, `tz`, `utc`
+- `location`: `none`, `short`, `full`
+- `console`: `cout`, `warncerr`, `errcerr`, `cerrcerr`, `cerr`
+- `format`: `text`, `json`, `xml`
+
+A flag preset can inherit another preset with `inherit`. The parent must already exist in the parsed map.
+
+## String representation
+
+`OutputFlags::ToString()` produces a readable list of enabled flags. It includes enum arguments for timestamp, location, and console policy, for example `Timestamp:UTC` or `Console:warncerr`. This is diagnostic output; it is not the JSON parser format.
+
+## Structured field names
+
+The functions `SetOutputFieldName()`, `SetOutputFieldNames()`, `GetOutputFieldName()`, and `ResetOutputFieldNames()` control the names used by JSON and XML output. They are global, not per-channel. Updating them creates a new internal `OutputFieldNames` object and publishes it atomically.
+
+Default names are `timestamp`, `level`, `process_id`, `thread_id`, `channel`, `subsystem`, `file`, `line`, `method`, `message`, and `duration`.
+
+## Practical guidance
+
+Use channel flags for stable output policy: console-friendly text for the default channel, structured JSON/XML for file channels, or diagnostic verbose output for a temporary channel.
+
+Use overrides for exceptions: one message without a link, one message with location enabled, or one function-tracing message with procedure-specific fields.
+
+Do not treat `OutputFlags` as a filtering mechanism. Except for `DisableLink`, flags decide representation. Filtering is handled by level filters, subsystem filters, display filters, and logger condition callbacks.
