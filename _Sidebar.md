@@ -47,6 +47,7 @@
 ## Reference
 - [Threading Model](Threading-Model)
 - [Performance](Performance)
+- [Why logme is fast](Why-logme-is-fast)
 - [Security](Security)
 - [Log Encryption](Log-Encryption)
 - [CMake Integration](CMake-Integration)
