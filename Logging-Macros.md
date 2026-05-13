@@ -3,6 +3,9 @@
 The `logme` library provides a flexible set of logging macros for both classic
 *printf-style* formatting and modern `std::format` syntax.
 
+This page describes the C++ macro API. Pure C projects use the same public
+entry header, but expose a smaller C macro layer. See [[C API|C-API]].
+
 ```cpp
 // This call produces the following string: Example showing how to use it
 fLogmeI("Example showing how to {}", "use it");

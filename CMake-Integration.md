@@ -13,6 +13,13 @@ and integrated using:
 - `FetchContent`
 - `find_package` via a provided CMake module
 
+The native C API is built together with the library and does not require a
+separate component. C projects include the same public header:
+
+```c
+#include <Logme/Logme.h>
+```
+
 ---
 
 ## Compile-Time Definitions

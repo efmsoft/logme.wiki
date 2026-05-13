@@ -5,6 +5,9 @@ to a fully dynamic setup.
 
 This page describes the three main usage models.
 
+For pure C projects, logme exposes a native C API through the same public
+`<Logme/Logme.h>` header. See [[C API|C-API]].
+
 ## 1. Default Setup (No Configuration)
 
 If the application does not configure logme explicitly, a **default channel**

@@ -3,6 +3,7 @@
 - [Getting Started](Getting-Started)
 - [Core Concepts](Core-Concepts)
 - [Logging Macros](Logging-Macros)
+- [C API](C-API)
 - [Choosing Logging Macros](Choosing-Logging-Macros)
 - [Function tracing](Function-Tracing)
 - [Override Scopes](Override-Scopes)
@@ -55,6 +56,7 @@
 ## Examples
 - [Overview](Examples)
 - [Basic](Examples-Basic)
+- [CApi](Examples-CApi)
 - [Channels](Examples-Channels)
 - [ChannelSetup](Examples-ChannelSetup)
 - [DumpBuffer](Examples-DumpBuffer)

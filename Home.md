@@ -30,7 +30,16 @@ When `std::format` support is enabled, the `fLogme...` macros use `{}` placehold
 fLogmeI("Server started on port {}", port);
 ```
 
-See [Logging Macros](Logging-Macros) for the full macro syntax, including channels, subsystems, overrides, `_Once`, `_Every`, and conditional logging.
+The same public header is also used from C code:
+
+```c
+#include <Logme/Logme.h>
+
+LogmeI("Server started on port %d", port);
+```
+
+See [Logging Macros](Logging-Macros) for the full C++ macro syntax, including channels, subsystems, overrides, `_Once`, `_Every`, and conditional logging.
+For pure C projects, see [C API](C-API).
 
 ---
 

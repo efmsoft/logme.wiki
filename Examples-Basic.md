@@ -20,15 +20,15 @@ This example shows the most basic logme usage.
 ## Console output
 
 ```text
-2026-05-03 10:33:55:234   BasicStream(): Hello from stream API
-2026-05-03 10:33:55:238 W BasicStream(): 123
-2026-05-03 10:33:55:238   BasicPrintf(): Hello World
-2026-05-03 10:33:55:238 E Error: BasicPrintf(): Error code: -1
-2026-05-03 10:33:55:238   ChannelAndOverride(): Channel stream
-2026-05-03 10:33:55:238   ChannelAndOverride(): Channel printf: 42
-2026-05-03 10:33:55:238   Override stream
-2026-05-03 10:33:55:238   Override printf: ok
-2026-05-03 10:33:55:238   ObfuscatedPrint(): This line cannot be found when viewing the exe
+2026-05-13 10:54:20:192   BasicStream(): Hello from stream API
+2026-05-13 10:54:20:192 W BasicStream(): 123
+2026-05-13 10:54:20:192   BasicPrintf(): Hello World
+2026-05-13 10:54:20:192 E Error: BasicPrintf(): Error code: -1
+2026-05-13 10:54:20:192   ChannelAndOverride(): Channel stream
+2026-05-13 10:54:20:192   ChannelAndOverride(): Channel printf: 42
+2026-05-13 10:54:20:192   Override stream
+2026-05-13 10:54:20:192   Override printf: ok
+2026-05-13 10:54:20:192   ObfuscatedPrint(): This line cannot be found when viewing the exe
 ```
 
 ## Source code
@@ -89,5 +89,5 @@ int main()
 
 ---
 
-Next: [Channels](Examples-Channels)
+Next: [CApi](Examples-CApi)
 

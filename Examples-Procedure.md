@@ -18,16 +18,16 @@ This example shows procedure logging helpers and custom value formatting.
 ## Console output
 
 ```text
-2026-05-03 10:34:01:316   main(): Procedure macros and custom printers example
-2026-05-03 10:34:01:316   >> Sum(): a=10, b=32
-2026-05-03 10:34:01:316   << Sum(): 42
-2026-05-03 10:34:01:316   main(): Sum returned 42
-2026-05-03 10:34:01:316   >> MakePoint(): x=7, y=9
-2026-05-03 10:34:01:316   << MakePoint(): Point(7, 9)
-2026-05-03 10:34:01:316   main(): MakePoint returned Point(7,9)
-2026-05-03 10:34:01:316   >> DoWork(): name=job, count=3
-2026-05-03 10:34:01:316   << DoWork()
-2026-05-03 10:34:01:316 W LibraryFunctionThatDoesNotKnowTheChannel(): This message goes to the thread channel if it is set.
+2026-05-13 10:54:27:097   main(): Procedure macros and custom printers example
+2026-05-13 10:54:27:097   >> Sum(): a=10, b=32
+2026-05-13 10:54:27:097   << Sum(): 42
+2026-05-13 10:54:27:097   main(): Sum returned 42
+2026-05-13 10:54:27:097   >> MakePoint(): x=7, y=9
+2026-05-13 10:54:27:097   << MakePoint(): Point(7, 9)
+2026-05-13 10:54:27:097   main(): MakePoint returned Point(7,9)
+2026-05-13 10:54:27:097   >> DoWork(): name=job, count=3
+2026-05-13 10:54:27:097   << DoWork()
+2026-05-13 10:54:27:097 W LibraryFunctionThatDoesNotKnowTheChannel(): This message goes to the thread channel if it is set.
 ```
 
 ## Source code
@@ -40,8 +40,8 @@ Repository folder: [examples/Procedure](https://github.com/efmsoft/logme/tree/ma
 [Open in repository](https://github.com/efmsoft/logme/blob/master/examples/Procedure/Procedure.cpp)
 
 ```cpp
-#include <Logme/Logme.h>
 #include <Logme/ArgumentList.h>
+#include <Logme/Logme.h>
 #include <Logme/Procedure.h>
 
 #include <thread>
