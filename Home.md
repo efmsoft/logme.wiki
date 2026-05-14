@@ -68,6 +68,8 @@ logme performance is measured in the separate [logbench](https://github.com/efms
 
 Recent throughput results show logme above one billion completed cycles in the `null` benchmark, where logging calls exist but no output is produced. This scenario matters because production applications often keep detailed diagnostics compiled in while most of them remain inactive.
 
+![Performance Benchmark comparing logme, spdlog, quill and easylogging++](benchmark.png)
+
 See [Performance](Performance) and [Why logme is fast](Why-logme-is-fast) for the current table and explanation.
 
 ---
