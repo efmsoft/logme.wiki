@@ -55,37 +55,24 @@ The binaries are placed in the examples output directory used by the main build.
 ## Console output
 
 ```text
-Console output was not captured: CMake configure failed.
+$ TypicalUsageOutOfBox
+2026-05-14 14:43:05:111   main(): application started with default logme configuration
+2026-05-14 14:43:05:111   ProcessRequest(): request 1001 accepted
+2026-05-14 14:43:05:111 W ProcessRequest(): request 1001 took longer than expected
+2026-05-14 14:43:05:111 E Error: main(): example error record
 
-Command: C:\Program Files\CMake\bin\cmake.EXE -S C:\Users\TRITON~1\AppData\Local\Temp\logme_examples_zioj5xao\logme -B C:\Users\TRITON~1\AppData\Local\Temp\logme_examples_build_y4c5x8k3\build -DLOGME_BUILD_EXAMPLES=ON -DLOGME_BUILD_TESTS=OFF -DLOGME_BUILD_TOOLS=OFF -DLOGME_BUILD_DYNAMIC=OFF -DLOGME_BUILD_STATIC=ON -DLOGME_ENABLE_INSTALL=OFF
-Exit code: 1
+$ TypicalUsageCodeConfiguration
+2026-05-14 14:43:05:215   main(): application started with code configuration
+2026-05-14 14:43:05:215   ProcessRequest(): request 1001 accepted
+2026-05-14 14:43:05:215 D ProcessRequest(): request 1001 loaded cached profile
+2026-05-14 14:43:05:215 W ProcessRequest(): request 1001 took longer than expected
+2026-05-14 14:43:05:215 E Error: main(): example error record
 
--- Building for: Visual Studio 17 2022
--- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26200.
--- The C compiler identification is MSVC 19.44.35223.0
--- The CXX compiler identification is MSVC 19.44.35223.0
--- Detecting C compiler ABI info
--- Detecting C compiler ABI info - done
--- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
--- Detecting C compile features
--- Detecting C compile features - done
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
--- Performing Test LOGME_HAS_STD_FORMAT
--- Performing Test LOGME_HAS_STD_FORMAT - Success
--- LOGME_FMT_FORMAT = AUTO
--- LOGME_STD_FORMAT = AUTO
--- Logme format backend: std::vformat
--- USE_JSONCPP = AUTO
--- Logme JsonCpp support: disabled
--- Configuring done (13.6s)
--- Generating done (0.3s)
-CMake Error at logme/CMakeLists.txt:21 (target_link_libraries):
-  Target "logme" links to:
-... output truncated, 12 lines omitted ...
+$ TypicalUsageConfigFile
+2026-05-14 14:43:05:326   main(): application started with embedded configuration
+2026-05-14 14:43:05:326   ProcessRequest(): request 1001 accepted
+2026-05-14 14:43:05:326 W ProcessRequest(): request 1001 took longer than expected
+2026-05-14 14:43:05:326 E Error: main(): example error record
 ```
 
 ## Source code

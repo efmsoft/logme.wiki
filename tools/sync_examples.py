@@ -16,6 +16,7 @@ WIKI_PREFIX = "Examples-"
 SOURCE_EXTENSIONS = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx"}
 IMPLEMENTATION_EXTENSIONS = {".c", ".cc", ".cpp", ".cxx"}
 DEFAULT_RUN_TIMEOUT = 5
+DEFAULT_VCPKG_ROOT = r"C:\dev\vcpkg"
 MAX_OUTPUT_CHARS = 12000
 MAX_OUTPUT_LINES = 30
 ANSI_ESCAPE_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
@@ -201,6 +202,45 @@ def MakeFailureOutput(title: str, command: list[str], returncode: int, stdout: s
   return TrimOutput("\n".join(lines))
 
 
+def MakeVcpkgToolchainPath(vcpkg_root: str) -> Path:
+  return Path(vcpkg_root) / "scripts" / "buildsystems" / "vcpkg.cmake"
+
+
+def ResolveVcpkgToolchain(vcpkg_root_arg: str | None) -> Path:
+  checked = []
+
+  if vcpkg_root_arg:
+    toolchain = MakeVcpkgToolchainPath(vcpkg_root_arg)
+    checked.append(f"--vcpkg-root: {toolchain}")
+
+    if toolchain.is_file():
+      return toolchain
+
+  vcpkg_root = os.environ.get("VCPKG_ROOT")
+
+  if vcpkg_root:
+    toolchain = MakeVcpkgToolchainPath(vcpkg_root)
+    checked.append(f"VCPKG_ROOT: {toolchain}")
+
+    if toolchain.is_file():
+      return toolchain
+
+  toolchain = MakeVcpkgToolchainPath(DEFAULT_VCPKG_ROOT)
+  checked.append(f"default: {toolchain}")
+
+  if toolchain.is_file():
+    return toolchain
+
+  checked_text = "\n".join(f"  - {item}" for item in checked)
+  raise RuntimeError(
+    "vcpkg toolchain was not found.\n"
+    "Checked:\n"
+    f"{checked_text}\n"
+    "Specify vcpkg explicitly with --vcpkg-root, for example:\n"
+    r"  python tools\sync_examples.py --vcpkg-root C:\path\to\vcpkg"
+  )
+
+
 def FindExecutable(build_dir: Path, executable_name: str) -> Path | None:
   names = [executable_name, f"{executable_name}.exe"]
   search_roots = [build_dir / "Examples", build_dir]
@@ -223,7 +263,7 @@ def FindExecutable(build_dir: Path, executable_name: str) -> Path | None:
   return None
 
 
-def CaptureExampleOutputs(logme_repo: Path, items: list[dict], timeout: int) -> None:
+def CaptureExampleOutputs(logme_repo: Path, items: list[dict], timeout: int, vcpkg_root: str | None) -> None:
   PrintStatus("Capturing console output: configure, build, run examples")
   cmake = shutil.which("cmake")
 
@@ -245,8 +285,18 @@ def CaptureExampleOutputs(logme_repo: Path, items: list[dict], timeout: int) -> 
       "-DLOGME_BUILD_DYNAMIC=OFF",
       "-DLOGME_BUILD_STATIC=ON",
       "-DLOGME_ENABLE_INSTALL=OFF",
+      "-DUSE_JSONCPP=ON",
     ]
 
+    toolchain = ResolveVcpkgToolchain(vcpkg_root)
+    configure_command.append(f"-DCMAKE_TOOLCHAIN_FILE={toolchain}")
+    PrintStatus(f"Using vcpkg toolchain: {toolchain}")
+
+    triplet = os.environ.get("VCPKG_DEFAULT_TRIPLET")
+
+    if triplet:
+      configure_command.append(f"-DVCPKG_TARGET_TRIPLET={triplet}")
+      PrintStatus(f"Using vcpkg triplet: {triplet}")
 
     PrintStatus(f"Configuring examples with CMake: {build_dir}")
     configure_result = RunCommand(configure_command, timeout=120)
@@ -263,8 +313,10 @@ def CaptureExampleOutputs(logme_repo: Path, items: list[dict], timeout: int) -> 
 
       PrintCapturedFailure(output)
 
+      page_output = "Console output was not captured: CMake configure failed. See script output for details."
+
       for item in items:
-        item["output"] = output
+        item["output"] = page_output
       return
 
     build_command = [cmake, "--build", str(build_dir), "--config", "Release"]
@@ -283,8 +335,10 @@ def CaptureExampleOutputs(logme_repo: Path, items: list[dict], timeout: int) -> 
 
       PrintCapturedFailure(output)
 
+      page_output = "Console output was not captured: examples build failed. See script output for details."
+
       for item in items:
-        item["output"] = output
+        item["output"] = page_output
       return
 
     for item in items:
@@ -464,7 +518,7 @@ def UpdateSidebar(sidebar_path: Path, items: list[dict]) -> None:
   sidebar_path.write_text(text, encoding="utf-8")
 
 
-def SyncExamples(logme_repo: Path, wiki_repo: Path, capture_output: bool, timeout: int) -> None:
+def SyncExamples(logme_repo: Path, wiki_repo: Path, capture_output: bool, timeout: int, vcpkg_root: str | None) -> None:
   PrintStatus(f"Using logme repository: {logme_repo}")
   PrintStatus(f"Using wiki repository: {wiki_repo}")
   ValidateLogmeRepo(logme_repo)
@@ -472,7 +526,7 @@ def SyncExamples(logme_repo: Path, wiki_repo: Path, capture_output: bool, timeou
   items = CollectExamples(logme_repo)
 
   if capture_output:
-    CaptureExampleOutputs(logme_repo, items, timeout)
+    CaptureExampleOutputs(logme_repo, items, timeout, vcpkg_root)
 
   for index, item in enumerate(items):
     PrintStatus(f"Writing wiki page: {WIKI_PREFIX}{item['dir_name']}.md")
@@ -517,6 +571,10 @@ def main() -> int:
     default=DEFAULT_RUN_TIMEOUT,
     help=f"Timeout in seconds for each example run. Default: {DEFAULT_RUN_TIMEOUT}."
   )
+  parser.add_argument(
+    "--vcpkg-root",
+    help=f"Path to vcpkg root. Used for captured example output. If omitted, VCPKG_ROOT is used, then {DEFAULT_VCPKG_ROOT}."
+  )
   args = parser.parse_args()
 
   wiki_repo = Path(__file__).resolve().parents[1]
@@ -530,7 +588,7 @@ def main() -> int:
     else:
       temp_dir, logme_repo = CloneLogmeRepo()
 
-    SyncExamples(logme_repo, wiki_repo, not args.skip_output, args.run_timeout)
+    SyncExamples(logme_repo, wiki_repo, not args.skip_output, args.run_timeout, args.vcpkg_root)
   finally:
     if temp_dir is not None:
       temp_dir.cleanup()
