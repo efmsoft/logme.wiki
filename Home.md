@@ -1,4 +1,4 @@
-# logme
+<img src="logo-wide.png" align="left" height="256px">
 
 **logme** is a C/C++ logging library designed for real-world systems where logging is not just debugging output, but a tool for operating and diagnosing a running application.
 
