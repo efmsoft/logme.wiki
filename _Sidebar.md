@@ -1,6 +1,7 @@
 ## Getting Started
 - [Home](Home)
 - [Getting Started](Getting-Started)
+- [Why logme?](Why-logme)
 - [Core Concepts](Core-Concepts)
 - [Logging Macros](Logging-Macros)
 - [C API](C-API)

@@ -2,6 +2,25 @@
 
 **logme** is a C/C++ logging library designed for real-world systems where logging is not just debugging output, but a tool for operating and diagnosing a running application.
 
+
+
+- ⚡ Extremely low overhead
+- 🔧 Runtime configurable
+- 📄 Structured logging (JSON/XML)
+- 🚀 Async console backend
+- 📊 Built-in profiling macros
+- 🧵 Thread-safe
+- 🖥 Windows / Linux / macOS
+- 🧰 Powerful command-line tools
+
+![Performance Benchmark comparing logme, spdlog, quill and easylogging++](benchmark.png)
+
+logme performance is measured in the separate [logbench](https://github.com/efmsoft/logbench) repository. The benchmark includes source code, an article, and charts.
+
+Recent throughput results show logme above one billion completed cycles in the `null` benchmark, where logging calls exist but no output is produced. This scenario matters because production applications often keep detailed diagnostics compiled in while most of them remain inactive.
+
+See [Performance](Performance) and [Why logme is fast](Why-logme-is-fast) for the current table and explanation.
+
 The library focuses on three things:
 
 - low overhead when logging is disabled or filtered out
@@ -9,16 +28,6 @@ The library focuses on three things:
 - full control over logging behavior at runtime
 
 This allows using detailed logging in production without paying the cost permanently. In this sense, logme is not only a collection of logging macros. It is a runtime-configurable logging infrastructure layer with channels, subsystems, routing, backends, tools, structured output, obfuscation, function tracing, and production-oriented file management.
-
-## Performance at a glance
-
-logme performance is measured in the separate [logbench](https://github.com/efmsoft/logbench) repository. The benchmark includes source code, an article, and charts.
-
-Recent throughput results show logme above one billion completed cycles in the `null` benchmark, where logging calls exist but no output is produced. This scenario matters because production applications often keep detailed diagnostics compiled in while most of them remain inactive.
-
-![Performance Benchmark comparing logme, spdlog, quill and easylogging++](benchmark.png)
-
-See [Performance](Performance) and [Why logme is fast](Why-logme-is-fast) for the current table and explanation.
 
 ## Quick example
 
