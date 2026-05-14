@@ -55,10 +55,37 @@ The binaries are placed in the examples output directory used by the main build.
 ## Console output
 
 ```text
-2026-05-14 11:47:01:830   main(): application started with default logme configuration
-2026-05-14 11:47:01:830   ProcessRequest(): request 1001 accepted
-2026-05-14 11:47:01:830 W ProcessRequest(): request 1001 took longer than expected
-2026-05-14 11:47:01:830 E Error: main(): example error record
+Console output was not captured: CMake configure failed.
+
+Command: C:\Program Files\CMake\bin\cmake.EXE -S C:\Users\TRITON~1\AppData\Local\Temp\logme_examples_zioj5xao\logme -B C:\Users\TRITON~1\AppData\Local\Temp\logme_examples_build_y4c5x8k3\build -DLOGME_BUILD_EXAMPLES=ON -DLOGME_BUILD_TESTS=OFF -DLOGME_BUILD_TOOLS=OFF -DLOGME_BUILD_DYNAMIC=OFF -DLOGME_BUILD_STATIC=ON -DLOGME_ENABLE_INSTALL=OFF
+Exit code: 1
+
+-- Building for: Visual Studio 17 2022
+-- Selecting Windows SDK version 10.0.26100.0 to target Windows 10.0.26200.
+-- The C compiler identification is MSVC 19.44.35223.0
+-- The CXX compiler identification is MSVC 19.44.35223.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test LOGME_HAS_STD_FORMAT
+-- Performing Test LOGME_HAS_STD_FORMAT - Success
+-- LOGME_FMT_FORMAT = AUTO
+-- LOGME_STD_FORMAT = AUTO
+-- Logme format backend: std::vformat
+-- USE_JSONCPP = AUTO
+-- Logme JsonCpp support: disabled
+-- Configuring done (13.6s)
+-- Generating done (0.3s)
+CMake Error at logme/CMakeLists.txt:21 (target_link_libraries):
+  Target "logme" links to:
+... output truncated, 12 lines omitted ...
 ```
 
 ## Source code
@@ -142,15 +169,38 @@ int main()
 
 #include <Logme/Logme.h>
 
-static bool LoadLogmeConfiguration(const std::string& path)
+static const char* TYPICAL_USAGE_CONFIGURATION = R"json(
+{
+  "channels": [
+    {
+      "name": "",
+      "level": "debug",
+      "backends": [
+        {
+          "type": "ConsoleBackend",
+          "async": false
+        },
+        {
+          "type": "FileBackend",
+          "append": true,
+          "max-size": "1Mb",
+          "file": "typical-usage-config.log"
+        }
+      ]
+    }
+  ]
+}
+)json";
+
+static bool LoadLogmeConfiguration()
 {
   std::string error;
-  if (Logme::Instance->LoadConfigurationFile(path, std::string(), &error))
+  if (Logme::Instance->LoadConfiguration(TYPICAL_USAGE_CONFIGURATION, std::string(), &error))
   {
     return true;
   }
 
-  LogmeE("cannot load logme configuration '%s': %s", path.c_str(), error.c_str());
+  LogmeE("cannot load logme configuration: %s", error.c_str());
   return false;
 }
 
@@ -160,18 +210,14 @@ static void ProcessRequest(int requestId)
   LogmeW("request %d took longer than expected", requestId);
 }
 
-int main(int argc, char* argv[])
+int main()
 {
-  const char* configPath = argc > 1
-    ? argv[1]
-    : "typical-usage.json";
-
-  if (!LoadLogmeConfiguration(configPath))
+  if (!LoadLogmeConfiguration())
   {
     return 1;
   }
 
-  LogmeI("application started with configuration file '%s'", configPath);
+  LogmeI("application started with embedded configuration");
 
   ProcessRequest(1001);
   LogmeE("example error record");

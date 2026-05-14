@@ -50,12 +50,18 @@ def RunCommand(args: list[str], cwd: Path | None = None, timeout: int | None = N
 
 def ExtractTitle(readme_path: Path) -> str:
   text = readme_path.read_text(encoding="utf-8")
-  matches = re.findall(r"^##\s+(.+?)\s*$", text, flags=re.MULTILINE)
+  h1_matches = re.findall(r"^#\s+(.+?)\s*$", text, flags=re.MULTILINE)
+  h2_matches = re.findall(r"^##\s+(.+?)\s*$", text, flags=re.MULTILINE)
 
-  if not matches:
+  if not h2_matches:
     raise RuntimeError(f"No level-2 heading found in {readme_path}")
 
-  return matches[0].strip()
+  title = h2_matches[0].strip()
+
+  if h1_matches and re.match(r"^\d+\.\s+", title):
+    return h1_matches[0].strip()
+
+  return title
 
 
 def CollectSourceFiles(example_dir: Path) -> list[Path]:
@@ -72,26 +78,29 @@ def CollectSourceFiles(example_dir: Path) -> list[Path]:
   return files
 
 
-def ParseExampleExecutableName(example_dir: Path) -> str:
+def ParseExampleExecutableNames(example_dir: Path) -> list[str]:
   cmake_path = example_dir / "CMakeLists.txt"
 
   if not cmake_path.is_file():
-    return example_dir.name
+    return [example_dir.name]
 
   text = cmake_path.read_text(encoding="utf-8-sig")
   project_match = re.search(r"\bproject\s*\(\s*([A-Za-z0-9_+-]+)", text, flags=re.IGNORECASE)
   project_name = project_match.group(1) if project_match else example_dir.name
-  exe_match = re.search(r"\badd_executable\s*\(\s*([^\s\)]+)", text, flags=re.IGNORECASE)
+  matches = re.findall(r"\badd_executable\s*\(\s*([^\s\)]+)", text, flags=re.IGNORECASE)
 
-  if not exe_match:
-    return project_name
+  if not matches:
+    return [project_name]
 
-  executable_name = exe_match.group(1)
+  names = []
 
-  if executable_name == "${PROJECT_NAME}":
-    return project_name
+  for executable_name in matches:
+    if executable_name == "${PROJECT_NAME}":
+      executable_name = project_name
 
-  return executable_name
+    names.append(executable_name)
+
+  return names
 
 
 def CollectExamples(logme_repo: Path) -> list[dict]:
@@ -117,7 +126,7 @@ def CollectExamples(logme_repo: Path) -> list[dict]:
         "title": ExtractTitle(readme_path),
         "readme_path": readme_path,
         "source_files": CollectSourceFiles(example_dir),
-        "executable_name": ParseExampleExecutableName(example_dir),
+        "executable_names": ParseExampleExecutableNames(example_dir),
         "output": None,
       }
     )
@@ -279,51 +288,69 @@ def CaptureExampleOutputs(logme_repo: Path, items: list[dict], timeout: int) -> 
       return
 
     for item in items:
-      PrintStatus(f"Running example: {item['dir_name']} ({item['executable_name']})")
-      exe_path = FindExecutable(build_dir, item["executable_name"])
+      outputs = []
 
-      if exe_path is None:
-        PrintStatus(f"Executable not found for example: {item['dir_name']}")
-        item["output"] = f"Console output was not captured: executable was not found for target {item['executable_name']}."
-        continue
+      for executable_name in item["executable_names"]:
+        PrintStatus(f"Running example: {item['dir_name']} ({executable_name})")
+        exe_path = FindExecutable(build_dir, executable_name)
 
-      command = [str(exe_path)]
+        if exe_path is None:
+          PrintStatus(f"Executable not found for example: {item['dir_name']}")
+          output = f"Console output was not captured: executable was not found for target {executable_name}."
+          outputs.append((executable_name, output))
+          continue
 
-      try:
-        result = RunCommand(command, cwd=exe_path.parent, timeout=timeout, input_text="\n")
-        output = CleanOutput(result.stdout + result.stderr)
+        command = [str(exe_path)]
 
-        if not output:
-          output = "No console output was captured."
+        try:
+          result = RunCommand(command, cwd=exe_path.parent, timeout=timeout, input_text="\n")
+          output = CleanOutput(result.stdout + result.stderr)
 
-        if result.returncode != 0:
-          output = MakeFailureOutput(
-            "Example exited with a non-zero code.",
-            command,
-            result.returncode,
-            result.stdout,
-            result.stderr
-          )
+          if not output:
+            output = "No console output was captured."
 
-        item["output"] = TrimOutput(output)
-      except subprocess.TimeoutExpired as error:
-        stdout = error.stdout or ""
-        stderr = error.stderr or ""
+          if result.returncode != 0:
+            output = MakeFailureOutput(
+              "Example exited with a non-zero code.",
+              command,
+              result.returncode,
+              result.stdout,
+              result.stderr
+            )
 
-        if isinstance(stdout, bytes):
-          stdout = stdout.decode(errors="replace")
+          outputs.append((executable_name, TrimOutput(output)))
+        except subprocess.TimeoutExpired as error:
+          stdout = error.stdout or ""
+          stderr = error.stderr or ""
 
-        if isinstance(stderr, bytes):
-          stderr = stderr.decode(errors="replace")
+          if isinstance(stdout, bytes):
+            stdout = stdout.decode(errors="replace")
 
-        output = CleanOutput(stdout + stderr)
+          if isinstance(stderr, bytes):
+            stderr = stderr.decode(errors="replace")
 
-        if output:
-          output += f"\n\nTimed out after {timeout} seconds."
-        else:
-          output = f"Timed out after {timeout} seconds."
+          output = CleanOutput(stdout + stderr)
 
-        item["output"] = TrimOutput(output)
+          if output:
+            output += f"\n\nTimed out after {timeout} seconds."
+          else:
+            output = f"Timed out after {timeout} seconds."
+
+          outputs.append((executable_name, TrimOutput(output)))
+
+      if len(outputs) == 1:
+        item["output"] = outputs[0][1]
+      else:
+        lines = []
+
+        for executable_name, output in outputs:
+          if lines:
+            lines.append("")
+
+          lines.append(f"$ {executable_name}")
+          lines.append(output.rstrip())
+
+        item["output"] = "\n".join(lines).rstrip()
 
 
 def MakeSourceSection(item: dict) -> str:
