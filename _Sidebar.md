@@ -71,3 +71,4 @@
 - [Procedure](Examples-Procedure)
 - [StructuredOutput](Examples-StructuredOutput)
 - [ThreadContext](Examples-ThreadContext)
+- [1. Out-of-box usage](Examples-TypicalUsage)
