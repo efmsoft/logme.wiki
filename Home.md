@@ -7,7 +7,7 @@
 - ⚡ Extremely low overhead
 - 🔧 Runtime configurable
 - 📄 Structured logging (JSON/XML)
-- 🚀 Async console backend
+- 🚀 Async file / console backend
 - 📊 Built-in profiling macros
 - 🧵 Thread-safe
 - 🖥 Windows / Linux / macOS
