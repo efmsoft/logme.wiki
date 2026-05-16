@@ -4,6 +4,8 @@
 
 It is not a replacement for JSON configuration. Configuration describes how logging should be built. `logmeweb` changes and inspects a running process.
 
+![screen](logmeweb.png)
+
 ---
 
 ## Starting logmeweb
