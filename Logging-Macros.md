@@ -156,6 +156,21 @@ in the build.
 
 ---
 
+
+## Trace point macros
+
+Trace point macros use the same level naming style as normal logging macros, but their runtime behavior is different. They count hits at the call site while disabled and emit log records only after matching trace points are enabled through runtime control.
+
+```cpp
+LogmeTPt("ProcessItem entered: %s", ARGS1(value));
+LogmeW_TPt("rare branch: %s", ARGS1(value));
+fLogmeTPt("worker {} iteration {}", workerId, i);
+```
+
+Because trace points are controlled by location pattern and have counters, they are documented separately. See [Trace Points](Trace-Points).
+
+---
+
 ## Summary
 
 - `LogmeX` -> `%` formatting
@@ -164,6 +179,7 @@ in the build.
 - empty call returns stream form
 - `g` suffix avoids local/member `CH` lookup
 - explicit `ChannelPtr` enables the strongest early runtime precheck
+- trace point macros are runtime-controlled diagnostics; see [Trace Points](Trace-Points)
 
 
 ---

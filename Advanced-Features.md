@@ -76,7 +76,17 @@ Runtime control is intended for short diagnostic sessions: enable a channel, cha
 
 The bundled `logmectl` tool is the command-line client for this interface.
 
-See [Runtime Control](Runtime-Control), [Control Server](Control-Server), and [logmectl](Logmectl).
+See [Runtime Control](Runtime-Control), [Control Server](Control-Server), [logmectl](Logmectl), and [logmeweb](Logmeweb).
+
+---
+
+## Trace points
+
+Trace points are dormant diagnostic call sites that count hits while disabled and start writing normal log records only when enabled through runtime control. They are useful for production diagnostics where the call site should remain cheap and silent until an operator explicitly turns it on.
+
+Trace points can be listed, enabled, disabled, and reset with `logmectl`, or managed visually through `logmeweb`.
+
+See [Trace Points](Trace-Points), [Runtime Control](Runtime-Control), and [logmeweb](Logmeweb).
 
 ---
 

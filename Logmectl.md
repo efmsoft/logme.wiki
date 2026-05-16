@@ -113,6 +113,26 @@ logmectl -p 7791 subsystem --clear-allowed
 logmectl -p 7791 subsystem --clear
 ```
 
+### Work with trace points
+
+```bash
+logmectl -p 7791 trace list '*:*:*'
+logmectl -p 7791 trace enable '*WorkerLoop*'
+logmectl -p 7791 trace stat '*WorkerLoop*'
+logmectl -p 7791 trace reset '*WorkerLoop*'
+logmectl -p 7791 trace disable '*WorkerLoop*'
+```
+
+What happens:
+
+- `trace list` shows registered trace points and hit counters
+- `trace enable` starts emitting log records from matching trace points
+- `trace stat` shows the current counters
+- `trace reset` clears counters for matching trace points
+- `trace disable` returns matching trace points to silent counter-only mode
+
+Trace point patterns match `file:function:line` and support `*` and `?` wildcards. See [Trace Points](Trace-Points).
+
 ### Connect to another host or use TLS
 
 ```bash
@@ -130,4 +150,6 @@ What happens:
 ## See also
 
 - [Control Server](Control-Server)
+- [logmeweb](Logmeweb)
+- [Trace Points](Trace-Points)
 - [DynamicControl example](Examples-DynamicControl)

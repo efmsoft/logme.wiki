@@ -20,6 +20,7 @@ Typical operations are:
 - add or remove a backend by type
 - change output flags
 - manage subsystem filtering rules
+- list, enable, disable, and reset trace points
 
 These operations affect the live logging graph. The process does not need to be restarted.
 
@@ -29,7 +30,8 @@ These operations affect the live logging graph. The process does not need to be 
 
 The runtime interface is provided by the built-in control server.
 
-The bundled `logmectl` utility connects to this server and sends commands:
+The bundled `logmectl` utility connects to this server and sends commands. The web UI [logmeweb](Logmeweb) uses the same control server when a browser-based view is more convenient.
+
 
 ```bash
 logmectl -p 7791 help
@@ -47,7 +49,7 @@ logmectl -p 7791 backend --channel http --add console
 
 This enables a channel, changes its level, and attaches a simple console backend without restarting the application.
 
-See [logmectl](Logmectl) for command-line usage and [Control Server](Control-Server) for the protocol and command reference.
+See [logmectl](Logmectl) for command-line usage, [logmeweb](Logmeweb) for the web UI, and [Control Server](Control-Server) for the protocol and command reference.
 
 ---
 
@@ -79,6 +81,26 @@ See [Subsystems](Subsystems) and [Message Filtering](Message-Filtering).
 
 ---
 
+## Trace points
+
+Trace points are runtime-controlled diagnostic points compiled into the application. They count hits even while disabled and start emitting normal log records only after they are enabled through the control server.
+
+A typical session is:
+
+```bash
+logmectl -p 7791 trace stat '*WorkerLoop*'
+logmectl -p 7791 trace enable '*WorkerLoop*'
+# reproduce the problem
+logmectl -p 7791 trace stat '*WorkerLoop*'
+logmectl -p 7791 trace disable '*WorkerLoop*'
+```
+
+This is different from changing a channel level. Channel commands change routing and filtering for existing log records. Trace point commands activate or deactivate specific dormant call sites identified by `file:function:line` patterns.
+
+See [Trace Points](Trace-Points).
+
+---
+
 ## Configuration reload vs runtime control
 
 JSON configuration and runtime control solve different problems.
@@ -106,7 +128,7 @@ logmectl --ip 192.168.1.10 --port 7791 --ssl --pass secret help
 
 Runtime control is powerful and should be exposed only where it is safe to do so.
 
-See [Security](Security) and [Control Server](Control-Server).
+See [Security](Security), [Control Server](Control-Server), and [logmeweb](Logmeweb).
 
 ---
 

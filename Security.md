@@ -4,14 +4,16 @@ This section describes security‑related features and recommendations for **log
 
 ## Control Server
 
-The control server is designed for runtime management of logme (backends, channels, flags, etc.).
+The control server is designed for runtime management of logme: backends, channels, flags, subsystem filters, trace points, and other live diagnostics.
 
 Currently, the following security mechanisms are supported:
 
 - **TLS encryption** for all control server connections
 - **Authentication via the `AUTH` command**
 
-Even with TLS enabled, the control server **must only be exposed in trusted environments** (for example, localhost, VPN, or protected management networks). It is not intended to be publicly accessible.
+Even with TLS enabled, the control server **must only be exposed in trusted environments** (for example, localhost, VPN, or protected management networks). It is not intended to be publicly accessible. This applies equally to `logmectl` and [logmeweb](Logmeweb), because both tools can change the behavior of a running process.
+
+`logmeweb` local discovery exposes connection metadata such as PID, process name, endpoint, protocol, and whether authentication is required. It does not expose the control password.
 
 ## Log Obfuscation on Disk
 

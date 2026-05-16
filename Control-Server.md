@@ -1,10 +1,8 @@
 # Control Server
 
-logme can run a built-in TCP control server for inspecting and modifying the
-live logging graph without restarting the process.
+logme can run a built-in TCP control server for inspecting and modifying the live logging graph without restarting the process.
 
-The protocol is line-based and is used by the bundled `logmectl` utility.
-The implementation lives in `Control.cpp` plus the `Command/Cmd*.cpp` files.
+The protocol is line-based and is used by the bundled [logmectl](Logmectl) utility and by [logmeweb](Logmeweb). The implementation lives in `Control.cpp` plus the `Command/Cmd*.cpp` files.
 
 ---
 
@@ -12,19 +10,20 @@ The implementation lives in `Control.cpp` plus the `Command/Cmd*.cpp` files.
 
 The control server can:
 
+- show runtime overview and version information
 - list existing channels
 - inspect one channel in detail
 - create, delete, enable, and disable channels
-- get/set a channel’s filter level
-- get/set a channel’s output flags
+- bind and unbind channels
+- set and clear the error channel
+- get or set a channel’s filter level
+- get or set a channel’s output flags
 - add or delete a backend by type
 - manage subsystem blocked/allowed policy
-- wrap command output as JSON
+- list, enable, disable, and reset trace points
+- wrap command output as JSON for tools
 
-It does **not** expose the full JSON configuration language.
-In particular, adding a backend at runtime creates it with default settings.
-For example, `backend --add file` does not let you specify the file path or
-rotation policy.
+It does **not** expose the full JSON configuration language. Runtime control is operational: it is designed for live diagnostics and temporary changes. Full backend configuration, file rotation policy, and persistent setup still belong in configuration.
 
 ---
 
@@ -42,6 +41,23 @@ rotation policy.
   }
 }
 ```
+
+Discovery can also be configured under `control.discovery`:
+
+```json
+{
+  "control": {
+    "enable": true,
+    "port": 9010,
+    "discovery": {
+      "enable": true,
+      "namePrefix": "logme-discovery-"
+    }
+  }
+}
+```
+
+Discovery is used by [logmeweb](Logmeweb) to find local processes. It exposes endpoint metadata, not the password.
 
 ### From C++ code
 
@@ -65,20 +81,21 @@ logger.StopControlServer();
 
 ## TLS and authentication
 
-If certificate/key material is configured, the server accepts TLS connections
-only.
+If certificate/key material is configured, the server accepts TLS connections only.
 
-If a password is configured, most commands require a per-connection `auth`
-command before normal use.
+If a password is configured, most commands require a per-connection `auth` command before normal use.
 
 Client-side helpers:
 
 - `logmectl --ssl`
 - `logmectl --pass <password>`
+- `logmeweb` HTTPS target mode and password field
 
 ---
 
-## Using `logmectl`
+## Using clients
+
+### logmectl
 
 ```text
 logmectl -p <port> [-i <ip>] [--ssl] [--pass <password>] [--format text|json] <command...>
@@ -88,26 +105,63 @@ Examples:
 
 ```text
 logmectl -p 9010 help
+logmectl -p 9010 version
+logmectl -p 9010 overview
 logmectl -p 9010 list
 logmectl -p 9010 channel logme
 logmectl -p 9010 level --channel logme debug
 logmectl -p 9010 flags --channel logme timestamp=utc signature=off
+logmectl -p 9010 trace stat '*:*:*'
 ```
+
+### logmeweb
+
+`logmeweb` is the web UI for the same control server. It is useful for browsing channels, subsystem filters, trace points, and manual commands from a browser.
+
+See [logmeweb](Logmeweb).
 
 ---
 
 ## Command reference
 
-Command names are case-insensitive.
+Command names are case-insensitive. Some command arguments, such as channel names and trace point patterns, keep their original case where the specific command needs it.
 
 ### `help`
 
-Prints the built-in command summary.
+```text
+help
+```
+
+Prints the built-in command summary. This is the best first command when checking the control surface exposed by the current build.
+
+### `version`
+
+```text
+version
+```
+
+Displays the logme library version and control protocol version:
+
+```text
+Logme version: 2.4.17
+Control protocol: 1
+```
+
+### `overview`
+
+```text
+overview
+```
+
+Displays a runtime logging summary. This command is intended for tools and dashboards that need a quick high-level view of the current process.
 
 ### `list`
 
-Lists channels.
-The default channel is shown as `<default>` in text mode.
+```text
+list
+```
+
+Lists channels. The default channel is shown as `<default>` in text mode and as an empty string in JSON mode.
 
 ### `channel`
 
@@ -117,14 +171,21 @@ channel --create <name>
 channel --delete <name>
 channel --enable <name>
 channel --disable <name>
+channel --bind <source> <target>
+channel --unbind <name>
+channel --error <name>
+channel --clear-error
 ```
 
-Observed behavior from the implementation:
+Behavior notes:
 
-- `channel [name]` on no argument inspects the default channel
+- `channel` without a name inspects the default channel
 - deleting the default channel is rejected
-- inspection output includes status, access count, flags, level, optional link,
-  and attached backends
+- `--bind` links a source channel to a target channel
+- `--unbind` removes a channel link
+- `--error` sets the error channel
+- `--clear-error` clears the error channel
+- inspection output includes status, access count, flags, level, optional link, and attached backends
 
 ### `level`
 
@@ -132,11 +193,7 @@ Observed behavior from the implementation:
 level [--channel <name>] [debug|info|warn|error|critical]
 ```
 
-Notes:
-
-- if no channel is given, the default channel is used
-- accepted aliases include `information`, `warning`, `err`, and `crit`
-- without a level argument, the command reports the current level
+If no channel is given, the default channel is used. Without a level argument, the command reports the current level. Accepted aliases include `information`, `warning`, `err`, and `crit`.
 
 ### `flags`
 
@@ -144,8 +201,7 @@ Notes:
 flags [--channel <name>] [flag[=value] ...]
 ```
 
-Without extra arguments, this reports the current bitmask and flag names.
-With arguments, it updates the channel’s `OutputFlags`.
+Without extra arguments, this reports the current bitmask and flag names. With arguments, it updates the channel’s `OutputFlags`.
 
 Supported runtime flag names include:
 
@@ -164,22 +220,37 @@ Supported runtime flag names include:
 - `disablelink`
 - `transition`
 - `subsystem`
+- `format`
 
-This runtime surface is slightly wider than the JSON flag parser because the
-control command also exposes the `subsystem` bit.
+This runtime surface is slightly wider than some configuration examples because the control command exposes fields needed for live diagnostics.
 
 ### `backend`
 
 ```text
-backend [--channel <name>] --add <type>
+backend [--channel <name>] --add <type> [options]
 backend [--channel <name>] --delete <type>
 ```
 
-Type names are case-insensitive and accept common aliases such as `console`,
-`debug`, `file`, `sharedfile`, and `buffer`.
+Type names are case-insensitive and accept common backend type names such as `console`, `debug`, `file`, `sharedfile`, and `buffer`.
 
-Important limitation: runtime-created backends use their default constructor
-configuration only.
+Supported add options include:
+
+```text
+--async
+--file <path>
+--append
+--overwrite
+--max-size <size>
+--daily-rotation
+--no-daily-rotation
+--max-parts <count>
+--timeout <interval>
+--policy <policy>
+```
+
+Option availability depends on backend type. For example, `--async` is only supported by `ConsoleBackend`, `--timeout` applies to `SharedFileBackend`, and `--policy` applies to `BufferBackend`.
+
+Runtime backend creation is useful for diagnostics, but it is still not a replacement for full configuration management.
 
 ### `subsystem`
 
@@ -201,7 +272,31 @@ The command manages two explicit subsystem filter lists:
 - allowed subsystems form an allow-list when the list is not empty
 - blocked subsystems have priority over allowed subsystems
 
-### `auth`
+See [Subsystems](Subsystems) and [Message Filtering](Message-Filtering).
+
+### `trace`
+
+```text
+trace [list|stat|stats] [pattern]
+trace enable <pattern>
+trace disable <pattern>
+trace reset [pattern]
+```
+
+Trace point patterns match the `file:function:line` key and support `*` and `?` wildcards. Matching is case-insensitive.
+
+Examples:
+
+```text
+trace list *:*:*
+trace enable *WorkerLoop*
+trace reset *WorkerLoop*
+trace disable *WorkerLoop*
+```
+
+`trace list`, `trace stat`, and `trace stats` list registered trace points and their counters. `trace reset` without a pattern resets all registered trace point counters.
+
+See [Trace Points](Trace-Points).
 
 ### `auth`
 
@@ -216,27 +311,38 @@ Authenticates the current connection when a password is configured.
 ```text
 format json <command...>
 format text <command...>
+format plain <command...>
+format plain/text <command...>
 ```
 
-Wraps a single command in the requested response format.
-`logmectl --format json ...` uses this automatically.
+Wraps a single command in the requested response format. `logmectl --format json ...` uses this automatically.
 
 ---
 
 ## JSON wrapper output
 
-When `format json` is used, the server returns a wrapper object with:
+When `format json` is used, the server returns a wrapper object:
 
-- `ok`
-- `error`
-- `data.text`
+```json
+{
+  "ok": true,
+  "error": null,
+  "data": {
+    "text": "..."
+  }
+}
+```
 
-Some commands also add parsed fields, for example:
+`ok` is `false` when the text response starts with `error:`. In that case, `error` contains the error message without the `error:` prefix.
+
+All JSON responses include `data.text`. Some commands also add parsed fields:
 
 - `list` -> `data.channels`
 - `level` -> `data.level`
 - `flags` -> `data.value`, `data.names`
 - `subsystem` -> `data.blockedSubsystems`, `data.allowedSubsystems`
+
+Commands that do not have structured parsing yet still return the envelope and `data.text`.
 
 ---
 
@@ -244,18 +350,19 @@ Some commands also add parsed fields, for example:
 
 - the control server is excellent for live diagnostics and temporary changes
 - it is not a replacement for full configuration management
-- `backend --add file` is often useful only if the channel already has an
-  acceptable default file-backend configuration in your build/environment
+- use trace points when you want dormant diagnostics that can be activated later
+- use [logmeweb](Logmeweb) when the state is easier to inspect visually than through terminal output
 
 ---
 
 ## Security notes
 
-The implementation is intentionally lightweight. Treat it as an operations/debug
-interface for trusted environments.
+The implementation is intentionally lightweight. Treat it as an operations/debug interface for trusted environments.
 
 Recommendations:
 
 - bind to loopback unless remote access is truly required
 - enable TLS and authentication for any non-local use
-- do not expose the port directly to untrusted networks
+- do not expose the control server directly to untrusted networks
+
+See [Security](Security).

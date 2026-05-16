@@ -7,6 +7,7 @@
 - [C API](C-API)
 - [Choosing Logging Macros](Choosing-Logging-Macros)
 - [Function tracing](Function-Tracing)
+- [Trace Points](Trace-Points)
 - [Override Scopes](Override-Scopes)
 - [Advanced Features](Advanced-Features)
 
@@ -38,11 +39,13 @@
 - [Configuration](Configuration)
 - [Configuration JSON](Configuration-JSON)
 - [Control Server](Control-Server)
+- [Trace Points](Trace-Points)
 - [Message Filtering](Message-Filtering)
 
 ## Tools
 - [logmefmt](Logmefmt)
 - [logmectl](Logmectl)
+- [logmeweb](Logmeweb)
 - [logmeobf](Logmeobf)
 
 ## Reference
