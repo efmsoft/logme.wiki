@@ -75,4 +75,5 @@
 - [Procedure](Examples-Procedure)
 - [StructuredOutput](Examples-StructuredOutput)
 - [ThreadContext](Examples-ThreadContext)
+- [TracePoints](Examples-TracePoints)
 - [TypicalUsage examples](Examples-TypicalUsage)

@@ -23,6 +23,26 @@ Then open:
 http://127.0.0.1:8080
 ```
 
+HTTPS can also be enabled directly from the command line:
+
+```bash
+python tools/logmeweb/logmeweb.py --https
+```
+
+When `--https` is used without `--cert` and `--key`, `logmeweb` automatically generates a temporary self-signed certificate for local use.
+
+Custom certificates are also supported:
+
+```bash
+python tools/logmeweb/logmeweb.py --https --cert server-cert.pem --key server-key.pem
+```
+
+With HTTPS enabled, the default URL becomes:
+
+```text
+https://127.0.0.1:8080
+```
+
 The tool is intentionally simple: it uses FastAPI and static HTML/CSS/JavaScript. There is no React, npm, or frontend build step.
 
 ---
