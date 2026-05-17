@@ -15,6 +15,26 @@ Even with TLS enabled, the control server **must only be exposed in trusted envi
 
 `logmeweb` local discovery exposes connection metadata such as PID, process name, endpoint, protocol, and whether authentication is required. It does not expose the control password.
 
+## logmeweb Web UI
+
+`logmeweb` has its own optional web UI authentication. This is separate from the target control server password.
+
+For local use on `127.0.0.1`, `logmeweb` may be started without a web UI password. For any bind address reachable from another machine, start it with HTTPS and `--password`:
+
+```bash
+python tools/logmeweb/logmeweb.py \
+  --host 0.0.0.0 \
+  --port 8443 \
+  --https \
+  --cert /path/to/fullchain.pem \
+  --key /path/to/privkey.pem \
+  --password "your-web-password"
+```
+
+When deployed behind a trusted reverse proxy or CDN, use `--trust-proxy-headers` so the session is bound to the real browser client rather than to the proxy socket address. Do not enable this option for direct public access unless the proxy strips or overwrites forwarding headers.
+
+The Logs tab is also security-sensitive. It is read-only and restricted to the target process home directory and configured log extensions, but log files may contain operational or customer data. Treat access to `logmeweb` as access to production diagnostics.
+
 ## Log Obfuscation on Disk
 
 logme supports **on‑disk log obfuscation** to protect log files from offline analysis.

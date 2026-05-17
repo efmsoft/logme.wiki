@@ -133,6 +133,27 @@ What happens:
 
 Trace point patterns match `file:function:line` and support `*` and `?` wildcards. See [Trace Points](Trace-Points).
 
+### Browse and read logs
+
+```bash
+logmectl -p 7791 logs --info
+logmectl -p 7791 logs --tree
+logmectl -p 7791 logs --tree logs
+logmectl -p 7791 logs --read logs/app.log 0 65536
+logmectl -p 7791 logs --tail logs/app.log 262144
+logmectl -p 7791 logs --download logs/app.log
+```
+
+What happens:
+
+- `logs --info` shows the target process home directory and allowed log extensions
+- `logs --tree` lists folders and matching log files under the home directory
+- `logs --read` reads a bounded byte range from the selected file
+- `logs --tail` reads the end of a file
+- `logs --download` returns the file as base64 for tools such as `logmeweb`
+
+The command is read-only and does not expose arbitrary server paths. It only works with files below the target home directory and with extensions allowed by the target configuration.
+
 ### Connect to another host or use TLS
 
 ```bash

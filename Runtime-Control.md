@@ -30,7 +30,7 @@ These operations affect the live logging graph. The process does not need to be 
 
 The runtime interface is provided by the built-in control server.
 
-The bundled `logmectl` utility connects to this server and sends commands. The web UI [logmeweb](Logmeweb) uses the same control server when a browser-based view is more convenient.
+The bundled `logmectl` utility connects to this server and sends commands. The web UI [logmeweb](Logmeweb) uses the same control server when a browser-based view is more convenient. The same control surface also exposes the restricted read-only `logs` command used by the `logmeweb` Logs tab.
 
 
 ```bash

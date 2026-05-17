@@ -21,6 +21,7 @@ The control server can:
 - add or delete a backend by type
 - manage subsystem blocked/allowed policy
 - list, enable, disable, and reset trace points
+- expose a restricted read-only view of log files under the logger home directory
 - wrap command output as JSON for tools
 
 It does **not** expose the full JSON configuration language. Runtime control is operational: it is designed for live diagnostics and temporary changes. Full backend configuration, file rotation policy, and persistent setup still belong in configuration.
@@ -112,6 +113,8 @@ logmectl -p 9010 channel logme
 logmectl -p 9010 level --channel logme debug
 logmectl -p 9010 flags --channel logme timestamp=utc signature=off
 logmectl -p 9010 trace stat '*:*:*'
+logmectl -p 9010 logs --tree
+logmectl -p 9010 logs --read logs/app.log 0 65536
 ```
 
 ### logmeweb
@@ -297,6 +300,61 @@ trace disable *WorkerLoop*
 `trace list`, `trace stat`, and `trace stats` list registered trace points and their counters. `trace reset` without a pattern resets all registered trace point counters.
 
 See [Trace Points](Trace-Points).
+
+### `logs`
+
+```text
+logs --info
+logs --tree [relative-path]
+logs --tail <relative-file-path> [bytes]
+logs --read <relative-file-path> [offset] [bytes]
+logs --download <relative-file-path>
+```
+
+The `logs` command exposes a restricted read-only view of log files below the current logger home directory. It is used by the Logs tab in [logmeweb](Logmeweb), but it can also be called from `logmectl`.
+
+Security and scope rules:
+
+- absolute paths are rejected
+- `..` traversal and paths that resolve outside the home directory are rejected
+- only files below `home-directory.path` are visible
+- only files with extensions configured in `home-directory.watch-dog.file-extension` are visible
+- if the configured extension list is empty, the default set is `.log .nlb .nlr .b64 .dat .csv`
+
+`logs --info` reports the home directory and allowed extensions.
+
+`logs --tree` lists folders and matching files. The optional argument is a relative directory under the home directory. Text output uses tab-separated records:
+
+```text
+Home directory: /var/log/my-app/
+Path: logs
+DIR	logs/archive
+FILE	logs/app.log	123456	134231118817403736
+```
+
+The file record fields are:
+
+```text
+FILE    relative-path    size-bytes    modified-time
+```
+
+The modified time is intended for tools; `logmeweb` formats it as a human-readable date.
+
+`logs --tail` returns the last part of a file. The optional byte count is capped by the server.
+
+`logs --read` returns a bounded range of a file. It starts with a metadata header followed by the file chunk:
+
+```text
+LOGMEWEB-RANGE	offset	requested-bytes	file-size
+```
+
+`logs --download` returns the selected file as base64 with a metadata header:
+
+```text
+LOGMEWEB-DOWNLOAD-B64	file-size
+```
+
+The download response is intended for `logmeweb` and is capped by the server to avoid unexpectedly large transfers through the control interface.
 
 ### `auth`
 

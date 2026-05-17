@@ -8,12 +8,50 @@ It is not a replacement for JSON configuration. Configuration describes how logg
 
 ---
 
+## Requirements
+
+`logmeweb` is a Python web application built with FastAPI and Uvicorn. It has no React, npm, or frontend build step.
+
+Recommended runtime:
+
+```text
+Python 3.9 or newer
+```
+
+Install the Python dependencies from the repository root:
+
+```bash
+python -m pip install -r tools/logmeweb/requirements.txt
+```
+
+Check the interpreter before starting the server:
+
+```bash
+python --version
+```
+
+If the machine has an older system Python, do not replace `/usr/bin/python`. Install a newer Python side by side and run `logmeweb` through a virtual environment. For example, on a CentOS 7 host that provides `isp-python39` through ISPmanager:
+
+```bash
+sudo yum install -y isp-python39
+/opt/ispmanager/python3.9/bin/python3.9 --version
+
+cd /path/to/logme
+/opt/ispmanager/python3.9/bin/python3.9 -m venv .venv-logmeweb
+source .venv-logmeweb/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r tools/logmeweb/requirements.txt
+```
+
+The important rule is to keep the system Python untouched and start `logmeweb` using the interpreter from the virtual environment.
+
+---
+
 ## Starting logmeweb
 
 From the repository root:
 
 ```bash
-python -m pip install -r tools/logmeweb/requirements.txt
 python tools/logmeweb/logmeweb.py
 ```
 
@@ -23,27 +61,35 @@ Then open:
 http://127.0.0.1:8080
 ```
 
-HTTPS can also be enabled directly from the command line:
+The web UI host and port can be changed from the command line. Use `0.0.0.0` when the UI must listen on all interfaces:
+
+```bash
+python tools/logmeweb/logmeweb.py --host 127.0.0.1 --port 8080
+python tools/logmeweb/logmeweb.py --host 0.0.0.0 --port 8080
+python tools/logmeweb/logmeweb.py --host 192.168.1.10 --port 8080
+```
+
+For non-local access, use HTTPS and a web UI password:
+
+```bash
+python tools/logmeweb/logmeweb.py \
+  --host 0.0.0.0 \
+  --port 8443 \
+  --https \
+  --cert /path/to/fullchain.pem \
+  --key /path/to/privkey.pem \
+  --password "your-web-password"
+```
+
+HTTPS can also be enabled without explicit certificate files:
 
 ```bash
 python tools/logmeweb/logmeweb.py --https
 ```
 
-When `--https` is used without `--cert` and `--key`, `logmeweb` automatically generates a temporary self-signed certificate for local use.
+When `--https` is used without `--cert` and `--key`, `logmeweb` automatically generates a temporary self-signed certificate for local use. The generated certificate is valid for `localhost`, `127.0.0.1`, and `::1`. If an explicit IP address is passed with `--host`, that IP address is also added to the certificate SAN list.
 
-Custom certificates are also supported:
-
-```bash
-python tools/logmeweb/logmeweb.py --https --cert server-cert.pem --key server-key.pem
-```
-
-With HTTPS enabled, the default URL becomes:
-
-```text
-https://127.0.0.1:8080
-```
-
-The tool is intentionally simple: it uses FastAPI and static HTML/CSS/JavaScript. There is no React, npm, or frontend build step.
+For `--host 0.0.0.0` or `--host ::`, use an explicit certificate. Browsers connect to a real host name or IP address, not to the unspecified bind address.
 
 ---
 
@@ -109,17 +155,167 @@ The Trace points page is for [Trace Points](Trace-Points). It lists registered t
 
 This is usually more convenient than typing `trace` commands manually when an application has many trace points.
 
+### Logs
+
+The Logs page browses and reads log files exposed by the target control server. It uses the `logs` control command and remains limited to the target process home directory and configured log file extensions.
+
 ### Manual command
 
 The Manual command page sends raw control commands. It is useful for commands that do not yet have a dedicated UI control or when checking server behavior directly.
 
 ---
 
-## Authentication and TLS
+## Web UI authentication
 
-If the control server was started with a password, `logmeweb` sends `auth <password>` before each control command. If TLS is configured on the server, connect with the HTTPS protocol in the target settings.
+There are two separate authentication layers:
 
-Wrong or missing passwords are reported as connection or command errors. The UI should not treat an authorization failure as valid runtime data.
+- `logmeweb --password ...` protects the browser UI itself.
+- the target logme control server may also require a control password; `logmeweb` sends `auth <password>` before control commands when the target password is configured in the connection form.
+
+If `logmeweb` is started without `--password`, the UI is open to anyone who can reach the web server. This is acceptable for local-only use, but it is not suitable for a web UI bound to an external interface.
+
+Start the web UI with authentication enabled:
+
+```bash
+python tools/logmeweb/logmeweb.py \
+  --host 0.0.0.0 \
+  --port 8443 \
+  --https \
+  --cert /path/to/fullchain.pem \
+  --key /path/to/privkey.pem \
+  --password "your-web-password"
+```
+
+With `--password`, navigation to `/` shows the login page until a valid session exists. The session cookie is:
+
+- random; it does not contain the password
+- `HttpOnly`
+- `SameSite=Lax`
+- `Secure` when HTTPS is enabled
+- stored only in server memory
+- bound to the client identity and User-Agent
+- expired after the configured inactivity timeout
+
+Failed login attempts from the same client are temporarily blocked. The error message intentionally does not reveal whether the password was close or valid.
+
+Useful options:
+
+```bash
+python tools/logmeweb/logmeweb.py --password 1234 --session-timeout-minutes 480
+python tools/logmeweb/logmeweb.py --password 1234 --login-max-failures 5 --login-block-seconds 60 --login-max-block-seconds 300
+```
+
+### Reverse proxy and CDN deployments
+
+When `logmeweb` is accessed through nginx, Apache, Cloudflare, or another reverse proxy, the TCP peer address seen by the application may be the proxy address, not the browser address. Since sessions are bound to the client identity, this can break login if different requests arrive through different proxy nodes.
+
+Use `--trust-proxy-headers` only when `logmeweb` is behind a trusted proxy that strips or overwrites client-supplied forwarding headers:
+
+```bash
+python tools/logmeweb/logmeweb.py \
+  --host 0.0.0.0 \
+  --port 2053 \
+  --https \
+  --cert /path/to/fullchain.pem \
+  --key /path/to/privkey.pem \
+  --password "your-web-password" \
+  --trust-proxy-headers
+```
+
+With this option, `logmeweb` can use these headers to identify the browser client:
+
+- `CF-Connecting-IP`
+- `True-Client-IP`
+- `X-Real-IP`
+- the first address from `X-Forwarded-For`
+- `Forwarded: for=...`
+
+Do not enable this option for direct public access unless a trusted proxy controls these headers. Otherwise a client could spoof its source identity.
+
+Cloudflare proxies only a limited set of HTTPS ports. If the DNS record is proxied through Cloudflare, use one of Cloudflare's supported HTTPS ports, such as `443`, `2053`, `2083`, `2087`, `2096`, or `8443`, or disable proxying for a dedicated management subdomain.
+
+### Reverse proxy example
+
+A common production layout is:
+
+```text
+browser -> HTTPS reverse proxy -> http://127.0.0.1:8080 logmeweb
+```
+
+In that layout, start `logmeweb` on loopback:
+
+```bash
+python tools/logmeweb/logmeweb.py \
+  --host 127.0.0.1 \
+  --port 8080 \
+  --password "your-web-password" \
+  --trust-proxy-headers
+```
+
+The public TLS certificate is then handled by the reverse proxy.
+
+---
+
+## Logs tab
+
+The Logs tab provides a read-only log viewer for files exposed by the target process through the logme control server. It is intended for the common production scenario where the application and `logmeweb` run on the same host and the browser connects to `logmeweb` remotely.
+
+The target process, not `logmeweb`, defines which files are visible. The control server exposes only files below the configured `home-directory` and only files with log extensions from `home-directory.watch-dog.file-extension`.
+
+Example configuration:
+
+```json
+{
+  "home-directory": {
+    "path": "{%HOME}",
+    "watch-dog": {
+      "enable": false,
+      "max-size": "100GB",
+      "check-periodicity": "10min",
+      "file-extension": [
+        ".log",
+        ".nlb",
+        ".nlr",
+        ".b64",
+        ".dat",
+        ".csv"
+      ]
+    }
+  }
+}
+```
+
+If the target process does not configure file extensions, the control command falls back to common logme extensions:
+
+```text
+.log .nlb .nlr .b64 .dat .csv
+```
+
+The Logs tab supports:
+
+- browsing folders and files under the target home directory
+- filtering files and folders by name
+- opening a selected log from the beginning
+- progressive loading in bounded chunks so large logs do not block the UI
+- downloading the selected log
+- switching long-line wrapping on or off
+- top/bottom or side-by-side layout
+- search inside the loaded text with previous/next match navigation
+- severity highlighting for logme text lines
+
+For logme text output, the level is read from the compact level marker after the timestamp:
+
+```text
+2026-05-12 01:29:51:261   [:1258] Manager(): RDS Manager started
+2026-05-12 01:29:51:261 D [:1258] Manager(): MachineGuid: ...
+2026-05-12 02:31:56:212 W [:1276] OnOpen(): forwarded: ...
+2026-05-12 02:31:56:212 E [:1276] ParseForwarded(): Address ...
+2026-05-12 02:31:56:212 C [:1276] ParseForwarded(): AcceptIP ...
+```
+
+The empty marker is treated as `INFO`; `D`, `W`, `E`, and `C` are treated as debug, warning, error, and critical.
+
+The file browser is deliberately restricted. It is not a general-purpose remote file manager and does not accept absolute paths or paths that escape the target home directory.
 
 ---
 
