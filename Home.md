@@ -158,8 +158,6 @@ These features are built into the core and do not require external components.
 
 ---
 
----
-
 ## Feature discovery
 
 Some logme capabilities use different names and live at different layers than similarly named features in other logging libraries. For example, logme does not need a separate null backend, because a channel with no backends can be rejected early. Repetition control is implemented through `_Once`, `_Every`, and override scopes rather than through a backend-side duplicate filter.
