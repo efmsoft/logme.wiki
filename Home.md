@@ -151,12 +151,20 @@ It provides native formatting support, allowing both printf-style usage and C++-
 
 Additional capabilities include:
 
-- controlling message frequency (log once / log every N times)
+- controlling message frequency (log once / log at most once every N milliseconds)
 - boot/early logging before configuration is loaded
 
 These features are built into the core and do not require external components.
 
 ---
+
+---
+
+## Feature discovery
+
+Some logme capabilities use different names and live at different layers than similarly named features in other logging libraries. For example, logme does not need a separate null backend, because a channel with no backends can be rejected early. Repetition control is implemented through `_Once`, `_Every`, and override scopes rather than through a backend-side duplicate filter.
+
+See [Feature Map](Feature-Map) for a practical mapping between common logging-library terms and the corresponding logme mechanisms.
 
 ---
 
@@ -167,3 +175,4 @@ These features are built into the core and do not require external components.
 - [File Rotation & Retention](File-Rotation)
 - [Runtime Control](Runtime-Control)
 - [Advanced Features](Advanced-Features)
+- [Feature Map](Feature-Map)

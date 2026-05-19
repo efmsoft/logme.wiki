@@ -10,6 +10,7 @@
 - [Trace Points](Trace-Points)
 - [Override Scopes](Override-Scopes)
 - [Advanced Features](Advanced-Features)
+- [Feature Map](Feature-Map)
 
 ## Architecture
 - [Overview](Architecture)
