@@ -200,7 +200,7 @@ Example:
 }
 ```
 
-The parser uses backend type ids exactly as `Backend::Create()` expects: `ConsoleBackend`, `DebugBackend`, `FileBackend`, `SharedFileBackend`, `BufferBackend`, and `RingBufferBackend`.
+The parser uses backend type ids exactly as `Backend::Create()` expects: `ConsoleBackend`, `DebugBackend`, `FileBackend`, `SharedFileBackend`, `BufferBackend`, `RingBufferBackend`, `CallbackBackend`, and `WindowsEventLogBackend`.
 
 Channel creation happens in two passes. The first pass creates channel objects and applies backend configs. The second pass resolves links between the newly created channels. After that `ReplaceChannels()` replaces the active set. If the configuration did not provide a default channel, `CreateDefaultChannelLayout(false)` restores the default console layout.
 
@@ -217,6 +217,21 @@ The current `FileBackendConfig::Parse()` supports:
 - `max-parts` — integer, default `2`
 
 When daily rotation is enabled, `ApplyConfig()` forces append mode to `true`. `max-size` is not the same as daily rotation; the backend truncates the current file when its current size reaches the configured limit.
+
+### `WindowsEventLogBackend`
+
+The current `WindowsEventLogBackendConfig::Parse()` supports:
+
+- `source` — string used as the Windows Event Log source; when omitted, the backend uses the current executable base name
+- `event-id` — unsigned integer event id, default `1000`
+- `category` — unsigned integer category in the 16-bit range, default `0`
+- common backend fields such as `async`, when supported by the backend
+
+The backend supports async delivery through the Windows Event Log manager. On non-Windows platforms the backend remains build-compatible, but it does not write to Windows Event Log.
+
+### `CallbackBackend`
+
+`CallbackBackend` supports only the common backend fields parsed by `BackendConfig`. JSON can create the backend object, but it cannot configure the callback function pointer or `userData`; application code must install them with `SetCallback()`.
 
 ### Other built-in backends
 

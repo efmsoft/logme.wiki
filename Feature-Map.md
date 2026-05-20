@@ -17,9 +17,10 @@ The goal is discoverability. Some logme features intentionally live at a differe
 | Rotating file sink | `FileBackend` size control, daily rotation, and part cleanup | `FileBackend`, `FileBackendConfig`, file IO classes | [File Backend](Backend-File), [File Rotation & Retention](File-Rotation) |
 | Total log directory size control | `DirectorySizeWatchdog` on the logger home directory | `DirectorySizeWatchdog`, `Logger` | [File Rotation & Retention](File-Rotation), [Configuration JSON](Configuration-JSON) |
 | Runtime backend management | Control API commands, `logmectl`, and `logmeweb` | `Control/Command`, `logmectl`, `logmeweb` | [Runtime Control](Runtime-Control), [Control Server](Control-Server), [logmectl](Logmectl), [logmeweb](Logmeweb) |
-| Custom sink / appender | Derive from `Logme::Backend` and implement `Display(Context&)` | `Backend.h`, built-in backend classes | [Custom Backends](Custom-Backends) |
+| Custom sink / appender | Derive from `Logme::Backend` and implement `Display(Context&)`, or use `CallbackBackend` for a function-based sink | `Backend.h`, `CallbackBackend` | [Custom Backends](Custom-Backends), [Backends](Backends) |
 | Structured sink output | Channel output flags select text, JSON, or XML rendering | `OutputFlags`, `Context`, format code | [Structured Logging](Structured-Logging), [OutputFlags](OutputFlags) |
 | Recent-history capture | `RingBufferBackend` | `RingBufferBackend` | [Buffer Backend](Backend-Buffer) |
+| Windows Event Log output | `WindowsEventLogBackend` | `WindowsEventLogBackend`, `WindowsEventLogManager` | [Backends](Backends), [Configuration JSON](Configuration-JSON) |
 | Temporary in-memory output | `BufferBackend` | `BufferBackend` | [Buffer Backend](Backend-Buffer) |
 | Production dormant trace sites | Trace points | `TracePoint`, trace macros, control commands | [Trace Points](Trace-Points), [TracePoints example](Examples-TracePoints) |
 
@@ -55,15 +56,13 @@ The file backend supports size control, daily rotation, part retention, append b
 
 ---
 
-## Real backend gaps
+## Remaining backend gaps
 
 The following backend families are common in logging ecosystems but are not currently built-in logme backend types:
 
 - `SyslogBackend` for Unix/Linux syslog integration
 - `SystemdJournalBackend` for systemd services
-- `WindowsEventLogBackend` for Windows service and enterprise logging
 - `AndroidLogBackend` / logcat backend for Android NDK projects
-- `CallbackBackend` / function backend for embedding, tests, UI bridges, or telemetry bridges without writing a full backend class
 - optional network log streaming backend, if logme should provide native TCP/UDP/TLS log forwarding
 
-These are backend additions, not replacements for the existing channel, filtering, override, runtime-control, or file-management model.
+`CallbackBackend` and `WindowsEventLogBackend` are now built-in backend types. They are backend additions, not replacements for the existing channel, filtering, override, runtime-control, or file-management model.
