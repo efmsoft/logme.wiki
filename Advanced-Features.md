@@ -19,14 +19,18 @@ Examples:
 ```cpp
 LogmeW_Once("configuration file is missing, using defaults");
 LogmeI_Every(1000, "worker is still waiting");
+LogmeW_Collapse(10, "backend is still unavailable");
+LogmeW_CollapseIgnore("request_id=[0-9]+", 10, "request_id=%llu backend is still unavailable", requestId);
 ```
 
 `..._Once` prints only the first matching call.  
-`..._Every(ms, ...)` prints at most once per specified interval.
+`..._Every(ms, ...)` prints at most once per specified interval.  
+`..._Collapse(limit, ...)` writes the first occurrence and then aggregates consecutive repeated messages at the call site.  
+`..._CollapseIgnore(ignoreRegex, limit, ...)` does the same comparison after removing regex-matched volatile substrings from the formatted message.
 
-The same idea is also available through override scopes such as `LOGME_ONCE4THIS`, `LOGME_EVERY4THIS`, `LOGME_ONCE4CALL`, and `LOGME_EVERY4CALL`.
+The same idea is also available through override scopes such as `LOGME_ONCE4THIS`, `LOGME_EVERY4THIS`, `LOGME_ONCE4CALL`, and `LOGME_EVERY4CALL`. Collapse is implemented separately through `CollapseContextCache` and `Context::ApplyCollapse()`.
 
-See [Override Scopes](Override-Scopes) and [OnceEvery example](Examples-OnceEvery).
+See [Override Scopes](Override-Scopes), [Collapse Logging](Collapse), and [OnceEvery example](Examples-OnceEvery).
 
 ---
 

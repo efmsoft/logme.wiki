@@ -171,6 +171,37 @@ The interval is in milliseconds. These macros are especially useful in loops and
 
 There are `fLogmeX_Once` and `fLogmeX_Every` variants for `std::format` style as well.
 
+## Use `_Collapse` when repeated messages should be aggregated
+
+`_Once` and `_Every` are good when the decision is time-based or one-time. Use `_Collapse` when the first occurrence should be visible immediately, but consecutive repeats should be summarized instead of printed one by one.
+
+```cpp
+LogmeW_Collapse(10, "backend is still unavailable");
+```
+
+Use `_CollapseIgnore` when the messages are logically the same but contain volatile fields:
+
+```cpp
+LogmeW_CollapseIgnore(
+  "request_id=[0-9]+"
+  , 10
+  , "request_id=%llu backend is still unavailable"
+  , requestId
+);
+```
+
+Choose between the repetition-control macros like this:
+
+| Situation | Macro |
+|---|---|
+| Show only the first occurrence | `LogmeX_Once(...)` |
+| Show periodically by time interval | `LogmeX_Every(ms, ...)` |
+| Show the first occurrence and summarize identical consecutive repeats | `LogmeX_Collapse(limit, ...)` |
+| Summarize repeats while ignoring ids, timestamps, counters, or other volatile text | `LogmeX_CollapseIgnore(ignoreRegex, limit, ...)` |
+
+See [[Collapse Logging|Collapse]] for exact behavior.
+
+
 ## Use `fLogmeX` when `{}` formatting is what you want
 
 Choose `fLogmeX` when the message is naturally written with `std::format` syntax:
@@ -289,6 +320,6 @@ LogmeD_Do(
 );
 ```
 
-When the message is repeated noise, use `_Once` or `_Every`. When the syntax should be `{}`-based, use `fLogmeX`. When the goal is function entry/exit tracing, use `LogmeP` or `LogmePV`.
+When the message is repeated noise, use `_Once`, `_Every`, `_Collapse`, or `_CollapseIgnore` depending on whether it should be hidden, rate-limited, or aggregated. When the syntax should be `{}`-based, use `fLogmeX`. When the goal is function entry/exit tracing, use `LogmeP` or `LogmePV`.
 
 That is the intended choice model: level first, then formatting, then routing, then cost control.

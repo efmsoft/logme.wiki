@@ -18,26 +18,26 @@ This example shows thread-local logging context helpers.
 ## Console output
 
 ```text
-2026-05-13 10:54:27:355   Worker 0: explicit channel
-2026-05-13 10:54:27:355   Worker 0: printf style
-2026-05-13 10:54:27:355   Worker 0: std::format style
-2026-05-13 10:54:27:355   Worker 1: explicit channel
-2026-05-13 10:54:27:355   Worker 1: printf style
-2026-05-13 10:54:27:355   Worker 2: explicit channel
-2026-05-13 10:54:27:355   LibraryWork: start
-2026-05-13 10:54:27:355 W LibraryWork warn: start
-2026-05-13 10:54:27:355   Worker 1: std::format style
-2026-05-13 10:54:27:355   Worker 2: printf style
-2026-05-13 10:54:27:355   Worker 2: std::format style
-2026-05-13 10:54:27:355   LibraryWork: start
-2026-05-13 10:54:27:355   LibraryWork: start
-2026-05-13 10:54:27:355 W LibraryWork warn: start
-2026-05-13 10:54:27:355 W LibraryWork warn: start
-2026-05-13 10:54:27:355   Worker 3: explicit channel
-2026-05-13 10:54:27:355   Worker 3: printf style
-2026-05-13 10:54:27:355   Worker 3: std::format style
-2026-05-13 10:54:27:355   LibraryWork: start
-2026-05-13 10:54:27:355 W LibraryWork warn: start
+2026-06-03 16:33:15:185   Worker 0: explicit channel
+2026-06-03 16:33:15:185   Worker 1: explicit channel
+2026-06-03 16:33:15:185   Worker 1: printf style
+2026-06-03 16:33:15:185   Worker 1: std::format style
+2026-06-03 16:33:15:185   Worker 0: printf style
+2026-06-03 16:33:15:185   LibraryWork: start
+2026-06-03 16:33:15:185   Worker 0: std::format style
+2026-06-03 16:33:15:185 W LibraryWork warn: start
+2026-06-03 16:33:15:185   LibraryWork: start
+2026-06-03 16:33:15:185 W LibraryWork warn: start
+2026-06-03 16:33:15:185   Worker 2: explicit channel
+2026-06-03 16:33:15:185   Worker 2: printf style
+2026-06-03 16:33:15:185   Worker 2: std::format style
+2026-06-03 16:33:15:185   LibraryWork: start
+2026-06-03 16:33:15:185 W LibraryWork warn: start
+2026-06-03 16:33:15:185   Worker 3: explicit channel
+2026-06-03 16:33:15:185   Worker 3: printf style
+2026-06-03 16:33:15:185   Worker 3: std::format style
+2026-06-03 16:33:15:185   LibraryWork: start
+2026-06-03 16:33:15:185 W LibraryWork warn: start
 ```
 
 ## Source code
@@ -118,5 +118,5 @@ int main()
 
 ---
 
-Previous: [StructuredOutput](Examples-StructuredOutput)
+Previous: [StructuredOutput](Examples-StructuredOutput) | Next: [TracePoints](Examples-TracePoints)
 

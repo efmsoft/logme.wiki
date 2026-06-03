@@ -18,11 +18,11 @@ This example shows how local overrides modify a log record.
 ## Console output
 
 ```text
-2026-05-13 10:54:26:827   DefaultBehavior(): Default output
-2026-05-13 10:54:26:827   Method removed (stream)
-2026-05-13 10:54:26:827   Method removed (printf): 7
-2026-05-13 10:54:26:827 W Warning with override
-2026-05-13 10:54:26:827 E Error: Error with override: fail
+2026-06-03 16:33:14:766   DefaultBehavior(): Default output
+2026-06-03 16:33:14:766   Method removed (stream)
+2026-06-03 16:33:14:766   Method removed (printf): 7
+2026-06-03 16:33:14:766 W Warning with override
+2026-06-03 16:33:14:766 E Error: Error with override: fail
 ```
 
 ## Source code

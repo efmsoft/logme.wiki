@@ -74,10 +74,10 @@ Useful commands:
 
 Press ENTER to stop.
 
-2026-05-13 10:54:20:947   Worker::Run(): t1 started
-2026-05-13 10:54:20:947   Worker::Run(): t1 stopped
-2026-05-13 10:54:20:947   Worker::Run(): t2 started
-2026-05-13 10:54:23:959   Worker::Run(): t2 stopped
+2026-06-03 16:33:09:133   Worker::Run(): t1 started
+2026-06-03 16:33:09:133   Worker::Run(): t1 stopped
+2026-06-03 16:33:09:133   Worker::Run(): t2 started
+2026-06-03 16:33:12:145   Worker::Run(): t2 stopped
 ```
 
 ## Source code

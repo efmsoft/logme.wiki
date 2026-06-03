@@ -18,16 +18,16 @@ This example shows once-only and periodic logging helpers.
 ## Console output
 
 ```text
-2026-05-13 10:54:24:369   OnceGlobal(): LogmeI_Once() [first call]: i=0
-2026-05-13 10:54:24:369   OnceScope(): LogmeI(LOGME_ONCE4CALL) [first call]: i=0
-2026-05-13 10:54:24:369   OnceScope(): LogmeI(LOGME_ONCE4CALL) [second call]: i=0
-2026-05-13 10:54:24:369   EveryGlobal(): LogmeI_Every(300ms) [first]: i=0
-2026-05-13 10:54:24:698   EveryGlobal(): LogmeI_Every(300ms) [first]: i=3
-2026-05-13 10:54:25:022   EveryGlobal(): LogmeI_Every(300ms) [first]: i=6
-2026-05-13 10:54:25:345   EveryGlobal(): LogmeI_Every(300ms) [first]: i=9
-2026-05-13 10:54:25:668   EveryGlobal(): LogmeI_Every(300ms) [second]: i=12
-2026-05-13 10:54:25:992   EveryGlobal(): LogmeI_Every(300ms) [second]: i=15
-2026-05-13 10:54:26:315   EveryGlobal(): LogmeI_Every(300ms) [second]: i=18
+2026-06-03 16:33:12:433   OnceGlobal(): LogmeI_Once() [first call]: i=0
+2026-06-03 16:33:12:433   OnceScope(): LogmeI(LOGME_ONCE4CALL) [first call]: i=0
+2026-06-03 16:33:12:433   OnceScope(): LogmeI(LOGME_ONCE4CALL) [second call]: i=0
+2026-06-03 16:33:12:433   EveryGlobal(): LogmeI_Every(300ms) [first]: i=0
+2026-06-03 16:33:12:758   EveryGlobal(): LogmeI_Every(300ms) [first]: i=3
+2026-06-03 16:33:13:080   EveryGlobal(): LogmeI_Every(300ms) [first]: i=6
+2026-06-03 16:33:13:399   EveryGlobal(): LogmeI_Every(300ms) [first]: i=9
+2026-06-03 16:33:13:718   EveryGlobal(): LogmeI_Every(300ms) [second]: i=12
+2026-06-03 16:33:14:039   EveryGlobal(): LogmeI_Every(300ms) [second]: i=15
+2026-06-03 16:33:14:361   EveryGlobal(): LogmeI_Every(300ms) [second]: i=18
 ```
 
 ## Source code

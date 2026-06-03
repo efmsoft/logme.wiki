@@ -56,23 +56,23 @@ The binaries are placed in the examples output directory used by the main build.
 
 ```text
 $ TypicalUsageOutOfBox
-2026-05-14 14:43:05:111   main(): application started with default logme configuration
-2026-05-14 14:43:05:111   ProcessRequest(): request 1001 accepted
-2026-05-14 14:43:05:111 W ProcessRequest(): request 1001 took longer than expected
-2026-05-14 14:43:05:111 E Error: main(): example error record
+2026-06-03 16:33:15:398   main(): application started with default logme configuration
+2026-06-03 16:33:15:398   ProcessRequest(): request 1001 accepted
+2026-06-03 16:33:15:398 W ProcessRequest(): request 1001 took longer than expected
+2026-06-03 16:33:15:398 E Error: main(): example error record
 
 $ TypicalUsageCodeConfiguration
-2026-05-14 14:43:05:215   main(): application started with code configuration
-2026-05-14 14:43:05:215   ProcessRequest(): request 1001 accepted
-2026-05-14 14:43:05:215 D ProcessRequest(): request 1001 loaded cached profile
-2026-05-14 14:43:05:215 W ProcessRequest(): request 1001 took longer than expected
-2026-05-14 14:43:05:215 E Error: main(): example error record
+2026-06-03 16:33:15:508   main(): application started with code configuration
+2026-06-03 16:33:15:508   ProcessRequest(): request 1001 accepted
+2026-06-03 16:33:15:508 D ProcessRequest(): request 1001 loaded cached profile
+2026-06-03 16:33:15:508 W ProcessRequest(): request 1001 took longer than expected
+2026-06-03 16:33:15:508 E Error: main(): example error record
 
 $ TypicalUsageConfigFile
-2026-05-14 14:43:05:326   main(): application started with embedded configuration
-2026-05-14 14:43:05:326   ProcessRequest(): request 1001 accepted
-2026-05-14 14:43:05:326 W ProcessRequest(): request 1001 took longer than expected
-2026-05-14 14:43:05:326 E Error: main(): example error record
+2026-06-03 16:33:15:603   main(): application started with embedded configuration
+2026-06-03 16:33:15:603   ProcessRequest(): request 1001 accepted
+2026-06-03 16:33:15:603 W ProcessRequest(): request 1001 took longer than expected
+2026-06-03 16:33:15:603 E Error: main(): example error record
 ```
 
 ## Source code
@@ -239,5 +239,5 @@ int main()
 
 ---
 
-Previous: [ThreadContext](Examples-ThreadContext)
+Previous: [TracePoints](Examples-TracePoints) | Next: [WindowsEventLogBackend](Examples-WindowsEventLogBackend)
 

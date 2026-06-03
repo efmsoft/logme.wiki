@@ -57,3 +57,27 @@ Default configuration:
 - `FileBackend` has its own internal queue and background file-manager thread
 
 Those are separate mechanisms with different purposes.
+
+
+# Ring Buffer Backend
+
+`RingBufferBackend` is a separate in-memory backend that keeps only the last N formatted records.
+
+It is useful for tests, diagnostics, and recent-history capture where keeping the complete log stream is unnecessary.
+
+## Configuration
+
+`RingBufferBackendConfig::Parse()` supports:
+
+- `max-items` — positive integer number of records to keep
+
+Example:
+
+```json
+{
+  "type": "RingBufferBackend",
+  "max-items": 200
+}
+```
+
+`max-items` must be greater than zero.

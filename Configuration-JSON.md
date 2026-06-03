@@ -233,9 +233,26 @@ The backend supports async delivery through the Windows Event Log manager. On no
 
 `CallbackBackend` supports only the common backend fields parsed by `BackendConfig`. JSON can create the backend object, but it cannot configure the callback function pointer or `userData`; application code must install them with `SetCallback()`.
 
+### `ConsoleBackend`
+
+`ConsoleBackendConfig::Parse()` supports the common backend fields and, when console async support is enabled in the build, these console queue fields:
+
+- `async` — boolean
+- `queue-record-limit` — integer maximum number of queued console records
+- `queue-byte-limit` — integer or size string maximum queued console bytes
+- `overflow-policy` — string: `block`, `drop-new`, or `drop-oldest`
+
+These settings affect the process-wide console manager behavior used by asynchronous console output.
+
+### `RingBufferBackend`
+
+`RingBufferBackendConfig::Parse()` supports:
+
+- `max-items` — positive integer number of recent records to keep
+
 ### Other built-in backends
 
-`ConsoleBackend`, `DebugBackend`, `BufferBackend`, and `RingBufferBackend` have their own config classes. When a backend config page documents a field, it should be checked against the corresponding `*BackendConfig.cpp`, not inferred from the backend name.
+`DebugBackend` and `BufferBackend` have their own config classes. When a backend config page documents a field, it should be checked against the corresponding `*BackendConfig.cpp`, not inferred from the backend name.
 
 ## Platform/build gating
 

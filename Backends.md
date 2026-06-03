@@ -47,7 +47,7 @@ Use it when logs must survive process exit and when throughput matters.
 
 That design is useful when several processes may need to append to the same physical log file, or when keeping the file open permanently is undesirable. The trade-off is per-message overhead. If a single process owns the log stream and performance matters, `FileBackend` is normally the better choice.
 
-## CallbackBackend
+## [CallbackBackend](Backend-Callback)
 
 `CallbackBackend` calls an application-provided function for each accepted record. The callback receives the current `Context`, the owning channel, and an opaque `void*` user pointer. This is useful when the application wants to bridge logme records into its own UI, telemetry pipeline, test collector, or another already-owned delivery mechanism without deriving a full backend class.
 
@@ -55,7 +55,7 @@ The callback is a synchronous backend. If the callback performs slow work, it sh
 
 `CallbackBackend` can be created by type name and appears in configuration/control paths, but the actual function pointer must be installed by application code. A JSON file can create the backend object, but it cannot serialize a process-local function pointer.
 
-## WindowsEventLogBackend
+## [WindowsEventLogBackend](Backend-WindowsEventLog)
 
 `WindowsEventLogBackend` writes accepted records to Windows Event Log. It has configurable `Source`, `EventId`, and `Category` fields and maps logme levels to Windows event types: error and critical records become errors, warnings become warnings, and lower levels become informational events.
 
@@ -79,4 +79,4 @@ It is not a portable debugger abstraction. On non-Windows platforms the current 
 
 ## Choosing a backend
 
-For normal applications the usual starting point is the default console channel during development and `FileBackend` for durable production logs. Add `DebugBackend` when Windows debugger output is useful. Use memory backends when the final destination is not known yet or when only recent diagnostic context is needed. Use `CallbackBackend` when application code owns the final delivery path. Use `WindowsEventLogBackend` for Windows service integration. Use `SharedFileBackend` only for the shared-file access pattern it was designed for, not as a faster replacement for `FileBackend`.
+For normal applications the usual starting point is the default console channel during development and `FileBackend` for durable production logs. Add `DebugBackend` when Windows debugger output is useful. Use memory backends when the final destination is not known yet or when only recent diagnostic context is needed. Use [CallbackBackend](Backend-Callback) when application code owns the final delivery path. Use [WindowsEventLogBackend](Backend-WindowsEventLog) for Windows service integration. Use `SharedFileBackend` only for the shared-file access pattern it was designed for, not as a faster replacement for `FileBackend`.

@@ -17,8 +17,8 @@ This example shows the supported formatting styles.
 ## Console output
 
 ```text
-2026-05-13 10:54:24:096   main(): Hello format, value=123
-2026-05-13 10:54:24:096 W main(): Hex: 0xAB
+2026-06-03 16:33:12:245   main(): Hello format, value=123
+2026-06-03 16:33:12:245 W main(): Hex: 0xAB
 ```
 
 ## Source code

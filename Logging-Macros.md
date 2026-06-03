@@ -157,6 +157,44 @@ in the build.
 ---
 
 
+
+## Collapse macros
+
+Collapse macros reduce repeated log noise at a specific call site while still writing the first occurrence.
+
+```cpp
+LogmeW_Collapse(3, "network error: connection refused");
+
+LogmeE_CollapseIgnore(
+  "request_id=[0-9]+"
+  , 10
+  , "request_id=%llu backend unavailable"
+  , requestId
+);
+```
+
+The exact-message forms are:
+
+- `LogmeD_Collapse(limit, ...)`
+- `LogmeI_Collapse(limit, ...)`
+- `LogmeW_Collapse(limit, ...)`
+- `LogmeE_Collapse(limit, ...)`
+- `LogmeC_Collapse(limit, ...)`
+
+The regex-normalized forms are:
+
+- `LogmeD_CollapseIgnore(ignoreRegex, limit, ...)`
+- `LogmeI_CollapseIgnore(ignoreRegex, limit, ...)`
+- `LogmeW_CollapseIgnore(ignoreRegex, limit, ...)`
+- `LogmeE_CollapseIgnore(ignoreRegex, limit, ...)`
+- `LogmeC_CollapseIgnore(ignoreRegex, limit, ...)`
+
+`LogmeX_Collapse` compares the final formatted message text. `LogmeX_CollapseIgnore` removes substrings matched by `ignoreRegex` before comparing, but still prints the original formatted message.
+
+See [[Collapse Logging|Collapse]] for the full behavior and usage guidance.
+
+---
+
 ## Trace point macros
 
 Trace point macros use the same level naming style as normal logging macros, but their runtime behavior is different. They count hits at the call site while disabled and emit log records only after matching trace points are enabled through runtime control.
@@ -179,6 +217,7 @@ Because trace points are controlled by location pattern and have counters, they 
 - empty call returns stream form
 - `g` suffix avoids local/member `CH` lookup
 - explicit `ChannelPtr` enables the strongest early runtime precheck
+- collapse macros aggregate consecutive repeated messages at the call site; see [Collapse Logging](Collapse)
 - trace point macros are runtime-controlled diagnostics; see [Trace Points](Trace-Points)
 
 

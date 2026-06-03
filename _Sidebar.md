@@ -10,6 +10,7 @@
 - [Trace Points](Trace-Points)
 - [Override Scopes](Override-Scopes)
 - [Advanced Features](Advanced-Features)
+- [Collapse Logging](Collapse)
 - [Feature Map](Feature-Map)
 
 ## Architecture
@@ -33,6 +34,8 @@
 - [File Rotation & Retention](File-Rotation)
 - [Buffer Backend](Backend-Buffer)
 - [SharedFile Backend](Backend-SharedFile)
+- [Callback Backend](Backend-Callback)
+- [Windows Event Log Backend](Backend-WindowsEventLog)
 - [Custom Backends](Custom-Backends)
 
 ## Runtime Control
@@ -62,9 +65,11 @@
 ## Examples
 - [Overview](Examples)
 - [Basic](Examples-Basic)
+- [CallbackBackend](Examples-CallbackBackend)
 - [CApi](Examples-CApi)
 - [Channels](Examples-Channels)
 - [ChannelSetup](Examples-ChannelSetup)
+- [Collapse](Examples-Collapse)
 - [DumpBuffer](Examples-DumpBuffer)
 - [DynamicControl](Examples-DynamicControl)
 - [FormatApi](Examples-FormatApi)
@@ -78,3 +83,4 @@
 - [ThreadContext](Examples-ThreadContext)
 - [TracePoints](Examples-TracePoints)
 - [TypicalUsage examples](Examples-TypicalUsage)
+- [WindowsEventLogBackend](Examples-WindowsEventLogBackend)

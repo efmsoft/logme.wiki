@@ -88,6 +88,32 @@ Dropping policies protect producer latency at the cost of losing console records
 
 ---
 
+
+## JSON configuration
+
+When console async support is enabled in the build, `ConsoleBackendConfig::Parse()` accepts queue settings from JSON:
+
+```json
+{
+  "type": "ConsoleBackend",
+  "async": true,
+  "queue-record-limit": 10000,
+  "queue-byte-limit": "16Mb",
+  "overflow-policy": "drop-oldest"
+}
+```
+
+Supported fields:
+
+- `async` — boolean
+- `queue-record-limit` — integer maximum number of queued records
+- `queue-byte-limit` — integer or size string maximum queued bytes
+- `overflow-policy` — `block`, `drop-new`, or `drop-oldest`
+
+The queue is managed by the process-wide console manager. These options are therefore not independent per physical terminal stream.
+
+---
+
 ## Coloring
 
 Severity-based coloring is applied by the console write side. This prevents

@@ -13,6 +13,7 @@ The goal is discoverability. Some logme features intentionally live at a differe
 | Null sink / null backend | A channel with no backends, combined with early precheck | `Channel`, `Precheck`, logging macros | [Why logme is fast](Why-logme-is-fast), [Precheck example](Examples-Precheck) |
 | Sink-level filtering | Channel-level level/filter checks by design | `Channel`, `Routing`, `OutputFlags` | [Core Concepts](Core-Concepts), [Routing](Routing), [Message Filtering](Message-Filtering) |
 | Duplicate suppression | `_Once` macros and override repetition limits | `Logme.h`, `Override.h`, `Override.cpp` | [Override Scopes](Override-Scopes), [OneTime example](Examples-OneTime) |
+| Repeated-message aggregation | `_Collapse` and `_CollapseIgnore` macros | `Logme.h`, `Context.h`, `Context.cpp`, `Logger.cpp` | [Collapse Logging](Collapse) |
 | Rate-limited logging | `_Every(ms)` macros and override frequency limits | `Logme.h`, `Override.h`, `Override.cpp` | [Advanced Features](Advanced-Features), [OnceEvery example](Examples-OnceEvery) |
 | Rotating file sink | `FileBackend` size control, daily rotation, and part cleanup | `FileBackend`, `FileBackendConfig`, file IO classes | [File Backend](Backend-File), [File Rotation & Retention](File-Rotation) |
 | Total log directory size control | `DirectorySizeWatchdog` on the logger home directory | `DirectorySizeWatchdog`, `Logger` | [File Rotation & Retention](File-Rotation), [Configuration JSON](Configuration-JSON) |
@@ -44,9 +45,19 @@ If different outputs need different policies, the logme model is to use separate
 
 ### `_Once` and `_Every` instead of a duplicate-filter sink
 
-Some libraries implement duplicate suppression as a sink wrapper. logme implements repetition and frequency control at the call site through `_Once`, `_Every(ms)`, and override helpers such as `LOGME_ONCE4THIS`, `LOGME_EVERY4THIS`, `LOGME_ONCE4CALL`, and `LOGME_EVERY4CALL`.
+Some libraries implement duplicate suppression as a sink wrapper. logme implements repetition and frequency control at the call site through `_Once`, `_Every(ms)`, `_Collapse`, `_CollapseIgnore`, and override helpers such as `LOGME_ONCE4THIS`, `LOGME_EVERY4THIS`, `LOGME_ONCE4CALL`, and `LOGME_EVERY4CALL`.
 
 This keeps the decision close to the log statement and can reject repeated messages before formatting, routing, or backend delivery.
+
+
+
+### `_Collapse` and `_CollapseIgnore` for repeated-message aggregation
+
+`_Once` and `_Every` either suppress or time-limit a call site. `_Collapse` is different: it writes the first occurrence, suppresses consecutive repeats, and then writes a summary when the repeat count reaches the configured limit.
+
+`_CollapseIgnore` adds regex-based normalization before comparison. This is useful for messages that differ only by volatile substrings such as request ids, timestamps, counters, or correlation ids.
+
+This is intentionally a call-site feature rather than a backend duplicate filter, so repeated records can be stopped before backend delivery.
 
 ### File rotation is part of FileBackend
 
