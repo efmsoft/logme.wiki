@@ -39,7 +39,7 @@ The backend supports two separate mechanisms:
 
 ### Size truncation
 
-`max-size` limits the physical file size.
+`max-size` limits the physical file size. It accepts either a plain byte count or the common byte-size syntax documented in [Utility Helpers](Utility-Helpers).
 Before writing a batch, the backend truncates the file to the configured size if
 needed.
 

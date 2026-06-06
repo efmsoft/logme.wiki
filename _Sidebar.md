@@ -53,6 +53,7 @@
 - [logmeobf](Logmeobf)
 
 ## Reference
+- [Utility Helpers](Utility-Helpers)
 - [Threading Model](Threading-Model)
 - [Performance](Performance)
 - [Why logme is fast](Why-logme-is-fast)

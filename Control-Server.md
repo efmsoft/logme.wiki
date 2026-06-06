@@ -253,6 +253,8 @@ Supported add options include:
 
 Option availability depends on backend type. For example, `--async` is only supported by `ConsoleBackend`, `--timeout` applies to `SharedFileBackend`, and `--policy` applies to `BufferBackend`.
 
+`--max-size` uses the same byte-size parser as JSON configuration (`64Mb`, `1Gb`, `512Kb`, or a plain byte count). `--timeout` uses the same interval parser (`100ms`, `30s`, `5min`, `1h`, or a plain millisecond count).
+
 Runtime backend creation is useful for diagnostics, but it is still not a replacement for full configuration management.
 
 ### `subsystem`

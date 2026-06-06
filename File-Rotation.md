@@ -49,6 +49,8 @@ See [File Backend](Backend-File) and [Configuration JSON](Configuration-JSON).
 
 This is a file backend setting. It is not the same thing as limiting the total size of a log directory.
 
+`max-size` accepts either a plain byte count or the common byte-size suffixes documented in [Utility Helpers](Utility-Helpers), for example `512Kb`, `64Mb`, or `1Gb`.
+
 ---
 
 ## Daily rotation

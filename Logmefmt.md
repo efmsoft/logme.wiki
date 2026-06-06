@@ -14,8 +14,8 @@ Usage:
   logmefmt --input text|json|xml --output text|json|xml [options]
 
 Options:
-  --input FORMAT          Input format: text, json, xml
-  --output FORMAT         Output format: text, json, xml
+  --input FORMAT          Input format: text, json, jsonl, xml
+  --output FORMAT         Output format: text, json, jsonl, xml
   --in FILE               Read from FILE instead of stdin
   --out FILE              Write to FILE instead of stdout
   --finalize              Complete JSON/XML output document
@@ -27,6 +27,8 @@ Options:
 ```
 
 Running `logmefmt` without arguments prints the same help and exits. It does not wait for input from stdin by default.
+
+`jsonl` is accepted as an alias for `json`. Without `--finalize`, JSON output is a JSON-lines style stream. With `--finalize`, the tool writes a complete JSON array.
 
 ---
 

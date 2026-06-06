@@ -84,6 +84,8 @@ The optional `watch-dog` object configures directory cleanup:
 
 Supported watchdog fields are `enable`, `max-size`, `check-periodicity`, and `file-extension`. Sizes may be integers or strings with supported byte-size suffixes. Intervals may be integers or strings with supported time suffixes.
 
+See [Size and interval values](#size-and-interval-values) below for the exact suffix syntax.
+
 The watchdog is not a per-file rotation mechanism. It monitors total size in the home directory for configured extensions and deletes old matching files that are not currently in use by registered `FileBackend` instances.
 
 ## `structured_fields`
@@ -111,6 +113,43 @@ Structured output field names are global. The parser accepts these keys, case-in
 `processid` and `threadid` are also accepted aliases. Unsupported structured field names are logged as warnings and ignored. A supported field with a non-string value is an error.
 
 These names affect `Context::ApplyJson()` and `Context::ApplyXml()`. They do not rename fields in text output.
+
+## Size and interval values
+
+Several JSON fields accept either an integer or a string with a suffix. Integer byte-size values are interpreted as bytes. Integer interval values are interpreted as milliseconds.
+
+Byte-size strings are parsed by `Logme::GetByteSize()` / `Logme::ParseByteSize()`. Supported suffixes are case-insensitive:
+
+| Suffixes | Meaning |
+|---|---:|
+| `b` | bytes |
+| `Kb`, `Kib`, `K` | 1024 bytes |
+| `Mb`, `Mib`, `M` | 1024 * 1024 bytes |
+| `Gb`, `Gib`, `G` | 1024 * 1024 * 1024 bytes |
+
+Interval strings are parsed by `Logme::GetInterval()` / `Logme::ParseInterval()`. Supported suffixes are case-insensitive:
+
+| Suffixes | Meaning |
+|---|---:|
+| `ms`, `millisecond`, `milliseconds` | milliseconds |
+| `s`, `sec`, `second`, `seconds` | seconds |
+| `m`, `min`, `minute`, `minutes` | minutes |
+| `h`, `hour`, `hours` | hours |
+| `d`, `day`, `days` | days |
+| `w`, `week`, `weeks` | weeks |
+
+Examples:
+
+```json
+{
+  "max-size": "64Mb",
+  "queue-byte-limit": "8Mb",
+  "timeout": "10s",
+  "check-periodicity": "5min"
+}
+```
+
+The same parser is used by runtime control commands. The reverse formatting helpers are documented in [Utility Helpers](Utility-Helpers).
 
 ## `flags`
 
@@ -212,7 +251,7 @@ The current `FileBackendConfig::Parse()` supports:
 
 - `file` — string, required
 - `append` — boolean, default `true`
-- `max-size` — integer or size string, default `FileBackend::GetMaxSizeDefault()`
+- `max-size` — integer or size string, default `FileBackend::GetMaxSizeDefault()`; see [Size and interval values](#size-and-interval-values)
 - `rotation` — string; `daily` enables daily rotation, other values leave it disabled
 - `max-parts` — integer, default `2`
 
@@ -239,7 +278,7 @@ The backend supports async delivery through the Windows Event Log manager. On no
 
 - `async` — boolean
 - `queue-record-limit` — integer maximum number of queued console records
-- `queue-byte-limit` — integer or size string maximum queued console bytes
+- `queue-byte-limit` — integer or size string maximum queued console bytes; see [Size and interval values](#size-and-interval-values)
 - `overflow-policy` — string: `block`, `drop-new`, or `drop-oldest`
 
 These settings affect the process-wide console manager behavior used by asynchronous console output.

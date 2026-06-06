@@ -29,7 +29,9 @@ The supported configuration keys are `file`, `max-size`, and `timeout`. The `fil
 
 `max-size` limits the resulting file size through truncation logic; it should not be confused with daily rotation in `FileBackend`. `timeout` controls how long the backend is willing to wait while opening the file.
 
-One parser detail should be reviewed before documenting timeout defaults too strongly: the current `timeout` parsing calls `GetInterval()` with `MaxSize` as the default argument rather than `Timeout`.
+`max-size` accepts the common byte-size syntax (`64Mb`, `1Gb`, or a plain byte count). `timeout` accepts the common interval syntax (`100ms`, `30s`, `5min`, or a plain millisecond count). See [Utility Helpers](Utility-Helpers) for the parser details.
+
+Implementation note: the current parser passes `MaxSize` as the fallback value when converting a present but invalid string `timeout`. Valid timeout strings are parsed normally, and a missing `timeout` keeps the constructor default.
 
 ## What it does not do
 
