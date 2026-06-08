@@ -25,7 +25,7 @@ LogmeW_CollapseIgnore("request_id=[0-9]+", 10, "request_id=%llu backend is still
 
 `..._Once` prints only the first matching call.  
 `..._Every(ms, ...)` prints at most once per specified interval.  
-`..._Collapse(limit, ...)` writes the first occurrence and then aggregates consecutive repeated messages at the call site.  
+`..._Collapse(limit, ...)` writes the first occurrence and then aggregates repeated attempts with the same comparison key at the same call site.  
 `..._CollapseIgnore(ignoreRegex, limit, ...)` does the same comparison after removing regex-matched volatile substrings from the formatted message.
 
 The same idea is also available through override scopes such as `LOGME_ONCE4THIS`, `LOGME_EVERY4THIS`, `LOGME_ONCE4CALL`, and `LOGME_EVERY4CALL`. Collapse is implemented separately through `CollapseContextCache` and `Context::ApplyCollapse()`.

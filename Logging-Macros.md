@@ -189,7 +189,7 @@ The regex-normalized forms are:
 - `LogmeE_CollapseIgnore(ignoreRegex, limit, ...)`
 - `LogmeC_CollapseIgnore(ignoreRegex, limit, ...)`
 
-`LogmeX_Collapse` compares the final formatted message text. `LogmeX_CollapseIgnore` removes substrings matched by `ignoreRegex` before comparing, but still prints the original formatted message.
+`LogmeX_Collapse` compares the final formatted message text at the macro call site. Other log records written between two attempts do not reset that call site. `LogmeX_CollapseIgnore` removes substrings matched by `ignoreRegex` before comparing, but still prints the original formatted message.
 
 See [[Collapse Logging|Collapse]] for the full behavior and usage guidance.
 
@@ -217,7 +217,7 @@ Because trace points are controlled by location pattern and have counters, they 
 - empty call returns stream form
 - `g` suffix avoids local/member `CH` lookup
 - explicit `ChannelPtr` enables the strongest early runtime precheck
-- collapse macros aggregate consecutive repeated messages at the call site; see [Collapse Logging](Collapse)
+- collapse macros aggregate repeated attempts at the call site; see [Collapse Logging](Collapse)
 - trace point macros are runtime-controlled diagnostics; see [Trace Points](Trace-Points)
 
 

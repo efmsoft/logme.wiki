@@ -173,7 +173,7 @@ There are `fLogmeX_Once` and `fLogmeX_Every` variants for `std::format` style as
 
 ## Use `_Collapse` when repeated messages should be aggregated
 
-`_Once` and `_Every` are good when the decision is time-based or one-time. Use `_Collapse` when the first occurrence should be visible immediately, but consecutive repeats should be summarized instead of printed one by one.
+`_Once` and `_Every` are good when the decision is time-based or one-time. Use `_Collapse` when the first occurrence should be visible immediately, but repeated attempts from the same log statement should be summarized instead of printed one by one.
 
 ```cpp
 LogmeW_Collapse(10, "backend is still unavailable");
@@ -196,7 +196,7 @@ Choose between the repetition-control macros like this:
 |---|---|
 | Show only the first occurrence | `LogmeX_Once(...)` |
 | Show periodically by time interval | `LogmeX_Every(ms, ...)` |
-| Show the first occurrence and summarize identical consecutive repeats | `LogmeX_Collapse(limit, ...)` |
+| Show the first occurrence and summarize repeated attempts at the same call site | `LogmeX_Collapse(limit, ...)` |
 | Summarize repeats while ignoring ids, timestamps, counters, or other volatile text | `LogmeX_CollapseIgnore(ignoreRegex, limit, ...)` |
 
 See [[Collapse Logging|Collapse]] for exact behavior.

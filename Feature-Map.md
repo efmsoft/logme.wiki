@@ -53,7 +53,7 @@ This keeps the decision close to the log statement and can reject repeated messa
 
 ### `_Collapse` and `_CollapseIgnore` for repeated-message aggregation
 
-`_Once` and `_Every` either suppress or time-limit a call site. `_Collapse` is different: it writes the first occurrence, suppresses consecutive repeats, and then writes a summary when the repeat count reaches the configured limit.
+`_Once` and `_Every` either suppress or time-limit a call site. `_Collapse` is different: it writes the first occurrence, suppresses repeated attempts with the same comparison key at that call site, and then writes a summary when the repeat count reaches the configured limit.
 
 `_CollapseIgnore` adds regex-based normalization before comparison. This is useful for messages that differ only by volatile substrings such as request ids, timestamps, counters, or correlation ids.
 
