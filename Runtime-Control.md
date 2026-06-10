@@ -101,6 +101,42 @@ See [Trace Points](Trace-Points).
 
 ---
 
+
+## Startup environment control
+
+Runtime control commands can also be applied during startup from environment variables, but only when the application explicitly calls `Logger::ApplyEnvironmentControl()`. logme does not read `LOGME_CONTROL` automatically.
+
+Example environment value:
+
+```bash
+LOGME_CONTROL="channel --enable http; level --channel http debug; trace enable *WorkerLoop*"
+```
+
+The string is split into separate commands by `;`, and each command is executed through the policy-aware control API. The default environment policy is `ControlPolicy::Safe()`.
+
+This is useful for service managers, containers, CI jobs, and diagnostic launch scripts where a process should start with temporary logging overrides without changing its normal JSON configuration.
+
+See [Environment Control](Environment-Control) and [Control Policies](Control-Policies).
+
+---
+
+## Policy-aware control calls
+
+Application code can execute control commands with an explicit `ControlPolicy`:
+
+```cpp
+std::string response = Logme::Instance->Control(
+  "level --channel net debug",
+  Logme::ControlPolicy::Safe()
+);
+```
+
+The old `Control(command)` overload remains available and uses full control for compatibility. Use the policy-aware overload when commands come from a restricted source such as environment variables, a UI, a plugin, or a custom management endpoint.
+
+See [Control Policies](Control-Policies).
+
+---
+
 ## Configuration reload vs runtime control
 
 JSON configuration and runtime control solve different problems.

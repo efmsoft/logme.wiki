@@ -17,7 +17,7 @@ This example shows object-scoped one-time logging.
 ## Console output
 
 ```text
-2026-06-03 16:33:14:674 W Test::Method(): something went wrong!!!
+2026-06-10 14:51:46:078 W Test::Method(): something went wrong!!!
 ```
 
 ## Source code

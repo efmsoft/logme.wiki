@@ -12,9 +12,9 @@ The example formats the record with the owning channel flags and prints it from 
 ## Console output
 
 ```text
-callback[1]: 2026-06-03 16:33:07:985   main(): first callback record: 1
+callback[1]: 2026-06-10 14:51:39:870   main(): first callback record: 1
 
-callback[2]: 2026-06-03 16:33:07:985 W main(): second callback record
+callback[2]: 2026-06-10 14:51:39:870 W main(): second callback record
 
 records captured by callback: 2
 ```

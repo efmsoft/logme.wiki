@@ -32,13 +32,13 @@ When you need even more control, `LogmeI_Do(...)` lets you put the preparation c
 ## Console output
 
 ```text
-2026-06-03 16:33:14:864   main(): Precheck example
-2026-06-03 16:33:14:864   main(): ExpensiveText() was evaluated
-2026-06-03 16:33:14:864   main(): ExpensiveText() calls after both messages: 1
-2026-06-03 16:33:14:864   main(): PrepareValue() calls after inactive LogmeI_Do: 0
-2026-06-03 16:33:14:864   main(): active prepared=42
-2026-06-03 16:33:14:864   main(): PrepareValue() calls after active LogmeI_Do: 1
-2026-06-03 16:33:14:864   main(): std::format prepared=42
+2026-06-10 14:51:46:239   main(): Precheck example
+2026-06-10 14:51:46:239   main(): ExpensiveText() was evaluated
+2026-06-10 14:51:46:239   main(): ExpensiveText() calls after both messages: 1
+2026-06-10 14:51:46:239   main(): PrepareValue() calls after inactive LogmeI_Do: 0
+2026-06-10 14:51:46:239   main(): active prepared=42
+2026-06-10 14:51:46:239   main(): PrepareValue() calls after active LogmeI_Do: 1
+2026-06-10 14:51:46:239   main(): std::format prepared=42
 ```
 
 ## Source code

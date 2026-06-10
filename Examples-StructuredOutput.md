@@ -23,11 +23,11 @@ Use `logmefmt --finalize` when the stream must be converted into a complete JSON
 ## Console output
 
 ```text
-2026-06-03 16:33:15:065   PrintMessage(): text format
-{"timestamp":"2026-06-03 16:33:15:065","level":"info","channel":"","method":"PrintMessage","message":"json format"}
-{"timestamp":"2026-06-03 16:33:15:065","lvl":"info","channel":"","method":"PrintMessage","msg":"json with custom field names"}
-<event><timestamp>2026-06-03 16:33:15:065</timestamp><level>info</level><channel></channel><method>PrintMessage</method><message>xml format</message></event>
-2026-06-03 16:33:15:065   {} PrintMessage(): text format again
+2026-06-10 14:51:46:381   PrintMessage(): text format
+{"timestamp":"2026-06-10 14:51:46:381","level":"info","channel":"","method":"PrintMessage","message":"json format"}
+{"timestamp":"2026-06-10 14:51:46:381","lvl":"info","channel":"","method":"PrintMessage","msg":"json with custom field names"}
+<event><timestamp>2026-06-10 14:51:46:381</timestamp><level>info</level><channel></channel><method>PrintMessage</method><message>xml format</message></event>
+2026-06-10 14:51:46:381   {} PrintMessage(): text format again
 ```
 
 ## Source code

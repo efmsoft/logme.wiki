@@ -20,7 +20,7 @@ This example shows how to dump a binary buffer as text.
 ## Console output
 
 ```text
-2026-06-03 16:33:08:985   main(): C-style, offset=0, lineLimit=8
+2026-06-10 14:51:40:263   main(): C-style, offset=0, lineLimit=8
  4c 6f 72 65 6d 20 69 70 73 75 6d 20 64 6f 6c 6f | Lorem ipsum dolo
  72 20 73 69 74 20 61 6d 65 74 2c 20 63 6f 6e 73 | r sit amet, cons
  65 63 74 65 74 75 72 20 61 64 69 70 69 73 63 69 | ectetur adipisci
@@ -28,7 +28,7 @@ This example shows how to dump a binary buffer as text.
  ff 09 0a 00 0c 0d 0e ff 00 11 12 13 14 00 ff 17 | ................
  18 19 00 1b 1c ff 1e 00 20 53 65 64 20 64 6f 20 | ........ Sed do 
  65 69 75 73                                     | eius
-2026-06-03 16:33:08:985   main(): C-style, offset=4, lineLimit=8
+2026-06-10 14:51:40:263   main(): C-style, offset=4, lineLimit=8
      4c 6f 72 65 6d 20 69 70 73 75 6d 20 64 6f 6c 6f | Lorem ipsum dolo
      72 20 73 69 74 20 61 6d 65 74 2c 20 63 6f 6e 73 | r sit amet, cons
      65 63 74 65 74 75 72 20 61 64 69 70 69 73 63 69 | ectetur adipisci
@@ -36,7 +36,7 @@ This example shows how to dump a binary buffer as text.
      ff 09 0a 00 0c 0d 0e ff 00 11 12 13 14 00 ff 17 | ................
      18 19 00 1b 1c ff 1e 00 20 53 65 64 20 64 6f 20 | ........ Sed do 
      65 69 75 73                                     | eius
-2026-06-03 16:33:08:985   main(): fmt-style, offset=0, lineLimit=8
+2026-06-10 14:51:40:263   main(): fmt-style, offset=0, lineLimit=8
  4c 6f 72 65 6d 20 69 70 73 75 6d 20 64 6f 6c 6f | Lorem ipsum dolo
  72 20 73 69 74 20 61 6d 65 74 2c 20 63 6f 6e 73 | r sit amet, cons
  65 63 74 65 74 75 72 20 61 64 69 70 69 73 63 69 | ectetur adipisci
@@ -44,7 +44,7 @@ This example shows how to dump a binary buffer as text.
  ff 09 0a 00 0c 0d 0e ff 00 11 12 13 14 00 ff 17 | ................
  18 19 00 1b 1c ff 1e 00 20 53 65 64 20 64 6f 20 | ........ Sed do 
  65 69 75 73                                     | eius
-2026-06-03 16:33:08:985   main(): fmt-style, offset=8, lineLimit=4
+2026-06-10 14:51:40:263   main(): fmt-style, offset=8, lineLimit=4
          4c 6f 72 65 6d 20 69 70 73 75 6d 20 64 6f 6c 6f | Lorem ipsum dolo
          72 20 73 69 74 20 61 6d 65 74 2c 20 63 6f 6e 73 | r sit amet, cons
          65 63 74 65 74 75 72 20 61 64 69 70 69 73 63 69 | ectetur adipisci

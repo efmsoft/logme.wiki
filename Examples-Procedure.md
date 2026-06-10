@@ -18,16 +18,16 @@ This example shows procedure logging helpers and custom value formatting.
 ## Console output
 
 ```text
-2026-06-03 16:33:14:965   main(): Procedure macros and custom printers example
-2026-06-03 16:33:14:965   >> Sum(): a=10, b=32
-2026-06-03 16:33:14:965   << Sum(): 42
-2026-06-03 16:33:14:965   main(): Sum returned 42
-2026-06-03 16:33:14:965   >> MakePoint(): x=7, y=9
-2026-06-03 16:33:14:965   << MakePoint(): Point(7, 9)
-2026-06-03 16:33:14:965   main(): MakePoint returned Point(7,9)
-2026-06-03 16:33:14:965   >> DoWork(): name=job, count=3
-2026-06-03 16:33:14:965   << DoWork()
-2026-06-03 16:33:14:965 W LibraryFunctionThatDoesNotKnowTheChannel(): This message goes to the thread channel if it is set.
+2026-06-10 14:51:46:315   main(): Procedure macros and custom printers example
+2026-06-10 14:51:46:315   >> Sum(): a=10, b=32
+2026-06-10 14:51:46:315   << Sum(): 42
+2026-06-10 14:51:46:315   main(): Sum returned 42
+2026-06-10 14:51:46:315   >> MakePoint(): x=7, y=9
+2026-06-10 14:51:46:315   << MakePoint(): Point(7, 9)
+2026-06-10 14:51:46:315   main(): MakePoint returned Point(7,9)
+2026-06-10 14:51:46:315   >> DoWork(): name=job, count=3
+2026-06-10 14:51:46:315   << DoWork()
+2026-06-10 14:51:46:315 W LibraryFunctionThatDoesNotKnowTheChannel(): This message goes to the thread channel if it is set.
 ```
 
 ## Source code

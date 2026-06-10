@@ -24,13 +24,13 @@ This example shows how to use logme from a pure C translation unit.
 ## Console output
 
 ```text
-2026-06-03 16:33:08:211 D main(): C debug message: 1
-2026-06-03 16:33:08:211   main(): C info message: text
-2026-06-03 16:33:08:211 W main(): C warning in a named channel
-2026-06-03 16:33:08:211 E Error: main(): C error with subsystem
-2026-06-03 16:33:08:211 C Critical: main(): C critical message
-2026-06-03 16:33:08:211   main(): conditional C message
-2026-06-03 16:33:08:211   this C override message is printed once
+2026-06-10 14:51:39:958 D main(): C debug message: 1
+2026-06-10 14:51:39:958   main(): C info message: text
+2026-06-10 14:51:39:958 W main(): C warning in a named channel
+2026-06-10 14:51:39:958 E Error: main(): C error with subsystem
+2026-06-10 14:51:39:958 C Critical: main(): C critical message
+2026-06-10 14:51:39:958   main(): conditional C message
+2026-06-10 14:51:39:958   this C override message is printed once
 ```
 
 ## Source code

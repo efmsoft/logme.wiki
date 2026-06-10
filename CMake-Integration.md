@@ -22,119 +22,96 @@ separate component. C projects include the same public header:
 
 ---
 
-## Compile-Time Definitions
+## Top-level CMake options
 
-logme behavior is controlled via several compile-time definitions.
-These affect functionality, integration, and output capabilities.
+The repository root `CMakeLists.txt` exposes these options:
+
+```cmake
+-DLOGME_BUILD_EXAMPLES=ON|OFF
+-DLOGME_BUILD_TESTS=ON|OFF
+-DLOGME_BUILD_STATIC=ON|OFF
+-DLOGME_BUILD_DYNAMIC=ON|OFF
+-DLOGME_BUILD_TOOLS=ON|OFF
+-DLOGME_ENABLE_INSTALL=ON|OFF
+-DUSE_JSONCPP=AUTO|ON|OFF
+-DLOGME_FMT_FORMAT=AUTO|ON|OFF
+-DLOGME_STD_FORMAT=AUTO|ON|OFF
+```
+
+Defaults are intended for repository builds: examples, tests, tools, static library, dynamic library, and install rules are enabled. Projects embedding logme as a subdirectory often disable everything they do not need:
+
+```cmake
+set(LOGME_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(LOGME_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(LOGME_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(LOGME_BUILD_DYNAMIC OFF CACHE BOOL "" FORCE)
+set(LOGME_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
+
+add_subdirectory(external/logme)
+```
+
+When both static and dynamic targets are built from the root project, install/package rules are intentionally limited. For packaging, build the variant you intend to install.
 
 ---
+
+## JSON configuration support
+
+`USE_JSONCPP` is a CMake cache option, not just a manual compile definition in the current build system. It accepts three values:
+
+- `AUTO` — use JsonCpp when `JsonCpp::JsonCpp` is found
+- `ON` — require JsonCpp and fail configuration when it is not available
+- `OFF` — build without JSON configuration support
+
+Example:
+
+```cmake
+cmake -S . -B build -DUSE_JSONCPP=ON
+```
+
+When JSON support is disabled, `Logger::LoadConfiguration()` reports that JSON configuration support is not enabled.
+
+---
+
+## Compile-time definitions used by applications
+
+Some settings are still application-side compile definitions rather than root CMake options.
 
 ### `LOGME_INRELEASE`
 
 Enables logging in **Release** builds.
 
-By default, logging may be reduced or disabled in Release configurations.
-Defining `LOGME_INRELEASE` keeps logging calls active and routes them through
-the normal filtering and routing pipeline.
+By default, logging may be reduced or disabled in Release configurations. Defining `LOGME_INRELEASE` keeps logging calls active and routes them through the normal filtering and routing pipeline.
 
 ```cmake
-add_compile_definitions(LOGME_INRELEASE)
+target_compile_definitions(myapp PRIVATE LOGME_INRELEASE)
 ```
 
 Typical use cases:
-- Production diagnostics
-- Server-side logging
-- Long-running services
 
----
-
-### `USE_ALLSTAT`
-
-Enables integration with **allstat**, a companion library by **efmsoft**:
-
-https://github.com/efmsoft/allstat
-
-The allstat library provides symbolic decoding of operating system
-status and error codes, converting numeric values into readable
-constant names.
-
-For example, on Windows it allows printing errors like:
-
-```
-ERROR_FILE_NOT_FOUND
-```
-
-instead of raw numeric codes.
-
-Example:
-
-```cpp
-#include <windows.h>
-#include <Logme/Logme.h>
-
-int main()
-{
-  HANDLE h = CreateFileA(
-    "non-existent file",
-    GENERIC_READ,
-    FILE_SHARE_READ,
-    nullptr,
-    OPEN_EXISTING,
-    0,
-    nullptr
-  );
-
-  if (h == INVALID_HANDLE_VALUE)
-  {
-    LogmeE("Unable to open file. Error: %s", OSERR2);
-  }
-  return 1;
-}
-```
-
-When `USE_ALLSTAT` is enabled, helpers such as `OSERR2`
-expand into human-readable symbolic error names.
-
-```cmake
-add_compile_definitions(USE_ALLSTAT)
-```
-
----
-
-### `USE_JSONCPP`
-
-Enables support for **JSON-based configuration files**.
-
-When `USE_JSONCPP` is **not** defined:
-- JSON configuration loading is disabled
-- configuration loading functions effectively do nothing
-
-When defined:
-- JSON configuration files can be loaded
-- runtime reconfiguration becomes available
-
-```cmake
-add_compile_definitions(USE_JSONCPP)
-```
-
-Enable this option only if JSON-based configuration is required.
-
----
+- production diagnostics
+- server-side logging
+- long-running services
 
 ### `USE_LOGME_SHARED`
 
-Controls whether logme is built and used as a **shared library**.
+Controls whether an application imports logme as a **shared library**.
 
-- Defined → shared library (`.dll` / `.so`)
-- Not defined → static library
+- defined → shared library import/export path (`.dll` / `.so`)
+- not defined → static library path
 
-This definition **must be consistent** between logme itself and all targets
-that link against it.
+This definition must be consistent between logme itself and all targets that link against it.
 
 ```cmake
-add_compile_definitions(USE_LOGME_SHARED)
+target_compile_definitions(myapp PRIVATE USE_LOGME_SHARED)
 ```
 
+### `USE_ALLSTAT`
+
+Enables integration with **allstat**, a companion efmsoft library for symbolic operating-system status decoding. When enabled, helpers such as `OSERR2` can expand numeric errors into names such as `ERROR_FILE_NOT_FOUND`.
+
+```cmake
+target_compile_definitions(myapp PRIVATE USE_ALLSTAT)
+```
 
 ---
 

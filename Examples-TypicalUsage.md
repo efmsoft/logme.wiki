@@ -56,23 +56,23 @@ The binaries are placed in the examples output directory used by the main build.
 
 ```text
 $ TypicalUsageOutOfBox
-2026-06-03 16:33:15:398   main(): application started with default logme configuration
-2026-06-03 16:33:15:398   ProcessRequest(): request 1001 accepted
-2026-06-03 16:33:15:398 W ProcessRequest(): request 1001 took longer than expected
-2026-06-03 16:33:15:398 E Error: main(): example error record
+2026-06-10 14:51:46:613   main(): application started with default logme configuration
+2026-06-10 14:51:46:613   ProcessRequest(): request 1001 accepted
+2026-06-10 14:51:46:613 W ProcessRequest(): request 1001 took longer than expected
+2026-06-10 14:51:46:613 E Error: main(): example error record
 
 $ TypicalUsageCodeConfiguration
-2026-06-03 16:33:15:508   main(): application started with code configuration
-2026-06-03 16:33:15:508   ProcessRequest(): request 1001 accepted
-2026-06-03 16:33:15:508 D ProcessRequest(): request 1001 loaded cached profile
-2026-06-03 16:33:15:508 W ProcessRequest(): request 1001 took longer than expected
-2026-06-03 16:33:15:508 E Error: main(): example error record
+2026-06-10 14:51:46:682   main(): application started with code configuration
+2026-06-10 14:51:46:682   ProcessRequest(): request 1001 accepted
+2026-06-10 14:51:46:682 D ProcessRequest(): request 1001 loaded cached profile
+2026-06-10 14:51:46:682 W ProcessRequest(): request 1001 took longer than expected
+2026-06-10 14:51:46:682 E Error: main(): example error record
 
 $ TypicalUsageConfigFile
-2026-06-03 16:33:15:603   main(): application started with embedded configuration
-2026-06-03 16:33:15:603   ProcessRequest(): request 1001 accepted
-2026-06-03 16:33:15:603 W ProcessRequest(): request 1001 took longer than expected
-2026-06-03 16:33:15:603 E Error: main(): example error record
+2026-06-10 14:51:46:786   main(): application started with embedded configuration
+2026-06-10 14:51:46:786   ProcessRequest(): request 1001 accepted
+2026-06-10 14:51:46:786 W ProcessRequest(): request 1001 took longer than expected
+2026-06-10 14:51:46:786 E Error: main(): example error record
 ```
 
 ## Source code

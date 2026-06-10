@@ -15,7 +15,7 @@
 
 ## Architecture
 - [Overview](Architecture)
-- [Channel Hierarchy](Channel-Hierarchy)
+- [Channel Links](Channel-Hierarchy)
 - [Routing](Routing)
 - [Subsystems](Subsystems)
 - [Error Channel](Error-Channel)
@@ -33,6 +33,7 @@
 - [File Backend](Backend-File)
 - [File Rotation & Retention](File-Rotation)
 - [Buffer Backend](Backend-Buffer)
+- [Ring Buffer Backend](Backend-RingBuffer)
 - [SharedFile Backend](Backend-SharedFile)
 - [Callback Backend](Backend-Callback)
 - [Windows Event Log Backend](Backend-WindowsEventLog)
@@ -43,6 +44,8 @@
 - [Configuration](Configuration)
 - [Configuration JSON](Configuration-JSON)
 - [Control Server](Control-Server)
+- [Environment Control](Environment-Control)
+- [Control Policies](Control-Policies)
 - [Trace Points](Trace-Points)
 - [Message Filtering](Message-Filtering)
 
@@ -54,6 +57,7 @@
 
 ## Reference
 - [Utility Helpers](Utility-Helpers)
+- [Recent-History Capture](Recent-History-Capture)
 - [Threading Model](Threading-Model)
 - [Performance](Performance)
 - [Why logme is fast](Why-logme-is-fast)
@@ -73,6 +77,7 @@
 - [Collapse](Examples-Collapse)
 - [DumpBuffer](Examples-DumpBuffer)
 - [DynamicControl](Examples-DynamicControl)
+- [EnvironmentControl](Examples-EnvironmentControl)
 - [FormatApi](Examples-FormatApi)
 - [Multithread](Examples-Multithread)
 - [OnceEvery](Examples-OnceEvery)

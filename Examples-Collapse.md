@@ -47,14 +47,14 @@ LogmeI_CollapseIgnore(
 ## Console output
 
 ```text
-2026-06-03 16:33:08:794 W SameText(): network error: connection refused
-2026-06-03 16:33:08:794 I SameText(): retry loop is still active, attempt 0
-2026-06-03 16:33:08:795 I SameText(): retry loop is still active, attempt 1
-2026-06-03 16:33:08:796 I SameText(): retry loop is still active, attempt 2
-2026-06-03 16:33:08:797 W SameText(): repeated 3 times: network error: connection refused
-2026-06-03 16:33:08:797 I SameText(): retry loop is still active, attempt 3
-2026-06-03 16:33:08:797 E Error: IgnoreCorrelationId(): request failed: correlation-id=0, network error: connection refused
-2026-06-03 16:33:08:797 E Error: IgnoreCorrelationId(): repeated 2 times: request failed: correlation-id=2, network error: connection refused
+2026-06-10 14:51:40:170 W SameText(): network error: connection refused
+2026-06-10 14:51:40:170   SameText(): retry loop is still active, attempt 0
+2026-06-10 14:51:40:170   SameText(): retry loop is still active, attempt 1
+2026-06-10 14:51:40:170   SameText(): retry loop is still active, attempt 2
+2026-06-10 14:51:40:170 W SameText(): repeated 3 times: network error: connection refused
+2026-06-10 14:51:40:170   SameText(): retry loop is still active, attempt 3
+2026-06-10 14:51:40:170 E Error: IgnoreCorrelationId(): request failed: correlation-id=0, network error: connection refused
+2026-06-10 14:51:40:170 E Error: IgnoreCorrelationId(): repeated 2 times: request failed: correlation-id=2, network error: connection refused
 ```
 
 ## Source code

@@ -35,6 +35,18 @@ When deployed behind a trusted reverse proxy or CDN, use `--trust-proxy-headers`
 
 The Logs tab is also security-sensitive. It is read-only and restricted to the target process home directory and configured log extensions, but log files may contain operational or customer data. Treat access to `logmeweb` as access to production diagnostics.
 
+## Environment Control
+
+Environment control is disabled by default. logme reads `LOGME_CONTROL` and related variables only when the application explicitly calls `Logger::ApplyEnvironmentControl()`.
+
+This is a security boundary: an environment variable must not be able to enable environment control by itself. Do not add a JSON switch that silently enables this behavior. The application code should decide whether the process environment is trusted enough for startup control commands.
+
+When enabling environment control, prefer `ControlPolicy::Safe()` unless the launch environment is fully trusted. Use `Diagnostic()` or `Full()` only for controlled service-manager, CI, or developer workflows.
+
+Environment command failures and policy rejections are logged through `CHINT`. Avoid logging full command text at high levels when commands may contain paths or operational details.
+
+See [Environment Control](Environment-Control) and [Control Policies](Control-Policies).
+
 ## Log Obfuscation on Disk
 
 logme supports **on‑disk log obfuscation** to protect log files from offline analysis.

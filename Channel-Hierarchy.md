@@ -1,4 +1,4 @@
-# Channel Hierarchy
+# Channel Links and Routing Chains
 
 Channels in logme may be connected into routing chains, but they **do not form an inheritance hierarchy**.
 
@@ -16,9 +16,9 @@ For every channel:
 
 There is **no inheritance** of configuration between channels:
 
-- Child channels do **not** inherit `OutputFlags`
-- Child channels do **not** inherit `Level`
-- Child channels do **not** inherit enabled/disabled state
+- Linked source channels do **not** inherit `OutputFlags`
+- Linked source channels do **not** inherit `Level`
+- Linked source channels do **not** inherit enabled/disabled state
 
 ---
 
@@ -37,10 +37,10 @@ When a log message is emitted to a channel, the following steps occur:
    The channel processes the message using **its own** `OutputFlags`, backends,
    and formatting rules.
 
-4. **Parent propagation**  
-   If the channel has a parent, the message is forwarded to the parent channel,
+4. **Link propagation**  
+   If the channel has a link target, the message is forwarded to that linked channel,
    where the same sequence of checks and processing is applied again
-   using the **parent channel configuration**.
+   using the **linked channel configuration**.
 
 Each channel in the chain processes the message **independently**, based solely
 on its own configuration.
@@ -58,7 +58,7 @@ This distinction is important:
 
 As a result:
 - Multiple channels may output the same message differently
-- A parent channel may accept or reject messages independently of its children
+- A linked target channel may accept or reject messages independently of the source channel
 - Disabling a channel does not affect other channels in the routing chain
 
 ---

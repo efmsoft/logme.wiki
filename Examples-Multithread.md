@@ -19,36 +19,36 @@ This example shows how logme can be used from multiple threads.
 ## Console output
 
 ```text
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=0
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=1
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=2
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=3
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=4
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=5
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=6
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=7
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=8
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=9
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=10
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=11
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=12
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=13
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=14
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=15
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=16
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=17
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=18
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=19
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=20
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=21
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=22
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=23
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=24
-2026-06-03 16:33:12:330   Worker(): worker=0 msg=25
-2026-06-03 16:33:12:330   Worker(): worker=1 msg=0
-2026-06-03 16:33:12:330   Worker(): worker=2 msg=0
-2026-06-03 16:33:12:330   Worker(): worker=2 msg=1
-2026-06-03 16:33:12:330   Worker(): worker=2 msg=2
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=0
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=1
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=2
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=3
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=4
+2026-06-10 14:51:43:664   Worker(): worker=1 msg=0
+2026-06-10 14:51:43:664   Worker(): worker=2 msg=0
+2026-06-10 14:51:43:664   Worker(): worker=2 msg=1
+2026-06-10 14:51:43:664   Worker(): worker=3 msg=0
+2026-06-10 14:51:43:664   Worker(): worker=3 msg=1
+2026-06-10 14:51:43:664   Worker(): worker=3 msg=2
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=5
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=6
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=7
+2026-06-10 14:51:43:664   Worker(): worker=0 msg=8
+2026-06-10 14:51:43:664   Worker(): worker=1 msg=1
+2026-06-10 14:51:43:664   Worker(): worker=1 msg=2
+2026-06-10 14:51:43:664   Worker(): worker=1 msg=3
+2026-06-10 14:51:43:664   Worker(): worker=1 msg=4
+2026-06-10 14:51:43:664   Worker(): worker=1 msg=5
+2026-06-10 14:51:43:664   Worker(): worker=2 msg=2
+2026-06-10 14:51:43:664   Worker(): worker=2 msg=3
+2026-06-10 14:51:43:664   Worker(): worker=2 msg=4
+2026-06-10 14:51:43:664   Worker(): worker=2 msg=5
+2026-06-10 14:51:43:664   Worker(): worker=2 msg=6
+2026-06-10 14:51:43:664   Worker(): worker=3 msg=3
+2026-06-10 14:51:43:664   Worker(): worker=3 msg=4
+2026-06-10 14:51:43:664   Worker(): worker=3 msg=5
+2026-06-10 14:51:43:664   Worker(): worker=3 msg=6
+2026-06-10 14:51:43:664   Worker(): worker=3 msg=7
 ... output truncated, 3971 lines omitted ...
 ```
 

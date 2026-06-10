@@ -84,6 +84,24 @@ See [Runtime Control](Runtime-Control), [Control Server](Control-Server), [logme
 
 ---
 
+## Startup control from environment
+
+Applications can opt in to applying control commands from environment variables during startup. logme does not read those variables automatically; the application must call `ApplyEnvironmentControl()` and pass the desired policy and error mode.
+
+This makes environment overrides useful for controlled diagnostic launches without turning the process environment into an implicit configuration source.
+
+See [Environment Control](Environment-Control) and [Control Policies](Control-Policies).
+
+---
+
+## Recent-history capture
+
+`RingBufferBackend` can keep only the last N formatted records in memory. This can be used as backtrace-style log history: keep recent diagnostic context and dump it only after an error or failed request.
+
+See [Ring Buffer Backend](Backend-RingBuffer) and [Recent-History Capture](Recent-History-Capture).
+
+---
+
 ## Trace points
 
 Trace points are dormant diagnostic call sites that count hits while disabled and start writing normal log records only when enabled through runtime control. They are useful for production diagnostics where the call site should remain cheap and silent until an operator explicitly turns it on.

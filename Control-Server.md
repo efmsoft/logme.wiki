@@ -37,8 +37,7 @@ It does **not** expose the full JSON configuration language. Runtime control is 
   "control": {
     "enable": true,
     "interface": "127.0.0.1",
-    "port": 9010,
-    "pass": "secret"
+    "port": 9010
   }
 }
 ```
@@ -59,6 +58,8 @@ Discovery can also be configured under `control.discovery`:
 ```
 
 Discovery is used by [logmeweb](Logmeweb) to find local processes. It exposes endpoint metadata, not the password.
+
+The current JSON parser does not parse password or TLS material. Do not put `pass`, `password`, `cert`, or `key` in the JSON `control` block expecting them to configure the server. Use application code or another explicit runtime setup path for those fields.
 
 ### From C++ code
 
@@ -234,7 +235,7 @@ backend [--channel <name>] --add <type> [options]
 backend [--channel <name>] --delete <type>
 ```
 
-Type names are case-insensitive and accept common backend type names such as `console`, `debug`, `file`, `sharedfile`, and `buffer`.
+Type names are case-insensitive and accept common backend type names such as `console`, `debug`, `file`, `sharedfile`, `buffer`, and `ringbuffer`. Short aliases include `con`, `dbg`, `shared`, `sfile`, `buf`, `ring`, and `rbuf`.
 
 Supported add options include:
 
@@ -249,9 +250,10 @@ Supported add options include:
 --max-parts <count>
 --timeout <interval>
 --policy <policy>
+--max-items <count>
 ```
 
-Option availability depends on backend type. For example, `--async` is only supported by `ConsoleBackend`, `--timeout` applies to `SharedFileBackend`, and `--policy` applies to `BufferBackend`.
+Option availability depends on backend type. For example, `--async` is only supported by `ConsoleBackend`, `--timeout` applies to `SharedFileBackend`, `--policy` applies to `BufferBackend`, and `--max-items` applies to `RingBufferBackend`.
 
 `--max-size` uses the same byte-size parser as JSON configuration (`64Mb`, `1Gb`, `512Kb`, or a plain byte count). `--timeout` uses the same interval parser (`100ms`, `30s`, `5min`, `1h`, or a plain millisecond count).
 

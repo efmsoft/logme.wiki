@@ -9,35 +9,35 @@ The example first executes the code with trace points disabled, prints the colle
 ## Console output
 
 ```text
-2026-06-03 16:33:15:295   main(): Trace Points example
-2026-06-03 16:33:15:302   PrintControlResult(): control> trace list *:*:*
-2026-06-03 16:33:15:302   PrintControlResult(): off C:\Source\infra\logme\examples\TracePoints\TracePoints.cpp:ProcessItem:19 hits=2
-off C:\Source\infra\logme\examples\TracePoints\TracePoints.cpp:ProcessItem:15 hits=6
-off C:\Source\infra\logme\examples\TracePoints\TracePoints.cpp:RunWorkload:31 hits=6
-off C:\Source\infra\logme\examples\TracePoints\TracePoints.cpp:RunWorkload:27 hits=1
+2026-06-10 14:51:46:538   main(): Trace Points example
+2026-06-10 14:51:46:538   PrintControlResult(): control> trace list *:*:*
+2026-06-10 14:51:46:538   PrintControlResult(): off C:\Users\TRITON 17X\AppData\Local\Temp\logme_examples_1cmcawps\logme\examples\TracePoints\TracePoints.cpp:ProcessItem:19 hits=2
+off C:\Users\TRITON 17X\AppData\Local\Temp\logme_examples_1cmcawps\logme\examples\TracePoints\TracePoints.cpp:ProcessItem:15 hits=6
+off C:\Users\TRITON 17X\AppData\Local\Temp\logme_examples_1cmcawps\logme\examples\TracePoints\TracePoints.cpp:RunWorkload:31 hits=6
+off C:\Users\TRITON 17X\AppData\Local\Temp\logme_examples_1cmcawps\logme\examples\TracePoints\TracePoints.cpp:RunWorkload:27 hits=1
 
-2026-06-03 16:33:15:302   PrintControlResult(): control> trace enable *:*:*
-2026-06-03 16:33:15:302   PrintControlResult(): ok: 4 enabled
-2026-06-03 16:33:15:302   TracePoints.cpp(27): RunWorkload(): RunWorkload entered
-2026-06-03 16:33:15:302   TracePoints.cpp(31): RunWorkload(): loop iteration: i=0
-2026-06-03 16:33:15:302   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=0
-2026-06-03 16:33:15:302 W TracePoints.cpp(19): ProcessItem(): rare branch: value=0
-2026-06-03 16:33:15:302   TracePoints.cpp(31): RunWorkload(): loop iteration: i=1
-2026-06-03 16:33:15:302   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=1
-2026-06-03 16:33:15:302   TracePoints.cpp(31): RunWorkload(): loop iteration: i=2
-2026-06-03 16:33:15:302   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=2
-2026-06-03 16:33:15:302   TracePoints.cpp(31): RunWorkload(): loop iteration: i=3
-2026-06-03 16:33:15:302   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=3
-2026-06-03 16:33:15:302 W TracePoints.cpp(19): ProcessItem(): rare branch: value=3
-2026-06-03 16:33:15:302   TracePoints.cpp(31): RunWorkload(): loop iteration: i=4
-2026-06-03 16:33:15:302   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=4
-2026-06-03 16:33:15:302   TracePoints.cpp(31): RunWorkload(): loop iteration: i=5
-2026-06-03 16:33:15:302   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=5
-2026-06-03 16:33:15:302   PrintControlResult(): control> trace stat *:*:*
-2026-06-03 16:33:15:302   PrintControlResult(): on  C:\Source\infra\logme\examples\TracePoints\TracePoints.cpp:ProcessItem:19 hits=4
-on  C:\Source\infra\logme\examples\TracePoints\TracePoints.cpp:ProcessItem:15 hits=12
-on  C:\Source\infra\logme\examples\TracePoints\TracePoints.cpp:RunWorkload:31 hits=12
-on  C:\Source\infra\logme\examples\TracePoints\TracePoints.cpp:RunWorkload:27 hits=2
+2026-06-10 14:51:46:538   PrintControlResult(): control> trace enable *:*:*
+2026-06-10 14:51:46:538   PrintControlResult(): ok: 4 enabled
+2026-06-10 14:51:46:538   TracePoints.cpp(27): RunWorkload(): RunWorkload entered
+2026-06-10 14:51:46:538   TracePoints.cpp(31): RunWorkload(): loop iteration: i=0
+2026-06-10 14:51:46:538   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=0
+2026-06-10 14:51:46:538 W TracePoints.cpp(19): ProcessItem(): rare branch: value=0
+2026-06-10 14:51:46:538   TracePoints.cpp(31): RunWorkload(): loop iteration: i=1
+2026-06-10 14:51:46:538   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=1
+2026-06-10 14:51:46:538   TracePoints.cpp(31): RunWorkload(): loop iteration: i=2
+2026-06-10 14:51:46:538   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=2
+2026-06-10 14:51:46:538   TracePoints.cpp(31): RunWorkload(): loop iteration: i=3
+2026-06-10 14:51:46:538   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=3
+2026-06-10 14:51:46:538 W TracePoints.cpp(19): ProcessItem(): rare branch: value=3
+2026-06-10 14:51:46:538   TracePoints.cpp(31): RunWorkload(): loop iteration: i=4
+2026-06-10 14:51:46:538   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=4
+2026-06-10 14:51:46:538   TracePoints.cpp(31): RunWorkload(): loop iteration: i=5
+2026-06-10 14:51:46:538   TracePoints.cpp(15): ProcessItem(): ProcessItem entered: value=5
+2026-06-10 14:51:46:538   PrintControlResult(): control> trace stat *:*:*
+2026-06-10 14:51:46:538   PrintControlResult(): on  C:\Users\TRITON 17X\AppData\Local\Temp\logme_examples_1cmcawps\logme\examples\TracePoints\TracePoints.cpp:ProcessItem:19 hits=4
+on  C:\Users\TRITON 17X\AppData\Local\Temp\logme_examples_1cmcawps\logme\examples\TracePoints\TracePoints.cpp:ProcessItem:15 hits=12
+on  C:\Users\TRITON 17X\AppData\Local\Temp\logme_examples_1cmcawps\logme\examples\TracePoints\TracePoints.cpp:RunWorkload:31 hits=12
+on  C:\Users\TRITON 17X\AppData\Local\Temp\logme_examples_1cmcawps\logme\examples\TracePoints\TracePoints.cpp:RunWorkload:27 hits=2
 ... output truncated, 7 lines omitted ...
 ```
 

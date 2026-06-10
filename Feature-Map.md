@@ -18,9 +18,10 @@ The goal is discoverability. Some logme features intentionally live at a differe
 | Rotating file sink | `FileBackend` size control, daily rotation, and part cleanup | `FileBackend`, `FileBackendConfig`, file IO classes | [File Backend](Backend-File), [File Rotation & Retention](File-Rotation) |
 | Total log directory size control | `DirectorySizeWatchdog` on the logger home directory | `DirectorySizeWatchdog`, `Logger` | [File Rotation & Retention](File-Rotation), [Configuration JSON](Configuration-JSON) |
 | Runtime backend management | Control API commands, `logmectl`, and `logmeweb` | `Control/Command`, `logmectl`, `logmeweb` | [Runtime Control](Runtime-Control), [Control Server](Control-Server), [logmectl](Logmectl), [logmeweb](Logmeweb) |
+| Startup environment overrides | Explicit `ApplyEnvironmentControl()` call that reads `LOGME_CONTROL*` and runs policy-checked control commands | `EnvironmentControl`, `ControlPolicy`, `Logger::Control(command, policy)` | [Environment Control](Environment-Control), [Control Policies](Control-Policies) |
 | Custom sink / appender | Derive from `Logme::Backend` and implement `Display(Context&)`, or use `CallbackBackend` for a function-based sink | `Backend.h`, `CallbackBackend` | [Custom Backends](Custom-Backends), [Backends](Backends) |
 | Structured sink output | Channel output flags select text, JSON, or XML rendering | `OutputFlags`, `Context`, format code | [Structured Logging](Structured-Logging), [OutputFlags](OutputFlags) |
-| Recent-history capture | `RingBufferBackend` | `RingBufferBackend` | [Buffer Backend](Backend-Buffer) |
+| Recent-history capture / backtrace-style log history | `RingBufferBackend` | `RingBufferBackend` | [Ring Buffer Backend](Backend-RingBuffer), [Recent-History Capture](Recent-History-Capture) |
 | Windows Event Log output | `WindowsEventLogBackend` | `WindowsEventLogBackend`, `WindowsEventLogManager` | [Backends](Backends), [Configuration JSON](Configuration-JSON) |
 | Temporary in-memory output | `BufferBackend` | `BufferBackend` | [Buffer Backend](Backend-Buffer) |
 | Production dormant trace sites | Trace points | `TracePoint`, trace macros, control commands | [Trace Points](Trace-Points), [TracePoints example](Examples-TracePoints) |
@@ -58,6 +59,12 @@ This keeps the decision close to the log statement and can reject repeated messa
 `_CollapseIgnore` adds regex-based normalization before comparison. This is useful for messages that differ only by volatile substrings such as request ids, timestamps, counters, or correlation ids.
 
 This is intentionally a call-site feature rather than a backend duplicate filter, so repeated records can be stopped before backend delivery.
+
+### Environment control is explicit startup control
+
+Some libraries provide environment variables such as `LOG_LEVEL` that are read automatically. logme does not do that. Environment variables become active only when the application calls `ApplyEnvironmentControl()`.
+
+The environment values contain normal control commands separated by `;`. Those commands are checked by `ControlPolicy` before execution. This avoids creating a second configuration language and prevents untrusted environment variables from silently controlling the logger.
 
 ### File rotation is part of FileBackend
 

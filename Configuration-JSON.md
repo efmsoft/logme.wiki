@@ -38,11 +38,15 @@ All of them are optional. An empty configuration is valid, though it usually doe
 
 ## `control`
 
-The JSON parser for `control` is small. It supports only:
+The JSON parser for `control` configures only the built-in TCP control server and local discovery metadata. It is intentionally not the full control-server runtime API.
+
+Supported fields:
 
 - `enable` — boolean
 - `port` — integer
 - `interface` — string
+- `discovery.enable` — boolean
+- `discovery.namePrefix` — string
 
 The accepted interface names are `loopback`, `127.0.0.1`, `any`, `all`, the empty string, or a concrete IPv4 address accepted by `inet_addr()`.
 
@@ -53,12 +57,18 @@ Example:
   "control": {
     "enable": true,
     "interface": "loopback",
-    "port": 49000
+    "port": 49000,
+    "discovery": {
+      "enable": true,
+      "namePrefix": "logme-discovery-"
+    }
   }
 }
 ```
 
-Do not document `pass`, `cert`, or `key` as JSON fields here: the current `ParseControl.cpp` does not parse them. Password and SSL support exist in the control server code, but they are configured through runtime control paths, not through this JSON parser.
+`control.discovery` is used by tools such as [logmeweb](Logmeweb) to discover local processes and connection metadata. Discovery does not expose the control password.
+
+The current JSON parser does not parse `pass`, `password`, `cert`, or `key`. Password and TLS support exist in the control server API, but they must be configured from application code or other runtime paths, not through this JSON block.
 
 If `enable` is true but `port` remains zero, the parser logs a warning and disables the control interface.
 

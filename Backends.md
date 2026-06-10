@@ -75,7 +75,7 @@ It is not a portable debugger abstraction. On non-Windows platforms the current 
 
 `BufferBackend` stores formatted text in a byte buffer. Depending on its mode, it can stop appending when full or delete oldest complete lines to make room. This is useful when logging has to start before the final destination is known. A typical example is HTTP request processing: the code may receive a connection and start logging before it knows the host name needed to build the final per-host log file name. The request log can be kept in memory first and flushed into the real file later.
 
-`RingBufferBackend` keeps the last N formatted records and can join them into one string. That makes it useful for diagnostics, tests, or “recent history” capture where storing the whole log stream would be unnecessary.
+[RingBufferBackend](Backend-RingBuffer) keeps the last N formatted records and can join them into one string. That makes it useful for diagnostics, tests, or [recent-history capture](Recent-History-Capture) where storing the whole log stream would be unnecessary.
 
 ## Choosing a backend
 

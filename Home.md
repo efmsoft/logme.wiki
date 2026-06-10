@@ -7,6 +7,7 @@
 
 - ⚡ Extremely low overhead
 - 🔧 Runtime configurable
+- 🧩 Optional startup control from environment variables
 - 📄 Structured logging (JSON/XML)
 - 🚀 Async file / console backend
 - 📊 Built-in profiling macros
@@ -75,8 +76,9 @@ You can:
 - change log levels
 - add or remove backends
 - switch output formats
+- apply startup control commands from environment variables when the application explicitly opts in
 
-…all without restarting the application.
+…without rebuilding the application, and for live control without restarting the process.
 
 This model is useful when an application must stay quiet during normal operation but still allow deep diagnostics to be enabled for one component, one subsystem, or one output destination while the process keeps running.
 
@@ -93,7 +95,7 @@ It represents a logical part of the system (for example HTTP, TLS, or database).
 
 A subsystem (SID) is an additional classification tag used for filtering inside a channel.
 
-Messages are routed to backends, which define where logs are written (console, file, debug output, etc.).
+Messages are routed to backends, which define where logs are written or captured: console, file, debugger output, shared file, memory buffer, ring buffer, callback, or Windows Event Log.
 
 Each log message is processed through an internal context, which handles formatting and structured output.
 
@@ -116,12 +118,12 @@ File logging is designed to work reliably in long-running systems.
 
 logme supports:
 
-- size-based rotation
 - daily rotation
-- limiting the number of log files
-- limiting total directory size
+- maximum active-file size with truncation
+- limiting the number of rotated file parts
+- limiting total directory size through a watchdog
 
-Old files are removed automatically, while the active file is never affected.
+Old matching files are removed automatically by retention logic, while files currently owned by active `FileBackend` instances are protected.
 
 ---
 
@@ -152,7 +154,10 @@ It provides native formatting support, allowing both printf-style usage and C++-
 Additional capabilities include:
 
 - controlling message frequency (log once / log at most once every N milliseconds)
+- collapse/aggregation for repeated messages
+- recent-history capture with `RingBufferBackend`
 - boot/early logging before configuration is loaded
+- policy-aware control commands for trusted and restricted command sources
 
 These features are built into the core and do not require external components.
 
@@ -172,5 +177,7 @@ See [Feature Map](Feature-Map) for a practical mapping between common logging-li
 - [Structured Logging](Structured-Logging)
 - [File Rotation & Retention](File-Rotation)
 - [Runtime Control](Runtime-Control)
+- [Environment Control](Environment-Control)
+- [Control Policies](Control-Policies)
 - [Advanced Features](Advanced-Features)
 - [Feature Map](Feature-Map)
