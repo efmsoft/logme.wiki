@@ -173,18 +173,24 @@ There are `fLogmeX_Once` and `fLogmeX_Every` variants for `std::format` style as
 
 ## Use `_Collapse` when repeated messages should be aggregated
 
-`_Once` and `_Every` are good when the decision is time-based or one-time. Use `_Collapse` when the first occurrence should be visible immediately, but repeated attempts from the same log statement should be summarized instead of printed one by one.
+`_Once` and `_Every` are good when the decision is one-time or simple time-based rate limiting. Use `_Collapse` when the first occurrence should be visible immediately, but repeated attempts from the same log statement should be summarized instead of printed one by one.
 
 ```cpp
 LogmeW_Collapse(10, "backend is still unavailable");
 ```
 
-Use `_CollapseIgnore` when the messages are logically the same but contain volatile fields:
+Use `_CollapseEvery` when the repetition can be very fast and the summary should be emitted by time interval instead of by repeat count:
 
 ```cpp
-LogmeW_CollapseIgnore(
+LogmeW_CollapseEvery(1000, "backend is still unavailable");
+```
+
+Use `_CollapseIgnore` or `_CollapseIgnoreEvery` when the messages are logically the same but contain volatile fields:
+
+```cpp
+LogmeW_CollapseIgnoreEvery(
   "request_id=[0-9]+"
-  , 10
+  , 1000
   , "request_id=%llu backend is still unavailable"
   , requestId
 );
@@ -195,9 +201,10 @@ Choose between the repetition-control macros like this:
 | Situation | Macro |
 |---|---|
 | Show only the first occurrence | `LogmeX_Once(...)` |
-| Show periodically by time interval | `LogmeX_Every(ms, ...)` |
-| Show the first occurrence and summarize repeated attempts at the same call site | `LogmeX_Collapse(limit, ...)` |
-| Summarize repeats while ignoring ids, timestamps, counters, or other volatile text | `LogmeX_CollapseIgnore(ignoreRegex, limit, ...)` |
+| Show periodically by time interval without repeat summary | `LogmeX_Every(ms, ...)` |
+| Show the first occurrence and summarize repeated attempts by count | `LogmeX_Collapse(limit, ...)` |
+| Show the first occurrence and summarize repeated attempts by time interval | `LogmeX_CollapseEvery(intervalMs, ...)` |
+| Summarize repeats while ignoring ids, timestamps, counters, or other volatile text | `LogmeX_CollapseIgnore(...)` / `LogmeX_CollapseIgnoreEvery(...)` |
 
 See [[Collapse Logging|Collapse]] for exact behavior.
 
