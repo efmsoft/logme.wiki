@@ -267,4 +267,4 @@ Wrapping the macro body in `{}` would break valid usage patterns.
 
 ---
 
-See also: Function tracing (Function-Tracing.md)
+See also: [Function tracing](Function-Tracing)
