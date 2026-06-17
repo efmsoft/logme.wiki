@@ -8,11 +8,11 @@ thread to batch writes asynchronously.
 
 When a record reaches the backend:
 
-1. the owner channel formats it
-2. optional per-record obfuscation is applied
-3. the bytes are appended to an internal `BufferQueue`
-4. a flush is scheduled immediately or after a short delay
-5. the file-manager thread publishes ready buffers and writes them to disk
+1. the owner channel formats it;
+2. optional per-record obfuscation is applied;
+3. the bytes are appended to an internal `BufferQueue`;
+4. a flush is scheduled immediately or after a short delay;
+5. the file-manager thread publishes ready buffers and writes them to disk.
 
 This design keeps the hot path relatively small while allowing batched writes.
 
@@ -20,47 +20,119 @@ This design keeps the hot path relatively small while allowing batched writes.
 
 Important implementation details:
 
-- internal queue buffer size: 256 KiB
-- hard limit of queue buffers: 128
-- default queue-size pressure threshold: 96 buffers / about 24 MiB
-- scheduled flush delay: 100 ms (`FLUSH_AFTER`)
-- `Flush()` waits until `QueuedBytes == 0`
+- internal queue buffer size: 256 KiB;
+- hard limit of queue buffers: 128;
+- default queue-size pressure threshold: 96 buffers / about 24 MiB;
+- scheduled flush delay: 100 ms (`FLUSH_AFTER`);
+- `Flush()` waits until `QueuedBytes == 0`.
 
 Flushes are triggered when:
 
-- enough queued data accumulates
-- the first record in an empty queue starts a timer
-- the channel/backend is explicitly flushed or frozen
-- shutdown processing drains the remaining queue
+- enough queued data accumulates;
+- the first record in an empty queue starts a timer;
+- the channel/backend is explicitly flushed or frozen;
+- shutdown processing drains the remaining queue.
 
-## Rotation and retention
+The queue tracks first-write timestamps for ready and current buffers so the file manager can preserve flush deadlines without scanning expensive paths on every cycle.
 
-The backend supports two separate mechanisms:
+## Lifecycle policy
 
-### Size truncation
+`FileBackend` supports a full file lifecycle policy:
 
-`max-size` limits the physical file size. It accepts either a plain byte count or the common byte-size syntax documented in [Utility Helpers](Utility-Helpers).
-Before writing a batch, the backend truncates the file to the configured size if
-needed.
+- active-file size limit;
+- size-limit behavior: truncate or rotate;
+- time rotation: hourly, daily, weekly, monthly;
+- archive naming with `{index}`, `{date}`, and `{datetime}`;
+- startup archive-index recovery;
+- archive retention by file count, age, and total size;
+- optional gzip compression for completed archives;
+- lifecycle counters when `FILE_ENABLE_COUNTERS` is enabled.
 
-### Daily rotation
+See [File Rotation & Retention](File-Rotation) for the full configuration model.
 
-If `rotation` is set to `daily`, the backend starts a new part when the day
-changes.
-In this mode append is forced on internally.
+## Size limit
 
-### Part cleanup
+`max-size` limits the active file size. By default, it preserves the historical behavior and truncates the active file when the limit is exceeded:
 
-`max-parts` controls cleanup of matching file parts after a part change.
-The backend builds a regex from the file-name template and removes older parts
-beyond the configured limit.
+```json
+{
+  "type": "FileBackend",
+  "file": "logs/app.log",
+  "max-size": "100Mb",
+  "on-size-limit": "truncate"
+}
+```
+
+To rotate instead, use `on-size-limit: "rotate"` and an `archive` pattern containing `{index}`:
+
+```json
+{
+  "type": "FileBackend",
+  "file": "logs/app.log",
+  "max-size": "100Mb",
+  "on-size-limit": "rotate",
+  "archive": "logs/archive/app.{index}.log"
+}
+```
+
+## Time rotation
+
+`rotation` accepts `none`, `off`, `disabled`, `hourly`, `daily`, `weekly`, and `monthly`.
+
+```json
+{
+  "type": "FileBackend",
+  "file": "logs/app.log",
+  "rotation": "daily",
+  "archive": "logs/archive/app.{date}.{index}.log"
+}
+```
+
+The old `daily` mode remains compatible. When time rotation is disabled, the hot path does not compute time-period boundaries.
+
+## Retention and compression
+
+Retention applies to completed archive files, not to the active file.
+
+```json
+{
+  "type": "FileBackend",
+  "file": "logs/app.log",
+  "archive": "logs/archive/app.{date}.{index}.log",
+  "retention": {
+    "max-files": 14,
+    "max-age": "30d",
+    "max-total-size": "2Gb",
+    "clean-on-start": true
+  },
+  "compression": "gz"
+}
+```
+
+`max-parts` remains a legacy alias for `retention.max-files`.
+
+Gzip compression is submitted only for completed archives. The active file is not compressed. If logme is built without zlib support, gzip configuration is accepted but has no effect.
+
+## Lifecycle counters
+
+When `FILE_ENABLE_COUNTERS` is enabled, `FileBackend::GetCounters()` includes lifecycle counters:
+
+- `SizeLimitCompletionCalls`;
+- `TimeLimitCompletionCalls`;
+- `ArchivedFiles`;
+- `CompressionSubmitCalls`;
+- `RetentionRuns`.
+
+These counters are updated only on completion, retention, or compression paths. They do not add retention or filesystem work to normal appends.
 
 ## Paths and templates
 
-The configured `file` value goes through `ProcessTemplate()`.
+The configured `file` and `archive` values go through logme path/template handling.
 If the resulting path is relative, it is resolved against the logger’s home
 directory.
-Missing parent directories are created automatically.
+Missing parent directories are created automatically when possible.
+
+Archive names skip existing `.log` and `.log.gz` files to avoid overwriting previous runs.
 
 ## Obfuscation / encryption
 
@@ -72,10 +144,11 @@ If no key is configured, the backend writes plain text.
 
 A few practical points based on the implementation:
 
-- logging calls enqueue data; they do not synchronously write every record
-- `Flush()` provides the explicit synchronization point when the caller needs it
-- queue append failure drops the new bytes for that record
-- write failures are counted internally; the backend does not throw exceptions
+- logging calls enqueue data; they do not synchronously write every record;
+- `Flush()` provides the explicit synchronization point when the caller needs it;
+- queue append failure drops the new bytes for that record;
+- write failures are counted internally; the backend does not throw exceptions;
+- rotation failure is best-effort: if an archive directory cannot be created or the active file cannot be moved, the backend reopens the active file in append mode and keeps logging when possible.
 
 ## Operational interaction with the watchdog
 

@@ -237,11 +237,19 @@ Example:
       "backends": [
         {
           "type": "FileBackend",
-          "file": "app-%DATE%.log",
+          "file": "app.log",
           "append": true,
           "rotation": "daily",
-          "max-parts": 7,
-          "max-size": "64Mb"
+          "max-size": "64Mb",
+          "on-size-limit": "rotate",
+          "archive": "archive/app.{date}.{index}.log",
+          "compression": "gz",
+          "retention": {
+            "max-files": 7,
+            "max-age": "30d",
+            "max-total-size": "1Gb",
+            "clean-on-start": true
+          }
         }
       ]
     }
@@ -259,13 +267,26 @@ Channel creation happens in two passes. The first pass creates channel objects a
 
 The current `FileBackendConfig::Parse()` supports:
 
-- `file` — string, required
-- `append` — boolean, default `true`
-- `max-size` — integer or size string, default `FileBackend::GetMaxSizeDefault()`; see [Size and interval values](#size-and-interval-values)
-- `rotation` — string; `daily` enables daily rotation, other values leave it disabled
-- `max-parts` — integer, default `2`
+- `file` — string, required;
+- `append` — boolean, default `true`;
+- `max-size` — integer or size string, default `FileBackend::GetMaxSizeDefault()`; see [Size and interval values](#size-and-interval-values);
+- `on-size-limit` — string: `truncate` or `rotate`;
+- `archive` — archive file pattern used by rotation; required for `on-size-limit: "rotate"` and must contain `{index}`;
+- `rotation` — string: `none`, `off`, `disabled`, `hourly`, `daily`, `weekly`, or `monthly`;
+- `max-parts` — legacy integer alias for `retention.max-files`, default `2`;
+- `compression` — string: `gz`, `gzip`, `none`, `off`, `disabled`, or an empty string;
+- `retention.max-files` — maximum number of matching completed archives to keep;
+- `retention.max-age` — maximum age for matching completed archives, using interval syntax;
+- `retention.max-total-size` — maximum total size of matching completed archives;
+- `retention.clean-on-start` — boolean controlling whether retention runs when the backend is configured.
 
-When daily rotation is enabled, `ApplyConfig()` forces append mode to `true`. `max-size` is not the same as daily rotation; the backend truncates the current file when its current size reaches the configured limit.
+By default, `max-size` keeps the historical truncate behavior. To archive completed files instead, set `on-size-limit` to `rotate` and provide an `archive` pattern.
+
+Retention applies to completed archive files, not to the active file. `max-parts` remains supported for compatibility. If both `max-parts` and `retention.max-files` are specified, they must have the same value.
+
+Gzip compression depends on the `USE_ZLIB` CMake option. When zlib support is not compiled in, `compression: "gz"` is accepted but has no effect.
+
+See [File Rotation & Retention](File-Rotation) for examples and operational details.
 
 ### `WindowsEventLogBackend`
 

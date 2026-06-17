@@ -15,7 +15,7 @@ The goal is discoverability. Some logme features intentionally live at a differe
 | Duplicate suppression | `_Once` macros and override repetition limits | `Logme.h`, `Override.h`, `Override.cpp` | [Override Scopes](Override-Scopes), [OneTime example](Examples-OneTime) |
 | Repeated-message aggregation | `_Collapse`, `_CollapseEvery`, `_CollapseIgnore`, and `_CollapseIgnoreEvery` macros | `Logme.h`, `Context.h`, `Context.cpp`, `Logger.cpp` | [Collapse Logging](Collapse) |
 | Rate-limited logging | `_Every(ms)` macros and override frequency limits | `Logme.h`, `Override.h`, `Override.cpp` | [Advanced Features](Advanced-Features), [OnceEvery example](Examples-OnceEvery) |
-| Rotating file sink | `FileBackend` size control, daily rotation, and part cleanup | `FileBackend`, `FileBackendConfig`, file IO classes | [File Backend](Backend-File), [File Rotation & Retention](File-Rotation) |
+| Rotating file sink | `FileBackend` lifecycle policy: size rotation, time rotation, archive naming, retention, compression, and counters | `FileBackend`, `FileBackendConfig`, `FileArchivePolicy`, `FileTimeRotationPolicy`, `RetentionCleaner`, `CompressionManager` | [File Backend](Backend-File), [File Rotation & Retention](File-Rotation) |
 | Total log directory size control | `DirectorySizeWatchdog` on the logger home directory | `DirectorySizeWatchdog`, `Logger` | [File Rotation & Retention](File-Rotation), [Configuration JSON](Configuration-JSON) |
 | Runtime backend management | Control API commands, `logmectl`, and `logmeweb` | `Control/Command`, `logmectl`, `logmeweb` | [Runtime Control](Runtime-Control), [Control Server](Control-Server), [logmectl](Logmectl), [logmeweb](Logmeweb) |
 | Startup environment overrides | Explicit `ApplyEnvironmentControl()` call that reads `LOGME_CONTROL*` and runs policy-checked control commands | `EnvironmentControl`, `ControlPolicy`, `Logger::Control(command, policy)` | [Environment Control](Environment-Control), [Control Policies](Control-Policies) |
@@ -72,7 +72,7 @@ The environment values contain normal control commands separated by `;`. Those c
 
 logme does not expose file rotation as a separate sink type. The production file behavior is built into `FileBackend` and related file-management code.
 
-The file backend supports size control, daily rotation, part retention, append behavior, and cleanup of rotated parts. The logger home directory can additionally be protected by `DirectorySizeWatchdog`, which limits total disk usage across matching files.
+The file backend supports size control, truncate-or-rotate behavior, hourly/daily/weekly/monthly time rotation, archive naming, startup index recovery, retention by file count/age/total size, optional gzip compression, append behavior, and lifecycle counters. The logger home directory can additionally be protected by `DirectorySizeWatchdog`, which limits total disk usage across matching files.
 
 ---
 

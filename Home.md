@@ -118,12 +118,15 @@ File logging is designed to work reliably in long-running systems.
 
 logme supports:
 
-- daily rotation
-- maximum active-file size with truncation
-- limiting the number of rotated file parts
-- limiting total directory size through a watchdog
+- hourly, daily, weekly, and monthly time rotation;
+- maximum active-file size with either truncation or archive rotation;
+- archive naming with `{index}`, `{date}`, and `{datetime}`;
+- retention by archive count, age, and total archive size;
+- optional gzip compression for completed archives;
+- lifecycle counters for completion, archive, compression, and retention paths;
+- limiting total directory size through a watchdog.
 
-Old matching files are removed automatically by retention logic, while files currently owned by active `FileBackend` instances are protected.
+Old matching archive files are removed automatically by retention logic, while files currently owned by active `FileBackend` instances are protected.
 
 ---
 
