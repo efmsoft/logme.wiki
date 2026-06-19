@@ -25,6 +25,9 @@ The goal is discoverability. Some logme features intentionally live at a differe
 | Windows Event Log output | `WindowsEventLogBackend` | `WindowsEventLogBackend`, `WindowsEventLogManager` | [Backends](Backends), [Configuration JSON](Configuration-JSON) |
 | Temporary in-memory output | `BufferBackend` | `BufferBackend` | [Buffer Backend](Backend-Buffer) |
 | Production dormant trace sites | Trace points | `TracePoint`, trace macros, control commands | [Trace Points](Trace-Points), [TracePoints example](Examples-TracePoints) |
+| glog `LOG` / `CHECK` migration | Optional compatibility header | `Logme/GlogCompat.h`, `Logme/Check.h` | [glog Compatibility](Glog-Compatibility), [Fatal Handling](Fatal-Handling) |
+| Fatal log + abort policy | `LogmeC` plus configurable fatal handler | `Logger::SetFatalHandler`, `Logger::FlushAll` | [Fatal Handling](Fatal-Handling) |
+| Count-based first/every macros | `LogmeX_FirstN`, `LogmeX_EveryN` | `Logme/Check.h`, `Logme.h` | [Logging Macros](Logging-Macros), [glog Compatibility](Glog-Compatibility) |
 
 ---
 
@@ -73,6 +76,17 @@ The environment values contain normal control commands separated by `;`. Those c
 logme does not expose file rotation as a separate sink type. The production file behavior is built into `FileBackend` and related file-management code.
 
 The file backend supports size control, truncate-or-rotate behavior, hourly/daily/weekly/monthly time rotation, archive naming, startup index recovery, retention by file count/age/total size, optional gzip compression, append behavior, and lifecycle counters. The logger home directory can additionally be protected by `DirectorySizeWatchdog`, which limits total disk usage across matching files.
+
+
+### glog compatibility is an optional migration layer
+
+logme provides a separate `Logme/GlogCompat.h` header for projects migrating from Google glog. It maps common glog-style macros such as `LOG`, `CHECK`, `PLOG`, `DLOG`, `VLOG`, `LOG_FIRST_N`, and `LOG_EVERY_N` to logme mechanisms.
+
+The compatibility layer is not the preferred native model for new code. After migration, numeric `VLOG(n)` calls are usually better expressed as trace points, subsystem filters, or channels that can be controlled at runtime.
+
+### Fatal behavior is a policy
+
+`LogmeC` writes a critical record. It does not abort by default. Applications that want glog-like `LOG(FATAL)` or `CHECK` behavior can install a fatal handler. Before the handler is called, logme runs `FlushAll()` to reduce the risk of losing buffered log data.
 
 ---
 

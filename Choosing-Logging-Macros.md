@@ -296,6 +296,26 @@ else
 
 The `fLogmeX` family is safer in this particular pattern because it is implemented as a statement-like macro, but using braces is still the clearest style.
 
+
+## Use check macros for failed invariants
+
+Use `LogmeCheck` when the message represents a failed invariant rather than an ordinary error report:
+
+```cpp
+LogmeCheck(ptr != nullptr) << "request object is missing";
+LogmeCheckEq(state, EXPECTED_STATE) << "unexpected state";
+```
+
+A failed check writes a critical record through `LogmeC`. It does not abort by default. If the application wants glog-like behavior, install a fatal handler with `Logger::SetFatalHandler()`. logme will call `FlushAll()` before invoking that handler.
+
+Use `LogmePCheck` when the failed condition is tied to the current system error:
+
+```cpp
+LogmePCheck(fd >= 0) << "open failed";
+```
+
+For existing glog code, `Logme/GlogCompat.h` provides `CHECK`, `PLOG`, `DLOG`, `VLOG`, `LOG_FIRST_N`, and `LOG_EVERY_N`. Treat that header as a migration layer. New logme code should normally prefer channels, subsystems, trace points, `_Do`, `_Every`, and collapse macros.
+
 ## A practical rule
 
 For ordinary code, start with the simplest macro:

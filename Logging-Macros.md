@@ -195,6 +195,33 @@ See [[Collapse Logging|Collapse]] for the full behavior and usage guidance.
 
 ---
 
+
+## Check, PLOG, and count-based rate macros
+
+logme provides critical check macros for code that wants assertion-like diagnostics while still using the normal `LogmeC` path:
+
+```cpp
+LogmeCheck(ptr != nullptr) << "missing object";
+LogmeCheckEq(actual, expected) << "unexpected value";
+LogmePCheck(fd >= 0) << "open failed";
+```
+
+`LogmeCheck...` macros write `LEVEL_CRITICAL` records when the check fails. Whether a critical record terminates the process is controlled by the fatal handler installed on the logger. By default, `LogmeC` and failed checks do not abort the process. See [Fatal Handling](Fatal-Handling).
+
+`LogmeD_P`, `LogmeI_P`, `LogmeW_P`, `LogmeE_P`, and `LogmeC_P` append the current system error text to a stream-style record. `LogmePCheck` does the same for failed critical checks.
+
+For count-based rate limiting, use `LogmeX_FirstN` and `LogmeX_EveryN`:
+
+```cpp
+LogmeW_FirstN(3) << "printed only for first three attempts";
+LogmeI_EveryN(100) << "printed every 100th attempt";
+```
+
+These are count-based controls. They complement the existing time-based `_Every(ms)` macros and the collapse family.
+
+Projects migrating from Google glog can include [glog Compatibility](Glog-Compatibility) for `LOG`, `CHECK`, `PLOG`, `DLOG`, `VLOG`, `LOG_FIRST_N`, and `LOG_EVERY_N`.
+
+---
 ## Trace point macros
 
 Trace point macros use the same level naming style as normal logging macros, but their runtime behavior is different. They count hits at the call site while disabled and emit log records only after matching trace points are enabled through runtime control.
@@ -219,6 +246,7 @@ Because trace points are controlled by location pattern and have counters, they 
 - explicit `ChannelPtr` enables the strongest early runtime precheck
 - collapse macros aggregate repeated attempts at the call site; see [Collapse Logging](Collapse)
 - trace point macros are runtime-controlled diagnostics; see [Trace Points](Trace-Points)
+- check and glog compatibility macros are documented in [Fatal Handling](Fatal-Handling) and [glog Compatibility](Glog-Compatibility)
 
 
 ---

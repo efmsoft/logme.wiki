@@ -59,7 +59,7 @@ The same public header is also used from C code:
 LogmeI("Server started on port %d", port);
 ```
 
-See [Logging Macros](Logging-Macros) for the full C++ macro syntax, including channels, subsystems, overrides, `_Once`, `_Every`, and conditional logging.
+See [Logging Macros](Logging-Macros) for the full C++ macro syntax, including channels, subsystems, overrides, `_Once`, `_Every`, and conditional logging. See [Fatal Handling](Fatal-Handling) for `LogmeC`, `FlushAll()`, and configurable fatal policy. For glog-style migration macros, see [glog Compatibility](Glog-Compatibility).
 For pure C projects, see [C API](C-API).
 
 ---
@@ -183,4 +183,6 @@ See [Feature Map](Feature-Map) for a practical mapping between common logging-li
 - [Environment Control](Environment-Control)
 - [Control Policies](Control-Policies)
 - [Advanced Features](Advanced-Features)
+- [Fatal Handling](Fatal-Handling)
+- [glog Compatibility](Glog-Compatibility)
 - [Feature Map](Feature-Map)

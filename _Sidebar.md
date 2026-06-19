@@ -4,6 +4,8 @@
 - [Why logme?](Why-logme)
 - [Core Concepts](Core-Concepts)
 - [Logging Macros](Logging-Macros)
+- [Fatal Handling](Fatal-Handling)
+- [glog Compatibility](Glog-Compatibility)
 - [C API](C-API)
 - [Choosing Logging Macros](Choosing-Logging-Macros)
 - [Function tracing](Function-Tracing)

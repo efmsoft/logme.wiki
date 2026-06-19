@@ -151,6 +151,7 @@ int LogmeAddFileBackend(
 ```c
 void LogmeRemoveChannelBackends(const char* channel);
 void LogmeFlushChannel(const char* channel);
+void LogmeFlushAll(void);
 ```
 
 ## Direct write API
@@ -268,6 +269,8 @@ int LogmeLoadConfiguration(
   , size_t errorBufferSize
 );
 ```
+
+`LogmeFlushAll()` can be used when the application wants to force pending log data to backends without destroying the logger configuration. This is useful before application-level crash or signal handling calls `abort()` or terminates the process.
 
 Call `LogmeShutdown()` when the application wants to flush and stop logging explicitly:
 
