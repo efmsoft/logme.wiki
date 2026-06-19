@@ -316,6 +316,26 @@ LogmePCheck(fd >= 0) << "open failed";
 
 For existing glog code, `Logme/GlogCompat.h` provides `CHECK`, `PLOG`, `DLOG`, `VLOG`, `LOG_FIRST_N`, and `LOG_EVERY_N`. Treat that header as a migration layer. New logme code should normally prefer channels, subsystems, trace points, `_Do`, `_Every`, and collapse macros.
 
+
+## Use crash macros only for emergency crash output
+
+Do not call ordinary logging macros from a POSIX signal handler or from a context where the process may have interrupted the logger, allocator, or file backend. Normal `LogmeI` / `LogmeE` / `LogmeC` records use channels, backends, formatting, locks, and optional asynchronous output. That is correct for normal code, but too much machinery for a crash handler.
+
+Use `LogmeCrashRaw` when the handler should only leave a literal emergency marker:
+
+```cpp
+LogmeCrashRawToStderr("SIGABRT received\n");
+LogmeCrashRawToFile("SIGABRT received\n");
+```
+
+Use `LogmeCrash` only when simple C-style formatting is acceptable:
+
+```cpp
+LogmeCrashToFile("signal received: %d", signum);
+```
+
+Crash file output must be prepared before the crash with `Logger::OpenCrashLog()`. See [Crash Logging](Crash-Logging).
+
 ## A practical rule
 
 For ordinary code, start with the simplest macro:

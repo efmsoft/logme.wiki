@@ -44,29 +44,23 @@ before invoking the handler.
 
 This matters for long-running services and asynchronous file logging. A critical message is often the last useful diagnostic before a crash or forced shutdown. `FlushAll()` gives backends and managers a chance to write pending records before the process terminates.
 
-`FlushAll()` is also available as a normal public API. It is useful when the application has its own shutdown, signal, or crash handling policy.
+`FlushAll()` is also available as a normal public API. It is useful when the application performs an orderly shutdown or when a controlled fatal path is still running in normal application context.
 
-Example:
+`FlushAll()` is not a signal-handler-safe crash logging API. It walks normal channels and backends, so it should not be used from a POSIX signal handler where the process may have interrupted the logger, allocator, or backend code.
 
-```cpp
-static void HandleSigabrt(int signum)
-{
-  ::signal(signum, SIG_DFL);
-
-  LogmeE("SIGABRT received. Terminating the program...");
-  Logme::Instance->FlushAll();
-
-  ::abort();
-}
-```
-
-logme does not install signal handlers by itself. Signal policy belongs to the application.
+logme does not install signal handlers by itself. Signal policy belongs to the application. For emergency output from a crash or signal handler, use the separate [Crash Logging](Crash-Logging) path.
 
 ## Recursion protection
 
 Fatal handling is protected against recursion. If a fatal handler writes another critical message, logme will not start a second nested fatal-handling path.
 
 This allows handlers to write final diagnostics without creating infinite recursion. The critical record is still written; the repeated fatal callback is suppressed.
+
+## Not a crash-handler API
+
+Fatal handling is for controlled fatal records written through the normal logging pipeline. `LogmeC`, `LogmeCheck`, `CHECK`, and `LOG(FATAL)` can use channels, backends, formatting, and `FlushAll()` before the configured fatal handler is invoked.
+
+This is different from a signal handler or crash handler. If the process may have interrupted the logger, allocator, or backend code, use the separate [Crash Logging](Crash-Logging) path instead. `LogmeCrashRaw` writes a literal emergency marker without using channels or backends, and `LogmeCrash` provides a less strict C-formatting emergency path.
 
 ## Relation to glog-style CHECK and FATAL
 

@@ -27,6 +27,7 @@ The goal is discoverability. Some logme features intentionally live at a differe
 | Production dormant trace sites | Trace points | `TracePoint`, trace macros, control commands | [Trace Points](Trace-Points), [TracePoints example](Examples-TracePoints) |
 | glog `LOG` / `CHECK` migration | Optional compatibility header | `Logme/GlogCompat.h`, `Logme/Check.h` | [glog Compatibility](Glog-Compatibility), [Fatal Handling](Fatal-Handling) |
 | Fatal log + abort policy | `LogmeC` plus configurable fatal handler | `Logger::SetFatalHandler`, `Logger::FlushAll` | [Fatal Handling](Fatal-Handling) |
+| Crash logging / signal-handler marker | Separate emergency path outside channels and backends | `Logme/CrashLog.h`, `Logger::OpenCrashLog`, `LogmeCrash`, `LogmeCrashRaw` | [Crash Logging](Crash-Logging) |
 | Count-based first/every macros | `LogmeX_FirstN`, `LogmeX_EveryN` | `Logme/Check.h`, `Logme.h` | [Logging Macros](Logging-Macros), [glog Compatibility](Glog-Compatibility) |
 
 ---
@@ -87,6 +88,10 @@ The compatibility layer is not the preferred native model for new code. After mi
 ### Fatal behavior is a policy
 
 `LogmeC` writes a critical record. It does not abort by default. Applications that want glog-like `LOG(FATAL)` or `CHECK` behavior can install a fatal handler. Before the handler is called, logme runs `FlushAll()` to reduce the risk of losing buffered log data.
+
+### Crash logging is a separate emergency path
+
+`LogmeCrash` and `LogmeCrashRaw` do not use channels, backends, runtime control, output flags, rotation, retention, C++ streams, `std::format`, or the async queue. They write directly to a prepared crash file, stderr, or stdout. This is intentionally separate from controlled fatal logging. Use it when the normal logging path is too risky to call from a crash or signal handler.
 
 ---
 

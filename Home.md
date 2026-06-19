@@ -14,6 +14,7 @@
 - 🧵 Thread-safe
 - 🖥 Windows / Linux / macOS
 - 🧰 Powerful command-line tools
+- 🧯 Separate crash logging path
 
 ![Performance Benchmark comparing logme, spdlog, quill and easylogging++](benchmark.png)
 
@@ -59,7 +60,7 @@ The same public header is also used from C code:
 LogmeI("Server started on port %d", port);
 ```
 
-See [Logging Macros](Logging-Macros) for the full C++ macro syntax, including channels, subsystems, overrides, `_Once`, `_Every`, and conditional logging. See [Fatal Handling](Fatal-Handling) for `LogmeC`, `FlushAll()`, and configurable fatal policy. For glog-style migration macros, see [glog Compatibility](Glog-Compatibility).
+See [Logging Macros](Logging-Macros) for the full C++ macro syntax, including channels, subsystems, overrides, `_Once`, `_Every`, and conditional logging. See [Fatal Handling](Fatal-Handling) for `LogmeC`, `FlushAll()`, and configurable fatal policy. See [Crash Logging](Crash-Logging) for `LogmeCrash`, `LogmeCrashRaw`, prepared crash files, and stderr/stdout emergency output. For glog-style migration macros, see [glog Compatibility](Glog-Compatibility).
 For pure C projects, see [C API](C-API).
 
 ---
@@ -184,5 +185,6 @@ See [Feature Map](Feature-Map) for a practical mapping between common logging-li
 - [Control Policies](Control-Policies)
 - [Advanced Features](Advanced-Features)
 - [Fatal Handling](Fatal-Handling)
+- [Crash Logging](Crash-Logging)
 - [glog Compatibility](Glog-Compatibility)
 - [Feature Map](Feature-Map)

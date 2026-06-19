@@ -5,6 +5,7 @@
 - [Core Concepts](Core-Concepts)
 - [Logging Macros](Logging-Macros)
 - [Fatal Handling](Fatal-Handling)
+- [Crash Logging](Crash-Logging)
 - [glog Compatibility](Glog-Compatibility)
 - [C API](C-API)
 - [Choosing Logging Macros](Choosing-Logging-Macros)

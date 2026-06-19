@@ -222,6 +222,44 @@ These are count-based controls. They complement the existing time-based `_Every(
 Projects migrating from Google glog can include [glog Compatibility](Glog-Compatibility) for `LOG`, `CHECK`, `PLOG`, `DLOG`, `VLOG`, `LOG_FIRST_N`, and `LOG_EVERY_N`.
 
 ---
+
+## Crash logging macros
+
+Crash logging macros are intentionally separate from normal `LogmeX` logging. They bypass channels, backends, runtime control, output flags, rotation, retention, C++ streams, `std::format`, and the async queue. Use them only for emergency crash markers or carefully controlled crash-handler diagnostics.
+
+Prepare a crash file before the crash:
+
+```cpp
+Logme::Instance->OpenCrashLog("crash.log");
+Logme::Instance->SetCrashOutputMask(Logme::CRASH_OUTPUT_FILE | Logme::CRASH_OUTPUT_STDERR);
+```
+
+Formatted crash macros use C `printf`-style formatting into a fixed buffer:
+
+```cpp
+LogmeCrash("fatal error: code=%d", code);
+LogmeCrashToFile("fatal error: code=%d", code);
+LogmeCrashToStderr("fatal error: code=%d", code);
+LogmeCrashToStdout("fatal error: code=%d", code);
+LogmeCrashTo(Logme::CRASH_OUTPUT_FILE | Logme::CRASH_OUTPUT_STDERR,
+             "signal received: %d", signum);
+```
+
+Raw crash macros write string literals without formatting:
+
+```cpp
+LogmeCrashRaw("SIGABRT received\n");
+LogmeCrashRawToFile("SIGABRT received\n");
+LogmeCrashRawToStderr("SIGABRT received\n");
+LogmeCrashRawToStdout("SIGABRT received\n");
+LogmeCrashRawTo(Logme::CRASH_OUTPUT_FILE | Logme::CRASH_OUTPUT_STDERR,
+                "SIGABRT received\n");
+```
+
+Use `LogmeC`, checks, and fatal handlers for controlled fatal conditions in normal code. Use `LogmeCrashRaw` when the normal logging path is too risky to call from a crash or signal handler. See [Crash Logging](Crash-Logging).
+
+---
+
 ## Trace point macros
 
 Trace point macros use the same level naming style as normal logging macros, but their runtime behavior is different. They count hits at the call site while disabled and emit log records only after matching trace points are enabled through runtime control.
@@ -247,6 +285,7 @@ Because trace points are controlled by location pattern and have counters, they 
 - collapse macros aggregate repeated attempts at the call site; see [Collapse Logging](Collapse)
 - trace point macros are runtime-controlled diagnostics; see [Trace Points](Trace-Points)
 - check and glog compatibility macros are documented in [Fatal Handling](Fatal-Handling) and [glog Compatibility](Glog-Compatibility)
+- crash logging macros are documented in [Crash Logging](Crash-Logging)
 
 
 ---
