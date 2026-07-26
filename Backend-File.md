@@ -140,6 +140,30 @@ If the logger has an obfuscation key configured, `FileBackend` encrypts each
 record before queueing/writing it.
 If no key is configured, the backend writes plain text.
 
+## Runtime profiling
+
+The on-demand `logstat` profiler can separate application-generated file output from the behavior of the asynchronous file worker.
+
+Use backend-output attribution to find the source statements that feed file logging:
+
+```bash
+logmectl -p 7791 logstat outputs \
+  --backend FileBackend \
+  --sort records \
+  --limit 30
+```
+
+Use the file-runtime report to inspect queue acceptance, batching, completed writes, errors, and dropped data:
+
+```bash
+logmectl -p 7791 logstat files --sort written-bytes --limit 30
+logmectl -p 7791 logstat files --sort batches --limit 30
+logmectl -p 7791 logstat files --sort errors --limit 30
+logmectl -p 7791 logstat files --sort dropped-bytes --limit 30
+```
+
+See [Log Source Profiling](Log-Source-Profiling) for the complete workflow and interpretation rules.
+
 ## Delivery guarantees and failure mode
 
 A few practical points based on the implementation:

@@ -21,6 +21,7 @@ The control server can:
 - add or delete a backend by type
 - manage subsystem blocked/allowed policy
 - list, enable, disable, and reset trace points
+- start, stop, and query on-demand log-source profiling
 - expose a restricted read-only view of log files under the logger home directory
 - wrap command output as JSON for tools
 
@@ -114,6 +115,8 @@ logmectl -p 9010 channel logme
 logmectl -p 9010 level --channel logme debug
 logmectl -p 9010 flags --channel logme timestamp=utc signature=off
 logmectl -p 9010 trace stat '*:*:*'
+logmectl -p 9010 logstat status
+logmectl -p 9010 logstat outputs --backend FileBackend --sort records --limit 30
 logmectl -p 9010 logs --tree
 logmectl -p 9010 logs --read logs/app.log 0 65536
 ```
@@ -305,6 +308,40 @@ trace disable *WorkerLoop*
 
 See [Trace Points](Trace-Points).
 
+### `logstat`
+
+```text
+logstat start
+logstat stop
+logstat status
+logstat reset
+logstat top [--sort bytes|records] [--limit count]
+logstat channels [--sort bytes|records] [--limit count]
+logstat outputs [--sort bytes|records] [--limit count] [--backend type]
+logstat backends [--sort bytes|records] [--limit count] [--backend type]
+logstat files [--sort written-bytes|batches|errors|dropped-bytes] [--limit count]
+```
+
+`logstat` profiles the logging subsystem itself. It attributes records and output bytes to exact C and C++ source locations, source channels, destination channels, and built-in backends. The `files` report additionally shows asynchronous `FileBackend` batching, successful writes, write errors, and queue drops.
+
+A typical investigation is:
+
+```text
+logstat start
+
+# Reproduce the workload.
+
+logstat stop
+logstat backends --sort bytes --limit 20
+logstat outputs --backend FileBackend --sort bytes --limit 30
+logstat outputs --backend FileBackend --sort records --limit 30
+logstat files --sort batches --limit 20
+```
+
+Collection is disabled by default. `start` discards previous counters and starts a new interval. `stop` preserves the current result for repeated queries. `reset` clears counters without changing whether collection is active.
+
+See [Log Source Profiling](Log-Source-Profiling) for metric definitions, result interpretation, performance characteristics, and a complete diagnostic workflow.
+
 ### `logs`
 
 ```text
@@ -413,6 +450,7 @@ Commands that do not have structured parsing yet still return the envelope and `
 - the control server is excellent for live diagnostics and temporary changes
 - it is not a replacement for full configuration management
 - use trace points when you want dormant diagnostics that can be activated later
+- use `logstat` when a system profiler shows logging overhead but not the responsible source statements
 - use [logmeweb](Logmeweb) when the state is easier to inspect visually than through terminal output
 
 ---

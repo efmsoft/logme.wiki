@@ -41,6 +41,7 @@ Designed for conservative diagnostics. It allows:
 - level changes
 - output flag changes
 - trace point commands
+- log-source profiling commands
 - subsystem filtering commands
 - non-sensitive informational commands such as help/version/list/overview/channel inspection
 
@@ -72,6 +73,7 @@ A policy object can be customized directly:
 Logme::ControlPolicy policy = Logme::ControlPolicy::Diagnostic();
 policy.AllowFileBackends = true;
 policy.AllowLogsCommand = false;
+policy.AllowLogStatistics = true;
 policy.AllowExtensions = false;
 
 std::string response = Logme::Instance->Control(command, policy);
@@ -81,6 +83,7 @@ Available switches include:
 
 - `AllowExtensions`
 - `AllowLogsCommand`
+- `AllowLogStatistics`
 - `AllowFormatCommand`
 - `AllowFileBackends`
 - `AllowChannelCreateDelete`
@@ -93,6 +96,8 @@ Available switches include:
 - `AllowSubsystemChanges`
 
 Use a custom policy when the built-in `Safe`, `Diagnostic`, and `Full` presets do not match the trust level of a command source.
+
+`AllowLogStatistics` controls the complete `logstat` command family independently. It is enabled by the built-in `Full`, `Safe`, and `Diagnostic` policies because collection is read-only with respect to normal logging configuration.
 
 ---
 

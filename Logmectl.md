@@ -133,6 +133,32 @@ What happens:
 
 Trace point patterns match `file:function:line` and support `*` and `?` wildcards. See [Trace Points](Trace-Points).
 
+### Profile logging hot spots
+
+```bash
+logmectl -p 7791 logstat start
+
+# Reproduce the workload.
+
+logmectl -p 7791 logstat stop
+logmectl -p 7791 logstat backends --sort bytes --limit 20
+logmectl -p 7791 logstat outputs --backend FileBackend --sort bytes --limit 30
+logmectl -p 7791 logstat outputs --backend FileBackend --sort records --limit 30
+logmectl -p 7791 logstat files --sort batches --limit 20
+```
+
+What happens:
+
+- `start` begins a fresh on-demand profiling interval
+- `stop` freezes the collected result for repeated inspection
+- `backends` identifies the destination channel/backend combinations producing the most output
+- `outputs` attributes backend output to exact C and C++ source locations
+- `files` shows batching, successful file writes, errors, and queue drops in asynchronous `FileBackend` workers
+
+Sort output both by `bytes` and by `records`. Large records and very frequent small records create different kinds of overhead.
+
+See [Log Source Profiling](Log-Source-Profiling) for the complete workflow and metric interpretation.
+
 ### Browse and read logs
 
 ```bash
@@ -173,4 +199,5 @@ What happens:
 - [Control Server](Control-Server)
 - [logmeweb](Logmeweb)
 - [Trace Points](Trace-Points)
+- [Log Source Profiling](Log-Source-Profiling)
 - [DynamicControl example](Examples-DynamicControl)

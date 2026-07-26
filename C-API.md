@@ -182,6 +182,29 @@ void LogmeWriteV(
 );
 ```
 
+## Source-site attribution
+
+Standard C logging macros create a static `LogmeCContextCache` for each macro expansion. When on-demand [Log Source Profiling](Log-Source-Profiling) is active, this allows C call sites to be separated by source file, function, and line in the same way as C++ macro sites.
+
+Normal application code does not need to manage this cache explicitly. The standard macro families use the site-aware functions automatically.
+
+Direct calls to the legacy `LogmeWrite*` functions remain ABI-compatible, but calls that do not provide a site cache are grouped under the common C API context. Code that directly invokes the write API and needs exact attribution can use:
+
+```c
+LogmeWriteSite(...);
+LogmeWriteSiteV(...);
+LogmeWriteSiteOverride(...);
+LogmeWriteSiteOverrideV(...);
+```
+
+The cache type and initializer are:
+
+```c
+LogmeCContextCache cache = LOGME_C_CONTEXT_CACHE_INIT;
+```
+
+The cache must have static or otherwise sufficiently long lifetime when the direct site-aware API is used repeatedly. Prefer the standard logging macros unless direct control is required.
+
 ## Overrides from C
 
 The C API exposes a C-compatible override structure:

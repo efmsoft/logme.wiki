@@ -25,6 +25,7 @@ The goal is discoverability. Some logme features intentionally live at a differe
 | Windows Event Log output | `WindowsEventLogBackend` | `WindowsEventLogBackend`, `WindowsEventLogManager` | [Backends](Backends), [Configuration JSON](Configuration-JSON) |
 | Temporary in-memory output | `BufferBackend` | `BufferBackend` | [Buffer Backend](Backend-Buffer) |
 | Production dormant trace sites | Trace points | `TracePoint`, trace macros, control commands | [Trace Points](Trace-Points), [TracePoints example](Examples-TracePoints) |
+| Logging hot-spot attribution / log statement profiling | On-demand `logstat` profiler | `LogStatistics`, per-site context caches, control commands, backend runtime counters | [Log Source Profiling](Log-Source-Profiling), [logmectl](Logmectl), [Performance](Performance) |
 | glog `LOG` / `CHECK` migration | Optional compatibility header | `Logme/GlogCompat.h`, `Logme/Check.h` | [glog Compatibility](Glog-Compatibility), [Fatal Handling](Fatal-Handling) |
 | Fatal log + abort policy | `LogmeC` plus configurable fatal handler | `Logger::SetFatalHandler`, `Logger::FlushAll` | [Fatal Handling](Fatal-Handling) |
 | Crash logging / signal-handler marker | Separate emergency path outside channels and backends | `Logme/CrashLog.h`, `Logger::OpenCrashLog`, `LogmeCrash`, `LogmeCrashRaw` | [Crash Logging](Crash-Logging) |

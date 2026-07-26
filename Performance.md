@@ -57,6 +57,31 @@ logme supports C-style formatting, C++ stream-style output, and optional `{}` fo
 
 The channel/subsystem/backend model allows expensive diagnostics to exist in the code but remain inactive until a specific channel or subsystem is enabled. This is one of logme's core production use cases: detailed logs are available on demand without permanently increasing output volume.
 
+## Profiling logging overhead in a running process
+
+A CPU or I/O profiler can show that time is spent in `FileBackend`, queue synchronization, formatting, or operating-system write calls. It normally cannot identify which source statements caused that work.
+
+The on-demand `logstat` profiler fills that gap:
+
+```bash
+logmectl -p 7791 logstat start
+
+# Reproduce the workload.
+
+logmectl -p 7791 logstat stop
+logmectl -p 7791 logstat outputs --backend FileBackend --sort bytes --limit 30
+logmectl -p 7791 logstat outputs --backend FileBackend --sort records --limit 30
+```
+
+This separates two different performance problems:
+
+- a small number of large records or payload dumps;
+- a very large number of small records that spend CPU on formatting, queueing, synchronization, and worker wakeups.
+
+Collection is disabled by default. While disabled, the profiler performs no call-site registration, counter updates, locking, allocation, time queries, or metadata copying. For an already accepted record, the source-site and built-in backend paths add a relaxed atomic pointer load and a normally predicted null branch. Calls rejected by the existing early filters do not reach those checks.
+
+See [Log Source Profiling](Log-Source-Profiling) for backend fan-out, asynchronous file-worker statistics, result interpretation, and the full idle-versus-load workflow.
+
 ## What adds overhead
 
 The following features are intentionally optional because they have a cost:

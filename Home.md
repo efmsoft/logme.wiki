@@ -10,7 +10,7 @@
 - 🧩 Optional startup control from environment variables
 - 📄 Structured logging (JSON/XML)
 - 🚀 Async file / console backend
-- 📊 Built-in profiling macros
+- 📊 Built-in profiling macros and on-demand log-source profiling
 - 🧵 Thread-safe
 - 🖥 Windows / Linux / macOS
 - 🧰 Powerful command-line tools
@@ -82,6 +82,8 @@ You can:
 …without rebuilding the application, and for live control without restarting the process.
 
 This model is useful when an application must stay quiet during normal operation but still allow deep diagnostics to be enabled for one component, one subsystem, or one output destination while the process keeps running.
+
+When logging itself appears in a CPU or I/O profile, the on-demand [`logstat` profiler](Log-Source-Profiling) identifies the source files, functions, lines, channels, and backends responsible for the load without disabling production diagnostics.
 
 The same philosophy is used by the companion tools: `logmectl` controls a running process, `logmefmt` converts readable logme text to JSON/XML, and `logmeobf` helps protect sensitive log data.
 
@@ -183,6 +185,7 @@ See [Feature Map](Feature-Map) for a practical mapping between common logging-li
 - [Runtime Control](Runtime-Control)
 - [Environment Control](Environment-Control)
 - [Control Policies](Control-Policies)
+- [Log Source Profiling](Log-Source-Profiling)
 - [Advanced Features](Advanced-Features)
 - [Fatal Handling](Fatal-Handling)
 - [Crash Logging](Crash-Logging)

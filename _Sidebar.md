@@ -50,6 +50,7 @@
 - [Environment Control](Environment-Control)
 - [Control Policies](Control-Policies)
 - [Trace Points](Trace-Points)
+- [Log Source Profiling](Log-Source-Profiling)
 - [Message Filtering](Message-Filtering)
 
 ## Tools
