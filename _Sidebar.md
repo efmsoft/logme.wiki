@@ -83,6 +83,7 @@
 - [DynamicControl](Examples-DynamicControl)
 - [EnvironmentControl](Examples-EnvironmentControl)
 - [FormatApi](Examples-FormatApi)
+- [LogStatisticsProfiling](Examples-LogStatisticsProfiling)
 - [Multithread](Examples-Multithread)
 - [OnceEvery](Examples-OnceEvery)
 - [OneTime](Examples-OneTime)
