@@ -150,6 +150,25 @@ obsolete. New code should not use the old "reported subsystem" terminology.
 
 ---
 
+## Per-subsystem level overrides
+
+A named subsystem can replace the level of every channel that receives its records.
+This allows one functional area to become more verbose or less verbose without creating a separate channel.
+
+```cpp
+Logme::Instance->SetSubsystemLevel(
+  Logme::SID::Build("DSL"),
+  Logme::LEVEL_DEBUG
+);
+```
+
+The override is global for the logger and replaces the channel level for matching records.
+It does not bypass blocked/allowed subsystem filtering.
+
+See [Subsystem Level Overrides](Subsystem-Level-Overrides) for selection priority, C++ API, JSON configuration, runtime commands, and examples.
+
+---
+
 ## Dynamic control command
 
 The control server exposes subsystem filtering through the `subsystem` command.

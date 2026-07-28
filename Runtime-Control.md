@@ -75,9 +75,21 @@ logmectl -p 7791 subsystem --clear
 logmectl -p 7791 subsystem --check s1
 ```
 
+Subsystem levels can be changed independently of the allow/block lists:
+
+```bash
+logmectl -p 7791 subsystem --set-level DSL DEBUG
+logmectl -p 7791 subsystem --set-level CLOUD WARN
+logmectl -p 7791 subsystem --remove-level DSL
+logmectl -p 7791 subsystem --clear-levels
+```
+
+A subsystem level replaces the channel level for records carrying that subsystem.
+`--clear-levels` clears only level overrides, while `--clear` clears filters, levels, and the legacy subsystem list.
+
 The blocked list has priority. When the allowed list is not empty, only listed subsystems are logged, unless they are also blocked. Messages without a subsystem are not affected by subsystem filtering.
 
-See [Subsystems](Subsystems) and [Message Filtering](Message-Filtering).
+See [Subsystems](Subsystems), [Subsystem Level Overrides](Subsystem-Level-Overrides), and [Message Filtering](Message-Filtering).
 
 ---
 

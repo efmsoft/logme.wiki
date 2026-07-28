@@ -332,6 +332,50 @@ This is useful for configurations that include Windows-only debugger output or d
 
 ## `subsystems`
 
-Subsystem parsing maintains blocked and allowed lists in the logger. The effective runtime rule in `Logger::DoLog()` is simple: a blocked subsystem is dropped; if the allowed list is not empty, a subsystem must be in that list to pass.
+Subsystem configuration controls three independent mechanisms:
 
-Use this for semantic filtering. Do not confuse subsystems with channels: subsystems decide whether a record should exist, while channels decide where accepted records are delivered.
+- `blocked` — named subsystems that are always rejected;
+- `allowed` — when non-empty, only named subsystems in this list are permitted;
+- `levels` — per-subsystem severity thresholds that replace channel levels for matching records.
+
+```json
+{
+  "subsystems": {
+    "blocked": ["NOISE"],
+    "allowed": ["DSL", "CLOUD"],
+    "levels": {
+      "DSL": "DEBUG",
+      "CLOUD": "WARN"
+    }
+  }
+}
+```
+
+`blocked`, `allowed`, and the legacy `list` field must be arrays of strings.
+`levels` must be an object whose keys are non-empty subsystem names and whose values are supported level-name strings.
+Level names are parsed case-insensitively.
+
+A subsystem level replaces the channel level; it is not combined with it.
+For example, `DSL: DEBUG` can allow `DEBUG` records through an `INFO` channel, while `CLOUD: WARN` rejects `INFO` records that the same channel would normally accept.
+Blocked/allowed filtering still has priority over level selection.
+
+Each successful configuration load replaces the complete subsystem state.
+If `levels` is absent, previously configured subsystem level overrides are cleared.
+Invalid types, empty subsystem names, and unsupported levels make subsystem configuration parsing fail.
+
+The legacy fields remain accepted:
+
+```json
+{
+  "subsystems": {
+    "block-listed": true,
+    "list": ["http"]
+  }
+}
+```
+
+With `block-listed: true`, `list` is applied as the blocked list.
+With `block-listed: false`, it is applied as the allowed list.
+New configurations should use explicit `blocked` and `allowed` fields.
+
+See [Subsystems](Subsystems) and [Subsystem Level Overrides](Subsystem-Level-Overrides).
