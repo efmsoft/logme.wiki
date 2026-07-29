@@ -179,6 +179,8 @@ See [Feature Map](Feature-Map) for a practical mapping between common logging-li
 
 ## Next steps
 
+- [How-To Guide](How-To) — start from a concrete task and follow a short recipe
+- [Practical Runbooks](How-To#detailed-runbooks) — complete operational workflows for production logging, live diagnostics, troubleshooting, integrations, protected logs, and migration
 - [Core Concepts](Core-Concepts)
 - [Structured Logging](Structured-Logging)
 - [File Rotation & Retention](File-Rotation)

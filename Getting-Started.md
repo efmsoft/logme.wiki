@@ -5,8 +5,10 @@ to a fully dynamic setup.
 
 This page describes the three main usage models.
 
-For pure C projects, logme exposes a native C API through the same public
-`<Logme/Logme.h>` header. See [[C API|C-API]].
+If you already have a concrete task such as production file rotation, live diagnostics, duplicate suppression, or crash logging, start with the [How-To Guide](How-To).
+
+For pure C projects, logme exposes a native C API through the dedicated public
+`<Logme/LogmeC.h>` header. See [[C API|C-API]].
 
 ## 1. Default Setup (No Configuration)
 
@@ -36,19 +38,21 @@ Typical use cases:
 ### Example
 
 ```cpp
-#include <Logme/Logme.h>
+#include <memory>
+
 #include <Logme/Backend/ConsoleBackend.h>
+#include <Logme/Logme.h>
 
 int main()
 {
-  auto root = Logme::Instance->CreateChannel("root");
-  root->AddBackend(std::make_shared<ConsoleBackend>(root));
+  auto root = Logme::Instance->CreateChannel(Logme::ID{"root"});
+  root->AddBackend(std::make_shared<Logme::ConsoleBackend>(root));
 
-  auto http = Logme::Instance->CreateChannel("http");
+  auto http = Logme::Instance->CreateChannel(Logme::ID{"http"});
   http->AddLink(root);
 
-  // Goes to http backends (if any), then to root
-  fLogmeI(http, "GET {} -> {}", "/index.html", 200);
+  // Goes to http backends (if any), then to root.
+  LogmeI(http, "GET %s -> %d", "/index.html", 200);
   return 0;
 }
 ```

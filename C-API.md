@@ -1,19 +1,19 @@
 # C API
 
 logme provides a native C API for pure C translation units and mixed C/C++ projects.
-The public entry point is the same as for C++:
+The public C entry point is:
 
 ```c
-#include <Logme/Logme.h>
+#include <Logme/LogmeC.h>
 ```
 
-When this header is included from C code, logme exposes the C API and C logging macros.
+This header exposes the C API and C logging macros.
 The C layer is intentionally smaller than the C++ API, but it supports the normal production path: channels, basic backends, levels, printf-style messages, subsystem tags, per-message overrides, configuration loading, and shutdown.
 
 ## Minimal example
 
 ```c
-#include <Logme/Logme.h>
+#include <Logme/LogmeC.h>
 
 int main(void)
 {

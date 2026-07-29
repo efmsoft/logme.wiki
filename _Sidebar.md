@@ -1,5 +1,6 @@
 ## Getting Started
 - [Home](Home)
+- [How-To Guide](How-To)
 - [Getting Started](Getting-Started)
 - [Why logme?](Why-logme)
 - [Core Concepts](Core-Concepts)
@@ -15,6 +16,17 @@
 - [Advanced Features](Advanced-Features)
 - [Collapse Logging](Collapse)
 - [Feature Map](Feature-Map)
+
+## Practical Runbooks
+- [Production File Logging](How-To-Production-File-Logging)
+- [Readable Logging Topology](How-To-Readable-Logging-Topology)
+- [Live Diagnostics](How-To-Live-Diagnostics)
+- [Logging Performance Investigation](How-To-Investigate-Logging-Performance)
+- [Startup, Fatal, and Crash Diagnostics](How-To-Startup-Fatal-Crash-Diagnostics)
+- [Troubleshooting Missing or Duplicate Logs](How-To-Troubleshoot-Logging)
+- [Application and Platform Integration](How-To-Integrate-and-Extend)
+- [Structured and Protected Logs](How-To-Structured-and-Protected-Logs)
+- [Migration to logme](How-To-Migrate-to-Logme)
 
 ## Architecture
 - [Overview](Architecture)

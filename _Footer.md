@@ -4,6 +4,8 @@
 
 [Home](Home) ·
 [Getting Started](Getting-Started) ·
+[How-To](How-To) ·
+[Runbooks](How-To#detailed-runbooks) ·
 [Architecture](Architecture) ·
 [Output](Output-Format) ·
 [Backends](Backends) ·
