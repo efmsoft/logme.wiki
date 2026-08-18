@@ -101,7 +101,7 @@ Subsystem ids are packed into an 8-byte value. Text output prints them as `#%.8s
 
 `Location` controls file/line output. `none` suppresses it, `short` uses the shortened file name, and `full` uses the full file name. In structured output, `file` and `line` are separate fields.
 
-`Method` controls the method/function prefix in text mode and the `method` field in structured modes. Before printing, method names can be passed through channel and override shortener rules.
+`Method` controls the method/function prefix in text mode and the `method` field in structured modes. Before printing, method names can be passed through channel and override shortener rules. See [Utility Helpers](Utility-Helpers#method-name-shorteners) for `ShortenerAdd()` and `SetShortenerPair()`.
 
 ### Message
 

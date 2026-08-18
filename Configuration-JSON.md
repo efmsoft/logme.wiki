@@ -74,7 +74,7 @@ If `enable` is true but `port` remains zero, the parser logs a warning and disab
 
 ## `home-directory`
 
-`home-directory.path` sets the logger home directory. Relative file names used by file backends are resolved against this directory. The value is passed through `ProcessTemplate()`, so template placeholders can be used.
+`home-directory.path` sets the logger home directory. Relative file names used by file backends are resolved against this directory. The value is passed through `ProcessTemplate()`, so template placeholders can be used. See [Utility Helpers](Utility-Helpers#path-and-file-name-templates) for the supported placeholders.
 
 The optional `watch-dog` object configures directory cleanup:
 

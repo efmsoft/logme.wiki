@@ -143,7 +143,7 @@ Production logs may contain sensitive data.
 logme includes obfuscation support and tools for working with protected logs.  
 This allows keeping diagnostics useful while reducing the risk of exposing raw sensitive values.
 
-See [Security](Security), [Log Encryption](Log-Encryption), and [logmeobf](Logmeobf).
+See [Security](Security), [Log Obfuscation](Log-Encryption), and [logmeobf](Logmeobf).
 
 ---
 

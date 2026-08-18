@@ -19,14 +19,21 @@ This makes ordinary logging from multiple threads a supported scenario.
 
 ## Thread-local context
 
-Several features are explicitly thread-local:
+Several features use actual thread-local state:
 
-- default channel override (`SetThreadChannel`)
-- default override (`SetThreadOverride`)
+- default channel override (`SetThreadChannel`, `LogmeThreadChannel`)
+- default subsystem override (`SetThreadSubsystem`, `LogmeThreadSubsystem`)
+- default output override (`SetThreadOverride`, `LogmeThreadOverride`)
+- structured thread fields (`SetThreadField`, `SetThreadFields`, `LogmeThreadFields`)
 - re-entry guard state (`DisplayReentryGuard`)
 
-This means channel recursion is tracked per thread, not globally across all
-threads.
+The scoped `LogmeThread...` helpers save the previous value and restore it when the scope ends. `LogmeThreadFields(fields)` temporarily replaces the current field set; use `SetThreadField()` / `RemoveThreadField()` when only individual fields need to change. Structured thread fields are emitted by JSON/XML output and are ignored by normal text output.
+
+`LogmeThreadName(...)` is also thread-specific from the caller's point of view, but it is stored by the channel under the current thread id rather than in the same TLS state described above.
+
+Thread-local context does not automatically propagate to another worker thread. If a task moves between threads, establish the required channel, subsystem, fields, or override in the thread that continues the work.
+
+Channel recursion is also tracked per thread, not globally across all threads.
 
 ## Re-entry behavior
 
@@ -52,8 +59,7 @@ A few things should not be assumed:
 
 - signal-handler safety is **not** provided
 - lock-free delivery is **not** a goal of the current implementation
-- custom backends are invoked under the channel lock (Channel::Display) and do not need to provide their own synchronization for calls from that channel; they must synchronize their
-  own mutable state
+- normal `Display()` delivery from a backend's owner channel is serialized by `Channel::DataLock`; backend state shared with worker threads or lifecycle methods still needs its own synchronization
 
 The signal-safety point is especially important: the implementation uses mutexes,
 condition variables, dynamic allocation, file I/O, and formatting machinery, so

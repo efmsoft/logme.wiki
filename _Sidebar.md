@@ -79,7 +79,7 @@
 - [Performance](Performance)
 - [Why logme is fast](Why-logme-is-fast)
 - [Security](Security)
-- [Log Encryption](Log-Encryption)
+- [Log Obfuscation](Log-Encryption)
 - [CMake Integration](CMake-Integration)
 - [FAQ](FAQ)
 - [Backward Compatibility](Backward-Compatibility)

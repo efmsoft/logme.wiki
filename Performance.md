@@ -91,7 +91,7 @@ The following features are intentionally optional because they have a cost:
 - per-message overrides and rate limiting
 - display filters and global condition callbacks
 - subsystem checks
-- obfuscation/encryption for file output
+- file-output obfuscation
 - console highlighting and extra output fields
 
 ## Practical guidance

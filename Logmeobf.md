@@ -126,4 +126,4 @@ What happens:
 ## See also
 
 - [[Security|Security]]
-- [[Log Encryption|Log-Encryption]]
+- [[Log Obfuscation|Log-Encryption]]

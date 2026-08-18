@@ -43,6 +43,66 @@ Available helpers:
 
 ---
 
+## Path and file-name templates
+
+`ProcessTemplate()` expands placeholders used by file backends and other path-related configuration:
+
+```cpp
+std::string path = Logme::ProcessTemplate(
+  "logs/{pname}-{pid}-{date}.log"
+  , Logme::ProcessTemplateParam()
+);
+```
+
+Supported placeholders are:
+
+| Placeholder | Value |
+|---|---|
+| `{pid}` | current process id |
+| `{pname}` | process executable name without its extension |
+| `{date}` | local date in `YYYY-MM-DD` form |
+| `{datetime}` | local date/time in `YYYY-MM-DD-HH-MM-SS` form |
+| `{target}` | `ProcessTemplateParam::TargetChannel`, or `0` when it is not set |
+| `{exepath}` | value returned by `GetExecutablePath()` |
+| `{%NAME}` | environment/template variable resolved by `EnvGetVar()` |
+
+Environment values are processed recursively, so a variable can itself contain another supported template placeholder. Unknown or incomplete placeholders are preserved.
+
+`ProcessTemplateParam::Flags` controls which built-in placeholders may be expanded. When a disabled known placeholder is encountered, the optional `notProcessed` mask reports it.
+
+The placeholder syntax is brace-based. For example, use `{date}` rather than shell-style or `%DATE%` syntax.
+
+## Method-name shorteners
+
+Channels can shorten repeated prefixes in method/function names before they are written to text, JSON, or XML output.
+
+For a dynamic rule copied into the channel, use:
+
+```cpp
+channel->ShortenerAdd(
+  "very::long::namespace::"
+  , ""
+);
+```
+
+`ShortenerAdd()` matches only at the beginning of the value. Passing `nullptr` as `replace_on` removes the rule.
+
+For a static rule table, use `SetShortenerPair()`:
+
+```cpp
+static const Logme::ShortenerPair Shorteners[] =
+{
+  { "very::long::namespace::", "" }
+  , { nullptr, nullptr }
+};
+
+channel->SetShortenerPair(Shorteners);
+```
+
+`SetShortenerPair()` stores the pointer rather than copying the table, so the table must remain valid while the channel can use it. The table is terminated by a pair with null pointers.
+
+A per-message/thread `Override` can also provide its own shortener table through `Override::Shortener`. Shorteners affect method names; they are not general search-and-replace rules for the log message text.
+
 ## Byte size helpers
 
 Byte-size helpers parse and format byte counts. They are used by JSON configuration and runtime control commands for options such as `max-size` and `queue-byte-limit`.

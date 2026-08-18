@@ -70,12 +70,11 @@ By default, a backend should treat `SetAsync()`, `IsAsyncSupported()`, and `IsAs
 
 ## Thread-safety expectations
 
-Backends may be called from multiple application threads.
-The base class does not provide synchronization for backend-specific state, so a
-custom backend must protect its own mutable data if concurrent delivery is
-possible.
+Application threads may reach the same channel concurrently, but normal `Display()` delivery from that channel is serialized by `Channel::DataLock`. A backend therefore does not receive two simultaneous `Display()` calls from its owner channel.
 
-`Display()` runs in the logging path. Avoid long blocking operations unless the backend is explicitly designed for that cost. If the backend needs slow I/O, use a queue and make the lifecycle hooks reflect pending work.
+This does **not** make all backend-specific state automatically thread-safe. `Channel::Flush()` copies the backend list under the channel lock and then calls `Backend::Flush()` without holding that lock. A custom backend may also own a worker thread, queue, or other state accessed outside `Display()`. Protect state shared between `Display()`, lifecycle methods, and backend-owned workers as needed.
+
+`Display()` still runs in the application logging path. Avoid long blocking operations unless the backend is explicitly designed for that cost. If the backend needs slow I/O, use a queue and make the lifecycle hooks reflect pending work.
 
 ## JSON-configurable custom backends
 

@@ -23,7 +23,7 @@ Important implementation details:
 - internal queue buffer size: 256 KiB;
 - hard limit of queue buffers: 128;
 - default queue-size pressure threshold: 96 buffers / about 24 MiB;
-- scheduled flush delay: 100 ms (`FLUSH_AFTER`);
+- scheduled flush delay: 500 ms (`FLUSH_AFTER_DEFAULT`);
 - `Flush()` waits until `QueuedBytes == 0`.
 
 Flushes are triggered when:
@@ -34,6 +34,43 @@ Flushes are triggered when:
 - shutdown processing drains the remaining queue.
 
 The queue tracks first-write timestamps for ready and current buffers so the file manager can preserve flush deadlines without scanning expensive paths on every cycle.
+
+## Expert tuning
+
+`FileBackend` also exposes process-wide tuning APIs for applications that need to adjust queue or buffer behavior after profiling:
+
+```cpp
+Logme::FileBackend::GetMaxSizeDefault();
+Logme::FileBackend::SetMaxSizeDefault(...);
+
+Logme::FileBackend::GetQueueSizeLimitDefault();
+Logme::FileBackend::SetQueueSizeLimitDefault(...);
+
+Logme::FileBackend::GetQueueBufferLimitDefault();
+Logme::FileBackend::SetQueueBufferLimitDefault(...);
+
+Logme::FileBackend::GetFlushAfterDefault();
+Logme::FileBackend::SetFlushAfterDefault(...);
+
+Logme::FileBackend::GetDataBufferSizeDefault();
+Logme::FileBackend::SetDataBufferSizeDefault(...);
+```
+
+These values are defaults used when new `FileBackend` instances and their queues are constructed. Changing them is not a substitute for per-backend configuration, and existing instances do not automatically rebuild their queue from new defaults.
+
+The shared data-buffer cache has separate controls:
+
+```cpp
+Logme::FileBackend::GetDataBufferCacheLimit();
+Logme::FileBackend::SetDataBufferCacheLimit(...);
+Logme::FileBackend::GetDataBufferCacheMaxLimit();
+Logme::FileBackend::SetDataBufferCacheMaxLimit(...);
+Logme::FileBackend::GetDataBufferCacheRetainOverLimitMs();
+Logme::FileBackend::SetDataBufferCacheRetainOverLimitMs(...);
+Logme::FileBackend::ClearDataBufferCache();
+```
+
+The cache setters affect the shared file-buffer cache and may trim it immediately. These are advanced performance/memory controls; keep the defaults unless profiling shows a concrete reason to change them.
 
 ## Lifecycle policy
 
@@ -127,18 +164,20 @@ These counters are updated only on completion, retention, or compression paths. 
 
 ## Paths and templates
 
-The configured `file` and `archive` values go through logme path/template handling.
+The configured `file` and `archive` values go through logme path/template handling. See [Utility Helpers](Utility-Helpers#path-and-file-name-templates) for the complete placeholder syntax.
 If the resulting path is relative, it is resolved against the logger’s home
 directory.
 Missing parent directories are created automatically when possible.
 
 Archive names skip existing `.log` and `.log.gz` files to avoid overwriting previous runs.
 
-## Obfuscation / encryption
+## Obfuscation
 
-If the logger has an obfuscation key configured, `FileBackend` encrypts each
-record before queueing/writing it.
+If the logger has an obfuscation key configured, `FileBackend` obfuscates each
+formatted record before queueing/writing it.
 If no key is configured, the backend writes plain text.
+
+This is record-oriented obfuscation, not a general encryption-at-rest or tamper-protection mechanism. See [Log Obfuscation](Log-Encryption) for the format and security expectations.
 
 ## Runtime profiling
 

@@ -42,6 +42,40 @@ block logging without changing channel configuration.
 
 ---
 
+## Filtering pipeline
+
+For normal `LogmeX` macros, filtering happens in several stages. The exact path depends on which arguments are known at the call site, but the current implementation follows this order:
+
+1. compile-time logging support decides whether the macro has an active logging path at all;
+2. `Logger::Condition()` and the macro-side `WouldLog` precheck reject obvious disabled/inactive/level-filtered paths before normal formatting when possible;
+3. `Logger::DoLog()` applies override frequency/repetition limits, subsystem allow/block policy, channel lookup, and output-availability checks;
+4. after message formatting (and collapse processing when used), `Channel::Display()` applies channel state, re-entry protection, the display filter, subsystem/channel level filtering, link routing, and backend delivery;
+5. `Error`/`Critical` records may also be copied to the configured error channel after delivery to the original channel.
+
+The precheck is intentionally conservative. For example, when a thread-local subsystem or an error channel could change the final decision, it may allow the call to continue so the full runtime path can decide correctly.
+
+## Channel display filter
+
+Each channel can install a callback with:
+
+```cpp
+channel->SetDisplayFilter(...);
+```
+
+The callback type is:
+
+```cpp
+std::function<bool(Context&, const char*)>
+```
+
+It receives the current `Context` and message text. Returning `false` drops the record for that channel before link/backend delivery.
+
+The current `Channel::Display()` implementation releases `Channel::DataLock` before invoking the callback and reacquires it only if the callback accepts the record. This avoids running arbitrary application callback code while holding the channel data lock.
+
+A display filter runs later than the global `Condition()` callback. Use `Condition()` for a cheap application-wide gate and `SetDisplayFilter()` when a decision needs channel-specific context or the formatted message.
+
+---
+
 ## Override-Based Filtering (Rate / Count Limiting)
 
 In addition to the global condition callback, logme supports dropping messages

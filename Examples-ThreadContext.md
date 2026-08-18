@@ -14,6 +14,7 @@ This example shows thread-local logging context helpers.
 ## Notes
 
 - Thread context is convenient for libraries and worker threads where passing channel parameters through every function is undesirable.
+- This example intentionally demonstrates only thread channel and thread override. The public API also provides `LogmeThreadSubsystem`, `LogmeThreadFields`, and `LogmeThreadName`; see [Threading Model](Threading-Model) and [Structured and Protected Logs](How-To-Structured-and-Protected-Logs).
 
 ## Console output
 

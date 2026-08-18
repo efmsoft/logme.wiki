@@ -94,7 +94,7 @@ A file-based error channel can be configured like any other channel:
       "backends": [
         {
           "type": "FileBackend",
-          "file": "errors-%DATE%.log",
+          "file": "errors-{date}.log",
           "append": true,
           "rotation": "daily",
           "max-parts": 14,

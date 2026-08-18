@@ -17,6 +17,8 @@ When a record arrives, `Display()` takes the backend lock and calls `CreateLog()
 
 That open/write/close pattern is the key difference from `FileBackend`.
 
+See [Utility Helpers](Utility-Helpers#path-and-file-name-templates) for the placeholders accepted by `ProcessTemplate()`.
+
 ## When it is useful
 
 The backend is useful when several processes may need to append to the same physical log file, or when keeping the file open permanently is undesirable. It gives up some throughput in exchange for that access pattern.
