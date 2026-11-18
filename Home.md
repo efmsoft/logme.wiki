@@ -177,6 +177,15 @@ See [Feature Map](Feature-Map) for a practical mapping between common logging-li
 
 ---
 
+## Used in production
+
+logme is the logging layer of these products:
+
+- [StayReady VPN](https://stayready.space) — a VPN client for Windows, Android, macOS and Linux. Its Windows service writes the diagnostic log through logme: a `service` channel with `health` and `routing` subsystems and a `FileBackend` with size-based rotation.
+- [Zenaxiom Web Protection](https://zenaxiom.com) — web filtering and protection. Its engine logs through logme.
+
+---
+
 ## Next steps
 
 - [How-To Guide](How-To) — start from a concrete task and follow a short recipe
