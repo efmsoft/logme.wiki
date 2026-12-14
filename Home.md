@@ -16,13 +16,11 @@
 - 🧰 Powerful command-line tools
 - 🧯 Separate crash logging path
 
-![Performance Benchmark comparing logme, spdlog, quill and easylogging++](benchmark.png)
+![Median logging calls per 10 seconds for 11 library and format combinations with no output, file output, console output, or both](benchmark.png)
 
-logme performance is measured in the separate [logbench](https://github.com/efmsoft/logbench) repository. The benchmark includes source code, an article, and charts.
+In the [logbench](https://github.com/efmsoft/logbench) integer throughput test, all three logme frontends handled more than one billion calls per 10-second run with output disabled (`null`). For file output, logme's C-style macros led with 120.9 million calls per run, 6.1% more than Quill's 113.9 million.
 
-Recent throughput results show logme above one billion completed cycles in the `null` benchmark, where logging calls exist but no output is produced. This scenario matters because production applications often keep detailed diagnostics compiled in while most of them remain inactive.
-
-See [Performance](Performance) and [Why logme is fast](Why-logme-is-fast) for the current table and explanation.
+See [Performance](Performance) for the full results and test conditions, and [Why logme is fast](Why-logme-is-fast) for the implementation details.
 
 The library focuses on three things:
 
