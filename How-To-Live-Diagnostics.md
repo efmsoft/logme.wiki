@@ -221,5 +221,5 @@ Control policy is checked per command and is not transactional.
 
 ## Further reading
 
-- [Manage Diagnostics Without Restarting](https://tips.efmsoft.com/manage-diagnostics-without-restarting/)
-- [Trace Points in C++: Diagnosing Production Systems Without Restart](https://tips.efmsoft.com/trace-points-in-cpp/)
+- [Manage Diagnostics Without Restarting](https://sysdevnotes.com/manage-diagnostics-without-restarting/)
+- [Trace Points in C++: Diagnosing Production Systems Without Restart](https://sysdevnotes.com/trace-points-in-cpp/)

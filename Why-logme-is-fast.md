@@ -56,8 +56,8 @@ This is different from always writing verbose logs and filtering them later. log
 
 The design philosophy is explained in more detail in the logging articles:
 
-- [Logging articles, Russian](https://tips.efmsoft.com/ru/logging-ru/)
-- [Logging articles, English](https://tips.efmsoft.com/logging/)
+- [Logging articles, Russian](https://sysdevnotes.com/ru/logging-ru/)
+- [Logging articles, English](https://sysdevnotes.com/logging/)
 
 See also:
 

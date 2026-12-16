@@ -72,7 +72,7 @@ Use:
 
 See [Choosing Logging Macros](Choosing-Logging-Macros), [Logging Macros](Logging-Macros), and [Format API example](Examples-FormatApi).
 
-Further reading: [C++ Logging Macros: Why Are They So Complex?](https://tips.efmsoft.com/cpp-logging-macros-why-so-complex/).
+Further reading: [C++ Logging Macros: Why Are They So Complex?](https://sysdevnotes.com/cpp-logging-macros-why-so-complex/).
 
 ### Avoid evaluating expensive arguments when the record is filtered out
 
@@ -97,7 +97,7 @@ Use the `LogmeP` macro family instead of writing matching entry/exit messages ma
 
 See [Function Tracing](Function-Tracing) and [Procedure example](Examples-Procedure).
 
-Further reading: [Function Profiling with the logme Library](https://tips.efmsoft.com/function-profiling-with-the-logme-library/amp/).
+Further reading: [Function Profiling with the logme Library](https://sysdevnotes.com/function-profiling-with-the-logme-library/amp/).
 
 ### Dump a binary packet only when diagnostics are enabled
 
@@ -196,7 +196,7 @@ LogmeW_CollapseEvery(1000, "backend connection failed; retrying");
 
 See [Collapse Logging](Collapse) and [Collapse example](Examples-Collapse).
 
-Further reading: [Как не утонуть в одинаковых ошибках: CollapseXXX в logme](https://tips.efmsoft.com/ru/odinakovye-oshibki-v-logah-collapse-logme/).
+Further reading: [Как не утонуть в одинаковых ошибках: CollapseXXX в logme](https://sysdevnotes.com/ru/odinakovye-oshibki-v-logah-collapse-logme/).
 
 ---
 
@@ -459,7 +459,7 @@ Enable the compatibility header first, then gradually move important areas to ch
 
 Follow [How to migrate an existing logging system](How-To-Migrate-to-Logme) and see [glog Compatibility](Glog-Compatibility).
 
-Further reading: [Migrating from glog to logme](https://tips.efmsoft.com/from-glog-to-logme/).
+Further reading: [Migrating from glog to logme](https://sysdevnotes.com/from-glog-to-logme/).
 
 ### Move from spdlog loggers and sinks
 
@@ -467,7 +467,7 @@ Map a spdlog logger to a logme channel and its sinks to channel backends. Review
 
 Follow [How to migrate an existing logging system](How-To-Migrate-to-Logme).
 
-Further reading: [Migrating from spdlog to logme](https://tips.efmsoft.com/migrate-from-spdlog-to-logme/) and [Logging channels in C++: spdlog vs logme](https://tips.efmsoft.com/channels-in-c-logging-libraries-spdlog-vs-logme/).
+Further reading: [Migrating from spdlog to logme](https://sysdevnotes.com/migrate-from-spdlog-to-logme/) and [Logging channels in C++: spdlog vs logme](https://sysdevnotes.com/channels-in-c-logging-libraries-spdlog-vs-logme/).
 
 ---
 

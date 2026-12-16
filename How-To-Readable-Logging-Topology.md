@@ -330,7 +330,7 @@ Before accepting a topology, answer these questions:
 
 ## Further reading
 
-- [Readable logs in C++: practical techniques with logme](https://tips.efmsoft.com/readable-logs-in-c-practical-techniques-with-logme/)
-- [logme Channels: Routing, Links, and Runtime Control](https://tips.efmsoft.com/logme-channels-routing-links-runtime-control/)
-- [Logging channels in C++: spdlog vs logme](https://tips.efmsoft.com/channels-in-c-logging-libraries-spdlog-vs-logme/)
-- [Logging Subsystems in C++: Why They Matter and How to Use Them](https://tips.efmsoft.com/logging-subsystems-in-c-why-they-matter-and-how-to-use-them/)
+- [Readable logs in C++: practical techniques with logme](https://sysdevnotes.com/readable-logs-in-c-practical-techniques-with-logme/)
+- [logme Channels: Routing, Links, and Runtime Control](https://sysdevnotes.com/logme-channels-routing-links-runtime-control/)
+- [Logging channels in C++: spdlog vs logme](https://sysdevnotes.com/channels-in-c-logging-libraries-spdlog-vs-logme/)
+- [Logging Subsystems in C++: Why They Matter and How to Use Them](https://sysdevnotes.com/logging-subsystems-in-c-why-they-matter-and-how-to-use-them/)

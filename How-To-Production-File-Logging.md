@@ -287,5 +287,5 @@ File obfuscation protects against casual inspection. It is not access control or
 
 ## Further reading
 
-- [Async Logging Is Not a Silver Bullet — What Actually Limits Performance](https://tips.efmsoft.com/async-logging-is-not-a-silver-bullet/)
-- [What Does LOG_INFO() Really Cost? A Benchmark of C++ Logging Libraries](https://tips.efmsoft.com/cpp-logging-performance-benchmark/)
+- [Async Logging Is Not a Silver Bullet — What Actually Limits Performance](https://sysdevnotes.com/async-logging-is-not-a-silver-bullet/)
+- [What Does LOG_INFO() Really Cost? A Benchmark of C++ Logging Libraries](https://sysdevnotes.com/cpp-logging-performance-benchmark/)

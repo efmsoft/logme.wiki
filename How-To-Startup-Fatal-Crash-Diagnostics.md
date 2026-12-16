@@ -228,4 +228,4 @@ The startup path must depend on fewer resources than the component whose failure
 
 ## Further reading
 
-- [Boot logging during early application initialization](https://tips.efmsoft.com/boot-logging-during-early-initialization/)
+- [Boot logging during early application initialization](https://sysdevnotes.com/boot-logging-during-early-initialization/)

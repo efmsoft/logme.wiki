@@ -240,4 +240,4 @@ Prefer omission or redaction before file protection. Obfuscating a record does n
 
 ## Further reading
 
-- [logmefmt: зачем нужен post-processing логов](https://tips.efmsoft.com/ru/logmefmt-post-processing-logs/)
+- [logmefmt: зачем нужен post-processing логов](https://sysdevnotes.com/ru/logmefmt-post-processing-logs/)

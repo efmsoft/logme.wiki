@@ -93,7 +93,7 @@ The compatibility layer does not implement glog `RAW_LOG` or `--vmodule`.
 
 See [glog Compatibility](Glog-Compatibility) and [Fatal Handling](Fatal-Handling).
 
-Further reading: [Migrating from glog to logme](https://tips.efmsoft.com/from-glog-to-logme/).
+Further reading: [Migrating from glog to logme](https://sysdevnotes.com/from-glog-to-logme/).
 
 ---
 
@@ -140,8 +140,8 @@ Attach console/file backends through JSON or code, then add links only where agg
 
 Further reading:
 
-- [Migrating from spdlog to logme](https://tips.efmsoft.com/migrate-from-spdlog-to-logme/)
-- [Logging channels in C++: spdlog vs logme](https://tips.efmsoft.com/channels-in-c-logging-libraries-spdlog-vs-logme/)
+- [Migrating from spdlog to logme](https://sysdevnotes.com/migrate-from-spdlog-to-logme/)
+- [Logging channels in C++: spdlog vs logme](https://sysdevnotes.com/channels-in-c-logging-libraries-spdlog-vs-logme/)
 
 ---
 
